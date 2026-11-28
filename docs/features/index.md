@@ -106,6 +106,7 @@ jemand ohne den Code prüfen kann.
 | F-94 | Cooldown Manager: Rechtsklick-Menü mit Wischart, GCD ausblenden, eigenem Symbol, mehr Leuchtarten | Cooldown Manager | gebaut | – |
 | F-95 | Cooldown Manager: Buff-Leiste – Zustand ohne Buff, Buff-Liste des Clients im Plus-Menü, nur Zahlen, Leistenhintergrund | Cooldown Manager | gebaut | – |
 | F-96 | Cooldown Manager: Leistenleuchten – ein Buff lässt einen Zauber leuchten, auf der Leiste und am Aktionsknopf | Cooldown Manager | gebaut | – |
+| F-97 | SpellID-Schild unter dem Buff-Tooltip der eigenen Aura-Zeilen | Auras / Tooltip IDs | gebaut | – |
 | F-69 | Fenster des Spiels an der Titelleiste verschieben, Position bleibt gemerkt | Komfort | bestätigt | – |
 | F-68 | Chat-Verlauf je Reiter: Flüstern kommt nach dem Einloggen im eigenen Reiter zurück | Chat | gebaut | – |
 | F-67 | Handwerkstaschen als eigene, einklappbare Abschnitte im Taschenfenster | Taschen | gebaut | – |
@@ -720,6 +721,14 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** listet die Seite jede Zuordnung „Zauber ← Buffs“ und lässt Leuchtart und Farbe dafür wählen.
 - **Wenn** du außerhalb des Kampfes die Haltung oder Gestalt wechselst, **dann** wandert das Knopf-Leuchten mit dem Zauber auf den neuen Knopf.
 - Bekannte Grenze: Wechselt im Kampf die Haltungs- oder Gestaltleiste, folgt das Knopf-Leuchten erst nach dem Kampf.
+
+### F-97 SpellID-Schild am Buff-Tooltip
+- **Angenommen** Auras ist an (eigene Zeilen) und unter Tooltip IDs ist „SpellID“ an, **wenn** du außerhalb des Kampfes mit der Maus über einen deiner Buffs oder Debuffs fährst, **dann** hängt direkt unter dem Symbol ein kleines Schild mit dem Symbol des Buffs und „SpellID 12345“, und der Tooltip des Spiels steht darunter, ohne es zu verdecken.
+- **Dann** zeigt das Symbol auf dem Schild denselben Buff wie das Symbol unter der Maus; über einer Waffenverzauberung oder einer Lücke erscheint kein Schild.
+- **Wenn** du im Kampf drüberfährst, **dann** steht auf dem Schild „SpellID im Kampf verborgen“.
+- **Wenn** „Zeigen“ bei Tooltip IDs auf eine Taste steht, **dann** kommt das Schild nur, solange die Taste gedrückt ist. Schaltest du „SpellID“ oder Tooltip IDs ab, **dann** sitzt der Tooltip nach einem Moment wieder direkt am Symbol.
+- **Wenn** ein Fenster über den Buffs liegt oder du mit gedrückter Maustaste die Kamera drehst, **dann** erscheint kein Schild.
+- Bekannte Grenzen: Die Spiel-eigene Buffleiste (Auras aus) braucht das Schild nicht, dort steht die SpellID als Zeile im Tooltip. Mit „Zeigen“ auf einer Taste bleibt zwischen Symbol und Tooltip die Lücke für das Schild, auch ohne Taste. Private Auren (für Addons unsichtbar) verschieben die Zuordnung; dann zeigt das Schild ein anderes Symbol als der Buff darunter.
 
 ## Offen
 

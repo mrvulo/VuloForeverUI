@@ -2614,6 +2614,7 @@ local T = {
     ["The client follows no buffs yet"] = "El juego aún no sigue ningún beneficio",
     ["Swipe and global cooldown"] = "Barrido y tiempo global",
     ["Left-click: the buffs that make it glow. Drag: move."] = "Clic izquierdo: los beneficios que lo hacen brillar. Arrastrar: mover.",
+    ["hidden in combat"] = "oculto en combate",
 }
 
 ns:RegisterLocale("esES", T)

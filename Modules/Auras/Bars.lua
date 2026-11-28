@@ -84,6 +84,14 @@ local function snapped(kind, db, frame)
     return size, ns:PixelSnap(padOf(kind, db), frame)
 end
 
+-- The longest a row may be for `n` icons. The engine sums each icon's width
+-- and spacing as it goes and wraps once the sum passes this; an exact
+-- n * (size + pad) leaves no margin at spacing 0, and float rounding then
+-- wraps one icon early. Half an icon either way is safe in both directions.
+local function lineSize(n, size, pad)
+    return n * (size + pad) - pad + size / 2
+end
+
 local function applyLayout(container, kind, db, holder)
     local dir = AnchorUtil and AnchorUtil.FlowDirection
     local size, pad = snapped(kind, db, holder)
@@ -101,7 +109,7 @@ local function applyLayout(container, kind, db, holder)
     end
     if container.SetFlowLayoutMaximumLineSize then
         pcall(container.SetFlowLayoutMaximumLineSize, container,
-            perRow(kind, db) * (size + pad))
+            lineSize(perRow(kind, db), size, pad))
     end
 end
 
@@ -143,9 +151,12 @@ local function placeContainer(kind)
     local size, pad = snapped(kind, db, holder)
     local shift = used * (size + pad)
     if corner:find("RIGHT") then shift = -shift end
+    local line = math.max(1, perRow(kind, db) - used)
+    -- what the container was given, for A.SlotAt
+    b.used, b.line = used, line
     if b.container.SetFlowLayoutMaximumLineSize then
         pcall(b.container.SetFlowLayoutMaximumLineSize, b.container,
-            math.max(1, perRow(kind, db) - used) * (size + pad))
+            lineSize(line, size, pad))
     end
     b.container:ClearAllPoints()
     b.container:SetPoint(corner, holder, corner, dx + shift, dy)
@@ -153,6 +164,44 @@ local function placeContainer(kind)
     if kind == "buffs" and A.PlaceEnchants then A.PlaceEnchants() end
 end
 A.PlaceContainer = placeContainer
+
+-- Which place of a row the point (x, y) lies on, worked out from the same
+-- numbers the layout was given: the container's buttons are the engine's and
+-- cannot be asked. x and y are in the holder's units. Returns the place
+-- (1 = the first aura the engine lays out) and the left, right and bottom
+-- edges of that icon, or nil over a gap, an enchant or outside the block.
+function A.SlotAt(kind, x, y)
+    local b = bars[kind]
+    if not (b and b.container and b.db and b.corner) then return nil end
+    local holder, db, corner = b.holder, b.db, b.corner
+    local hl, hr, ht, hb = holder:GetLeft(), holder:GetRight(), holder:GetTop(), holder:GetBottom()
+    if not (hl and hr and ht and hb) then return nil end
+    -- the numbers the container holds, not today's: a UI scale change
+    -- without a rebuild would otherwise drift the places apart
+    local size, pad, used, line = b.size, b.pad, b.used, b.line
+    if not (size and pad and used and line) then return nil end
+    local step = size + pad
+    local fromLeft, fromTop = corner:find("LEFT") ~= nil, corner:find("TOP") ~= nil
+    local ox = (fromLeft and hl + used * step or hr - used * step) + (b.dx or 0)
+    local oy = (fromTop and ht or hb) + (b.dy or 0)
+    local rx = fromLeft and (x - ox) or (ox - x)
+    local ry = fromTop and (oy - y) or (y - oy)
+    if rx < 0 or ry < 0 then return nil end
+    local col, row = math.floor(rx / step), math.floor(ry / step)
+    if col >= line or rx - col * step > size or ry - row * step > size then return nil end
+    local index = row * line + col + 1
+    if index > countFor(kind, db) then return nil end
+    local left = fromLeft and (ox + col * step) or (ox - col * step - size)
+    local bottom = fromTop and (oy - row * step - size) or (oy + row * step)
+    return index, left, left + size, bottom
+end
+
+-- The holders, for code that only needs to know whether the pointer is over a
+-- block at all (HoverID.lua).
+function A.BarHolder(kind)
+    local b = bars[kind]
+    return b and b.container and b.holder or nil
+end
 
 -- Re-placed after every move, resize or rescale of the holder; one frame
 -- later, when the new position can be read back.
@@ -345,6 +394,8 @@ end
 function A.Build(mod)
     if not canBuild() then return false end
     local db = mod.db
+    -- what the buttons' tooltip anchor is built with (HoverID.lua)
+    A.builtHoverOffset = A.HoverIDOffset and A.HoverIDOffset() or 0
     for _, kind in ipairs(KINDS) do
         local b = bars[kind]
         if not b then
@@ -358,6 +409,8 @@ function A.Build(mod)
         b.builtScale = b.holder:GetEffectiveScale()
         watchHolder(kind)
         b.container = newContainer(b.holder, kind, db)
+        -- the sizes the engine lays out with until the next build (A.SlotAt)
+        b.size, b.pad = snapped(kind, db, b.holder)
         if not b.container then
             -- NOT `available = false`: the widget itself answered for this
             -- client in canBuild(). A group that would not take is a bad

@@ -369,6 +369,23 @@ scaled together as one mover (`classes_priest`).
   UNIT_COMBAT is secret in every payload (client docs), so it never decides.
   The fill width of a gate bar is secret too once it holds a secret value.
 
+## Auras (`Modules/Auras/`)
+
+- Own rows are client aura containers; we own geometry and look, the engine
+  filters, sorts and draws. A button is styled only in the initialiser, so a
+  settings change rebuilds the containers.
+- Their hover tooltip is the engine's forbidden `AuraButtonTooltip`, and the
+  buttons are forbidden objects: no tooltip hook reaches them. The SpellID
+  sign (`HoverID.lua`, F-97) therefore works from outside: place under the
+  pointer from the layout numbers (`A.SlotAt`), aura on that place from the
+  client's `DefaultAuraCompare` order, re-done by us. Out of combat only;
+  the sign shows the aura's icon so a mismatch is visible, never trusted.
+  Its room is the buttons' tooltip anchor offset, fixed at creation: the
+  Tooltip IDs "SpellID" switch rebuilds the rows when it changes.
+- Row length handed to the flow layout is `n*(size+pad) - pad + size/2`,
+  never exactly `n*(size+pad)`: the engine sums widths as it goes, and at
+  spacing 0 float rounding wrapped one icon early.
+
 ## Nameplates (`Modules/Nameplates/`)
 
 - Auras are the client's aura containers: we hand over filter strings and

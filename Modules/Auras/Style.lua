@@ -285,5 +285,15 @@ function Style.Initializer(kind, db, holder)
         -- and this callback is the one moment when it is not restricted yet.
         pcall(button.SetMouseClickEnabled, button, buffs and true or false)
         pcall(button.SetMouseMotionEnabled, button, true)
+
+        -- The engine's tooltip is closed to addons (HoverID.lua). With the
+        -- SpellID sign on, the tooltip opens one sign lower, and the sign
+        -- fills the gap between the icon and the tooltip.
+        if A.HoverIDOffset and button.SetTooltipAnchorPoint then
+            local offset = A.HoverIDOffset()
+            if offset > 0 then
+                pcall(button.SetTooltipAnchorPoint, button, "ANCHOR_BOTTOMLEFT", 0, -offset)
+            end
+        end
     end
 end

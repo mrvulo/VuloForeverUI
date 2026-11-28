@@ -148,6 +148,17 @@ local function allowed(kind)
     return kindOn(kind) and modifierAllows()
 end
 
+-- For the SpellID sign under the buff rows' own tooltip (Auras/HoverID.lua),
+-- which no tooltip hook can reach.
+ns.TooltipIDKindOn = kindOn
+ns.TooltipIDAllowed = allowed
+
+-- The buff rows build that sign's room into their buttons; tell them when
+-- the answer to "SpellID on?" changes.
+local function spellSwitchChanged()
+    if ns.Auras and ns.Auras.HoverIDChanged then ns.Auras.HoverIDChanged() end
+end
+
 local function addUnique(list, value)
     if value == nil or isSecret(value) then return end
     for i = 1, #list do
@@ -392,6 +403,7 @@ local function onModifier()
 end
 
 function mod:OnEnable()
+    spellSwitchChanged()
     installHooks()
     self:RegisterEvent("ADDON_LOADED", installHooks)
     self:RegisterEvent("MODIFIER_STATE_CHANGED", onModifier)
@@ -400,6 +412,7 @@ end
 function mod:OnDisable()
     -- The hooks cannot be removed; every one of them checks mod._enabled.
     self:UnregisterAllEvents()
+    spellSwitchChanged()
 end
 
 -- ------------------------------------------------------------ options --
@@ -407,6 +420,7 @@ end
 local function setAll(fn)
     local kinds = kindsDB()
     for kind in pairs(KINDS) do kinds[kind] = fn(kind) end
+    spellSwitchChanged()
     if ns.UI and ns.UI.BuildOptionsPage then ns.UI:BuildOptionsPage("tooltipids") end
 end
 
@@ -442,7 +456,10 @@ function mod:GetOptions()
                     if v == nil then return not OFF_BY_DEFAULT[kind] end
                     return v
                 end,
-                set = function(_, v) kindsDB()[kind] = v end }
+                set = function(_, v)
+                    kindsDB()[kind] = v
+                    if kind == "spell" then spellSwitchChanged() end
+                end }
         end
         items[#items + 1] = { type = "section", title = L[section.name], items = rows }
     end

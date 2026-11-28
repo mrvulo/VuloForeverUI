@@ -2614,4 +2614,5 @@ ns:RegisterLocale("deDE", {
     ["The client follows no buffs yet"] = "Der Cooldown Manager des Spiels verfolgt noch keine Buffs",
     ["Swipe and global cooldown"] = "Wischer und GCD",
     ["Left-click: the buffs that make it glow. Drag: move."] = "Linksklick: die Buffs, die es leuchten lassen. Ziehen: verschieben.",
+    ["hidden in combat"] = "im Kampf verborgen",
 })

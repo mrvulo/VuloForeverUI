@@ -116,6 +116,7 @@ Modules\Auras\Style.lua
 Modules\Auras\Bars.lua
 Modules\Auras\Enchants.lua
 Modules\Auras\Auras.lua
+Modules\Auras\HoverID.lua
 Modules\Auras\Preview.lua
 Modules\UnitFrames\Skins.lua
 Modules\UnitFrames\Engine.lua

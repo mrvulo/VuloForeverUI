@@ -2614,4 +2614,5 @@ ns:RegisterLocale("ruRU", {
     ["The client follows no buffs yet"] = "Игра пока не отслеживает баффы",
     ["Swipe and global cooldown"] = "Затемнение и общий откат",
     ["Left-click: the buffs that make it glow. Drag: move."] = "ЛКМ: баффы, от которых он светится. Перетаскивание: переместить.",
+    ["hidden in combat"] = "скрыт в бою",
 })

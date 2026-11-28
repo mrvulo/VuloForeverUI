@@ -2614,4 +2614,5 @@ ns:RegisterLocale("frFR", {
     ["The client follows no buffs yet"] = "Le jeu ne suit encore aucune amélioration",
     ["Swipe and global cooldown"] = "Balayage et recharge globale",
     ["Left-click: the buffs that make it glow. Drag: move."] = "Clic gauche : les améliorations qui la font briller. Glisser : déplacer.",
+    ["hidden in combat"] = "masqué en combat",
 })
