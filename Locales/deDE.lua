@@ -2100,6 +2100,8 @@ ns:RegisterLocale("deDE", {
     ["No riding trinket"] = "Kein Reit-Schmuckstück",
     ["|cffaaaaaaOne trinket that goes on when you mount; when you dismount, the trinket that was in the slot comes back. In combat the game allows no swap: it then happens after the fight.|r"] = "|cffaaaaaaEin Schmuckstück, das beim Aufsitzen angelegt wird; beim Absitzen kommt das Schmuckstück zurück, das vorher im Platz lag. Im Kampf lässt das Spiel keinen Wechsel zu: er passiert dann nach dem Kampf.|r",
     ["Put on when mounted"] = "Beim Aufsitzen anlegen",
+    ["Not in dungeons and raids"] = "Nicht in Dungeons und Schlachtzügen",
+    ["In a dungeon or raid the riding trinket stays off: the mount there only lasts until the next pull, and the trinket coming back would start its 30 seconds cooldown every time."] = "In Dungeons und Schlachtzügen bleibt das Reit-Schmuckstück aus: Das Reittier hält dort nur bis zum nächsten Pull, und das zurückkehrende Schmuckstück hätte jedes Mal 30 Sekunden Abklingzeit.",
     ["Into this slot"] = "In diesen Platz",
     ["Upper slot"] = "Oberer Platz",
     ["Lower slot"] = "Unterer Platz",

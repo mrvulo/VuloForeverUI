@@ -2100,6 +2100,8 @@ ns:RegisterLocale("ruRU", {
     ["No riding trinket"] = "Без аксессуара для езды",
     ["|cffaaaaaaOne trinket that goes on when you mount; when you dismount, the trinket that was in the slot comes back. In combat the game allows no swap: it then happens after the fight.|r"] = "|cffaaaaaaАксессуар, который надевается, когда вы садитесь верхом; когда вы спешиваетесь, возвращается тот, что был в ячейке. В бою игра не позволяет менять экипировку: замена произойдёт после боя.|r",
     ["Put on when mounted"] = "Надевать верхом",
+    ["Not in dungeons and raids"] = "Не в подземельях и рейдах",
+    ["In a dungeon or raid the riding trinket stays off: the mount there only lasts until the next pull, and the trinket coming back would start its 30 seconds cooldown every time."] = "В подземельях и рейдах аксессуар для езды не надевается: верховое животное там живёт только до следующего пула, а возвращённый аксессуар каждый раз получал бы 30 секунд восстановления.",
     ["Into this slot"] = "В эту ячейку",
     ["Upper slot"] = "Верхняя ячейка",
     ["Lower slot"] = "Нижняя ячейка",

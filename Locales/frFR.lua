@@ -2100,6 +2100,8 @@ ns:RegisterLocale("frFR", {
     ["No riding trinket"] = "Aucun bijou de monte",
     ["|cffaaaaaaOne trinket that goes on when you mount; when you dismount, the trinket that was in the slot comes back. In combat the game allows no swap: it then happens after the fight.|r"] = "|cffaaaaaaUn bijou équipé quand vous montez ; quand vous descendez, le bijou qui était dans l'emplacement revient. En combat le jeu ne permet aucun échange : il se fait après le combat.|r",
     ["Put on when mounted"] = "Équiper en selle",
+    ["Not in dungeons and raids"] = "Pas en donjon ni en raid",
+    ["In a dungeon or raid the riding trinket stays off: the mount there only lasts until the next pull, and the trinket coming back would start its 30 seconds cooldown every time."] = "En donjon et en raid, le bijou de monte reste retiré : la monture n'y dure que jusqu'au prochain pull, et le bijou remis repartirait chaque fois avec 30 secondes de recharge.",
     ["Into this slot"] = "Dans cet emplacement",
     ["Upper slot"] = "Emplacement du haut",
     ["Lower slot"] = "Emplacement du bas",

@@ -623,6 +623,8 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** du auf dem Reittier von Hand ein anderes Schmuckstück in den Reit-Platz legst, **dann** bleibt es bis zum nächsten Aufsitzen.
 - **Wenn** du auf dem Reittier `/reload` machst oder ausloggst und danach absitzt, **dann** kommt das vorherige Schmuckstück trotzdem zurück.
 - **Wenn** „Kein Reit-Schmuckstück“ gewählt ist (Standard), **dann** wechselt nichts beim Auf- und Absitzen.
+- **Angenommen** „Nicht in Dungeons und Schlachtzügen“ ist an (Standard), **wenn** du in einer Instanz aufsitzt, **dann** bleibt das Schmuckstück im Platz; reitest du mit der Karotte in die Instanz hinein, kommt nach dem Laden das vorherige Schmuckstück zurück.
+- **Wenn** du den Haken abnimmst, **dann** wird auch in Instanzen getauscht wie draußen.
 - Bekannte Grenze: Ein benutzbares Schmuckstück, das zurückkommt, hat die 30 Sekunden Abklingzeit des Spiels nach dem Anlegen.
 
 ### F-63 Goldprüfung: Vergleich

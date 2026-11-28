@@ -2063,6 +2063,8 @@ ns:RegisterLocale("ptBR", {
     ["No riding trinket"] = "Nenhum berloque de montaria",
     ["|cffaaaaaaOne trinket that goes on when you mount; when you dismount, the trinket that was in the slot comes back. In combat the game allows no swap: it then happens after the fight.|r"] = "|cffaaaaaaUm berloque que é equipado quando você monta; ao desmontar, volta o berloque que estava no espaço. Em combate o jogo não permite a troca: ela acontece depois da luta.|r",
     ["Put on when mounted"] = "Equipar ao montar",
+    ["Not in dungeons and raids"] = "Não em masmorras e raides",
+    ["In a dungeon or raid the riding trinket stays off: the mount there only lasts until the next pull, and the trinket coming back would start its 30 seconds cooldown every time."] = "Em masmorras e raides o berloque de montaria não é equipado: a montaria ali só dura até o próximo pull, e o berloque que volta começaria sempre com 30 segundos de recarga.",
     ["Into this slot"] = "Neste espaço",
     ["Upper slot"] = "Espaço de cima",
     ["Lower slot"] = "Espaço de baixo",

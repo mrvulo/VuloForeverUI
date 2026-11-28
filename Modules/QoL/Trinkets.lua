@@ -341,6 +341,16 @@ local function rideItem()
     if type(id) == "number" and id > 0 then return id, (r.slot == "top") and 13 or 14, r end
 end
 
+-- In a dungeon or raid the mount is a few seconds between pulls, and every
+-- swap costs the trinket coming back its 30 s cooldown. With `noInstance`
+-- (default on) a mount there counts as no mount: nothing goes on, and a
+-- riding trinket brought in on the mount goes back off.
+local function rideBlocked(r)
+    if r.noInstance == false then return false end
+    local _, kind = IsInInstance()
+    return kind == "party" or kind == "raid"
+end
+
 local rideSkip          -- the player changed the slot by hand on the mount: hands off until they dismount
 local rideRetry
 local rideSync
@@ -357,7 +367,7 @@ rideSync = function()
     local id, inv, r = rideItem()
     if not id then return end
     local current = GetInventoryItemID("player", inv)
-    if IsMounted() then
+    if IsMounted() and not rideBlocked(r) then
         -- worn in the other slot counts as worn: inBags says no
         if rideSkip or current == id or not inBags(id) then return end
         if busy() or IsInventoryItemLocked(inv) then rideLater(); return end

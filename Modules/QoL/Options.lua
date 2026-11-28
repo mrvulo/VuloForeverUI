@@ -483,6 +483,10 @@ local function trinketsPage()
         },
         get = function() return T.Ride().slot end,
         set = function(_, v) T.Ride().slot = v; T.RideChanged() end }
+    items[#items + 1] = { type = "toggle", label = L["Not in dungeons and raids"],
+        tooltip = L["In a dungeon or raid the riding trinket stays off: the mount there only lasts until the next pull, and the trinket coming back would start its 30 seconds cooldown every time."],
+        get = function() return T.Ride().noInstance ~= false end,
+        set = function(_, v) T.Ride().noInstance = v and true or false; T.RideChanged() end }
     -- with dual spec the lists on show are the active talent set's
     if (GetNumSpecGroups() or 1) > 1 then
         items[#items + 1] = { type = "desc", text = L["|cffaaaaaaThese lists belong to talent set %d; the other set keeps its own. Switching talents switches the lists.|r"]:format(QoL.Trinkets.SpecSet()) }
