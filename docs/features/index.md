@@ -323,6 +323,7 @@ jemand ohne den Code prüfen kann.
 - **Wenn** du Charakter- oder Betrachten-Fenster öffnest, **dann** stehen Verzauberungen kurz da: „Ausdauer +3 und Rüstung +10“ → „Ausd +3, Rüst +10“, „Beweglichkeit +5“ → „Bew +5“, „Schwache Tempo-Steigerung“ → „Tempo“.
 - **Dann** bleiben die Texte im Modellbereich zwischen den Platz-Spalten: jede Seite höchstens bis zur Mitte, linke und rechte Texte derselben Zeile berühren sich nie; was trotzdem zu lang ist, endet in „…“.
 - Angenommen ein englischer Client, **dann** gilt dasselbe mit „Sta“, „Agi“, „Arm“ usw.; andere Sprachen behalten den Text und werden nur begrenzt.
+- **Wenn** ein angelegtes Teil eine Verzauberung bekommt (selbst oder über das Handelsfenster), **dann** steht sie sofort neben dem Platz, ohne `/reload` und ohne das Teil neu anzulegen.
 
 ### F-42 Ausgelieferte Standards aus dem Spielerprofil
 - Angenommen ein neuer Charakter ohne eigene Einstellungen (oder „Modul zurücksetzen“), **dann** sieht alles aus wie auf Vulo: Classic-Einheitenfenster, abgerundete Auren, Taschen mit BoE und Positionen, Schadensmesser mit Umrandung, Ressourcenleisten, Schrift Expressway auch für Spieltext.

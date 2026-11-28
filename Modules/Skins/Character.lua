@@ -280,6 +280,21 @@ function Character.Enable(mod)
     end
     mod:RegisterEvent("PLAYER_EQUIPMENT_CHANGED", changed)
     mod:RegisterEvent("WEAPON_ENCHANT_CHANGED", changed)
+    -- A permanent enchant put on a worn item (by you or through the trade
+    -- window) changes no equipment: only the inventory event says so. It
+    -- also fires on every loot, so the redraw waits for the next frame and
+    -- runs once.
+    local invQueued
+    mod:RegisterEvent("UNIT_INVENTORY_CHANGED", function(_, unit)
+        if unit ~= "player" then return end
+        wipe(enchantCache)
+        if invQueued or not (_G.CharacterFrame and _G.CharacterFrame:IsShown()) then return end
+        invQueued = true
+        ns.NextFrame(function()
+            invQueued = false
+            if _G.CharacterFrame and _G.CharacterFrame:IsShown() then Character.PaintAll() end
+        end)
+    end)
     -- an item the slots asked for has arrived: draw again, once per frame
     local queued
     mod:RegisterEvent("GET_ITEM_INFO_RECEIVED", function()
