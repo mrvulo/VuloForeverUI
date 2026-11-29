@@ -208,6 +208,7 @@ local mod = ns:RegisterModule("qol", {
             fontSize   = 13,
             spacing    = 4,
             linger     = 3,             -- seconds a finished roll stays
+            showNames  = true,          -- who chose what, as a strip under each row
             barTexture = "Matte",
             x = -420, y = 150, scale = 1,
         },

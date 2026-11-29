@@ -130,6 +130,48 @@ local function classColor(token)
     return 0.8, 0.8, 0.8
 end
 
+-- The strip of names under a row: its height, 0 when it is off.
+local function namesHeight(d)
+    if not d.showNames then return 0 end
+    return math.max(8, d.fontSize - 2) + 6
+end
+LR.NamesHeight = namesHeight
+
+-- Who chose what, in the order of the buttons: need, transmog, greed, pass,
+-- each choice once with its icon and then its players in class colour, the
+-- roll number behind once it is known. Players still deciding are left out
+-- -- the tooltip has them.
+local NAME_ORDER = { 0, 2, 3, 5 }
+
+local function namesText(r, size)
+    local players = LR.Players(r)
+    if not players then return "|cff888888" .. L["The loot history does not know this roll."] .. "|r" end
+    local by = {}
+    for _, p in ipairs(players) do
+        local s = ns.Num(p.state)
+        if s and STATE_ATLAS[s] then
+            -- the two kinds of need share one icon and one group
+            local g = (s == 1) and 0 or s
+            by[g] = by[g] or {}
+            local cr, cg, cb = classColor(p.playerClass)
+            local name = ("|cff%02x%02x%02x%s|r"):format(math.floor(cr * 255 + 0.5), math.floor(cg * 255 + 0.5),
+                math.floor(cb * 255 + 0.5), LR.Name(p.playerName))
+            local roll = ns.Num(p.roll)
+            if roll then name = name .. " |cffffffff" .. roll .. "|r" end
+            by[g][#by[g] + 1] = name
+        end
+    end
+    local parts = {}
+    for _, g in ipairs(NAME_ORDER) do
+        if by[g] then
+            local icon = CreateAtlasMarkup and CreateAtlasMarkup(STATE_ATLAS[g], size, size) or ""
+            parts[#parts + 1] = icon .. " " .. table.concat(by[g], ", ")
+        end
+    end
+    if #parts == 0 then return "|cff888888" .. L["Nobody has chosen yet"] .. "|r" end
+    return table.concat(parts, "   ")
+end
+
 -- ---------------------------------------------------------- tooltips --
 
 -- One player as a tooltip line: the choice, the name in class colour, the
@@ -267,6 +309,10 @@ local function makeRow()
     bar.result:SetWordWrap(false)
     row.bar = bar
 
+    row.names = row:CreateFontString(nil, "OVERLAY")
+    row.names:SetJustifyH("LEFT")
+    row.names:SetWordWrap(false)
+
     row.btn = {}
     for _, t in ipairs(ORDER) do row.btn[t] = makeButton(row, t) end
     return row
@@ -276,7 +322,8 @@ local function styleRow(row, d)
     local h, fs = d.iconSize, d.fontSize
     local font, outline = QoL.Font(), QoL.Outline()
     local small = math.max(8, fs - 2)
-    row:SetSize(d.width, h)
+    row.h, row.namesH = h, namesHeight(d)
+    row:SetSize(d.width, h + row.namesH)
     styleGround(row.ground, row, d.rounded)
 
     row.icon:SetSize(h - 6, h - 6)
@@ -286,6 +333,8 @@ local function styleRow(row, d)
     row.boe:SetFont(font, small, outline)
     row.bar.time:SetFont(font, small, outline)
     row.bar.result:SetFont(font, small, outline)
+    row.names:SetFont(font, small, outline)
+    row.namesSize = small
     row.bar:SetStatusBarTexture(ns.MediaStatusbar(d.barTexture))
 
     -- a slim bar along the bottom; name and buttons share the line above it
@@ -334,9 +383,15 @@ local function placeButtons(row, shown)
     row.name:SetPoint("RIGHT", row.boe, "LEFT", -4, 0)
     -- the bar runs the whole width, under the buttons too
     row.bar:ClearAllPoints()
-    row.bar:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", left, 3)
+    -- from the top: the strip of names, when it is on, hangs below the bar
+    local h = row.h
+    row.bar:SetPoint("TOPLEFT", row, "TOPLEFT", left, -(h - 3 - row.barH))
     row.bar:SetPoint("RIGHT", row, "RIGHT", -6, 0)     -- clear of a rounded corner
     row.bar:SetHeight(row.barH)
+    row.names:ClearAllPoints()
+    row.names:SetPoint("TOPLEFT", row, "TOPLEFT", left, -(h - 1))
+    row.names:SetPoint("RIGHT", row, "RIGHT", -6, 0)
+    row.names:SetHeight(math.max(1, row.namesH - 3))
 end
 
 local function updateTimer(row)
@@ -362,6 +417,12 @@ local function fillRow(row, r)
     row.name:SetText(r.name)
     row.name:SetTextColor(cr, cg, cb)
     row.boe:SetText(r.boe and L["BoE"] or "")
+    if row.namesH > 0 then
+        row.names:SetText(namesText(r, row.namesSize))
+        row.names:Show()
+    else
+        row.names:Hide()
+    end
 
     local bar = row.bar
     bar:SetMinMaxValues(0, r.duration or 1)
@@ -595,7 +656,7 @@ end
 function LR.Layout()
     if not list then return end
     local d = LR.db()
-    local h, gap, up = d.iconSize, d.spacing, d.grow == "UP"
+    local h, gap, up = d.iconSize + namesHeight(d), d.spacing, d.grow == "UP"
     local rolls = LR.rolls
     layoutHead(d, #rolls, up)
     -- folded or closed: the rows wait, their timers and endings run on

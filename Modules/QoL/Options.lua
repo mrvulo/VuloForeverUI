@@ -256,6 +256,8 @@ local function lootPage()
             { value = "UP",   text = L["Up"] },
         }),
         toggle("lootRoll", "rounded", L["Rounded"]),
+        toggle("lootRoll", "showNames", L["Names under the roll"],
+            L["A strip under each roll names who chose need, greed or pass, in class colour, with the roll number once it is known. Players still deciding are only in the tooltip."]),
         slider("lootRoll", "width", L["Width"], 300, 800, 10),
         slider("lootRoll", "iconSize", L["Height"], 24, 64, 1,
             L["The height of one row; the icon and the buttons grow with it."]),
