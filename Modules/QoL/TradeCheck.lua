@@ -54,6 +54,26 @@ local PROFESSIONS = {
     { id = 1542, key = "Tailoring" },   { id = 281,  key = "First Aid" },
     { id = 1524, key = "Cooking" },     { id = 1519, key = "Fishing" },
 }
+-- The client's "First Aid skill" statistic (281) sums two criteria: First Aid
+-- and, by a slip in the game data, Alchemy -- the same criterion the Alchemy
+-- statistic (1527) counts. An alchemist with 300 First Aid reads 600. The
+-- Alchemy value is taken off again; a list that went through this carries
+-- `fixed`, older saved scans are corrected when shown.
+local function fixFirstAid(profs)
+    if profs.fixed then return profs end
+    local aid, alchemy
+    for i, d in ipairs(profs) do
+        if d.key == "First Aid" then aid = i
+        elseif d.key == "Alchemy" then alchemy = d.value end
+    end
+    if aid then
+        local value = profs[aid].value - (alchemy or 0)
+        if value > 0 then profs[aid].value = value else table.remove(profs, aid) end
+    end
+    profs.fixed = true
+    return profs
+end
+
 local LEVEL_10 = 6          -- the "Level 10" achievement: roughly the character's age
 local MAX_SCANS = 10
 local YOUNG_PEAK = 10 * 10000     -- under 10 gold ever owned: too little to judge
@@ -143,6 +163,7 @@ local function readStats(p)
         local value = ok and parse(readable(text), false)
         if value and value > 0 then profs[#profs + 1] = { key = prof.key, value = value } end
     end
+    fixFirstAid(profs)
     local ok, done, month, day, year
     if p.own then
         local _, _, _, completed, m, d, y = GetAchievementInfo(LEVEL_10)
@@ -750,7 +771,7 @@ local function profName(key)
 end
 
 local function fillProfs(s, profs)
-    profs = profs or {}
+    profs = fixFirstAid(profs or {})
     s.none:SetShown(#profs == 0)
     for i, row in ipairs(s.rows) do
         local d = profs[i]

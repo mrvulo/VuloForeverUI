@@ -529,6 +529,11 @@ scaled together as one mover (`classes_priest`).
   (payload not read) and ACHIEVEMENT_EARNED (skipped when alreadyEarned),
   1-1.5 s later so the glow/toast is on it; triggers within 3 s give one
   picture. The UI is never hidden for it: Hide on client frames taints.
+- **First Aid in the trade check** (`TradeCheck.lua`): the client's
+  statistic 281 "First Aid skill" sums First Aid AND Alchemy (its criteria
+  tree holds criterion 164, skill line 171 -- the one statistic 1527 counts).
+  The Alchemy value is subtracted; lists carry `fixed`, older saved scans are
+  corrected on display.
 - **Counts on the game's roll windows** (F-100, `LootRollGame.lua`,
   `lootRoll.gameCounts`): only while our roll list is not active. HookScript
   on GroupLootFrame1..4 OnShow and on their buttons' OnEnter; the count font
