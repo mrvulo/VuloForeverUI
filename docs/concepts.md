@@ -524,6 +524,11 @@ scaled together as one mover (`classes_priest`).
 
 - Quick loot hides the client loot window by **scale** during the run and
   restores it when something is left (full bags, roll, confirmation).
+- **Screenshots** (F-99, `Screenshots.lua`, `screenshots.*`): the client's
+  own `Screenshot()` on PLAYER_LEVEL_UP (level % levelStep), BOSS_KILL
+  (payload not read) and ACHIEVEMENT_EARNED (skipped when alreadyEarned),
+  1-1.5 s later so the glow/toast is on it; triggers within 3 s give one
+  picture. The UI is never hidden for it: Hide on client frames taints.
 - **Tracking stays on** (F-98, `Tracking.lua`, `professions.keepTracking`,
   default on): only the player's own calls say what is wanted. Post-hooks
   on `C_Minimap.SetTracking` / `ClearAllTracking` (the client's menu goes

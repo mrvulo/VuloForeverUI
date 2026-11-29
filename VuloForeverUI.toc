@@ -259,6 +259,7 @@ Modules\QoL\FishingSession.lua
 Modules\QoL\Professions.lua
 Modules\QoL\NodeSparkle.lua
 Modules\QoL\Tracking.lua
+Modules\QoL\Screenshots.lua
 Modules\QoL\DailyWordData.lua
 Modules\QoL\DailyWord.lua
 

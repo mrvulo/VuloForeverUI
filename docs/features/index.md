@@ -108,6 +108,7 @@ jemand ohne den Code prüfen kann.
 | F-96 | Cooldown Manager: Leistenleuchten – ein Buff lässt einen Zauber leuchten, auf der Leiste und am Aktionsknopf | Cooldown Manager | gebaut | – |
 | F-97 | SpellID-Schild unter dem Buff-Tooltip der eigenen Aura-Zeilen | Auras / Tooltip IDs | gebaut | – |
 | F-98 | Minimap-Verfolgung (z. B. Kräutersuche) bleibt an: nach Tod, Einloggen oder wenn sie ausging | Komfort | gebaut | – |
+| F-99 | Automatischer Screenshot bei Stufenaufstieg (jede/5./10. Stufe), Bosskill und Erfolg | Komfort | gebaut | – |
 | F-69 | Fenster des Spiels an der Titelleiste verschieben, Position bleibt gemerkt | Komfort | bestätigt | – |
 | F-68 | Chat-Verlauf je Reiter: Flüstern kommt nach dem Einloggen im eigenen Reiter zurück | Chat | gebaut | – |
 | F-67 | Handwerkstaschen als eigene, einklappbare Abschnitte im Taschenfenster | Taschen | gebaut | – |
@@ -743,6 +744,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Jeder Versuch steht im Diagnoseprotokoll (Art „tracking“: Wunsch, Versuch direkt/Taste, „back on“ oder „still off“).
 - Pro Charakter: was ein Kräuterkundiger eingeschaltet hat, gilt nicht für einen anderen Charakter.
 - Bekannte Grenze: Beim allerersten Start merkt sich das Addon, was gerade an ist. War Kräutersuche da schon aus, einmal im Menü einschalten.
+
+### F-99 Screenshots zu besonderen Momenten
+- **Angenommen** Komfort ist an und unter Allgemein → Screenshots ist „Beim Stufenaufstieg“ an mit „Alle 10 Stufen“ (Standard), **wenn** du Stufe 10, 20, 30 … erreichst, **dann** macht das Spiel etwa eine Sekunde danach einen Screenshot (oben erscheint die Meldung des Spiels, das Bild liegt im Screenshots-Ordner); auf Stufe 11 nicht. „Jede Stufe“ und „Alle 5 Stufen“ wirken entsprechend.
+- **Wenn** „Beim Bosskill“ an ist und ein Dungeon- oder Schlachtzugsboss stirbt, **dann** kommt etwa 1,5 Sekunden danach ein Screenshot.
+- **Wenn** „Bei einem Erfolg“ an ist und du einen Erfolg bekommst, **dann** kommt ein Screenshot mit der Erfolgsmeldung. Stufenaufstieg und Erfolg zugleich geben ein Bild, nicht zwei.
+- **Wenn** ein Schalter aus ist, **dann** gibt es dafür keinen Screenshot.
 
 ## Offen
 

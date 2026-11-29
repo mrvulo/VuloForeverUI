@@ -102,6 +102,14 @@ local mod = ns:RegisterModule("qol", {
             trainAll   = false,
         },
 
+        -- -------------------------------------------------------- screenshots
+        screenshots = {
+            level       = true,     -- on a level-up ...
+            levelStep   = 10,       -- ... every n-th level (1, 5 or 10)
+            boss        = true,     -- a boss killed
+            achievement = true,     -- an achievement earned
+        },
+
         -- --------------------------------------------------------- daily word
         dailyWord = {
             enabled = true,         -- the button on the flight bar and /vfword

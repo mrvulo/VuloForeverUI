@@ -108,6 +108,19 @@ local function generalPage()
           tooltip = L["Forgets every place you gave a window of the game."],
           onClick = function() QoL.Windows.Reset() end },
 
+        { type = "header", text = L["Screenshots"] },
+        toggle("screenshots", "level", L["On a level-up"],
+            L["A screenshot of the game, the same as the Print key, a second after the level-up. It lands in the game's Screenshots folder."]),
+        dropdown("screenshots", "levelStep", L["Which levels"], {
+            { value = 1,  text = L["Every level"] },
+            { value = 5,  text = L["Every 5 levels"] },
+            { value = 10, text = L["Every 10 levels"] },
+        }, { disabled = function() return not QoL.db().screenshots.level end }),
+        toggle("screenshots", "boss", L["On a boss kill"],
+            L["A screenshot a moment after a dungeon or raid boss dies."]),
+        toggle("screenshots", "achievement", L["On an achievement"],
+            L["A screenshot with the achievement toast on it. Reaching a level that is also an achievement gives one picture, not two."]),
+
         { type = "header", text = L["Group"] },
         toggle("world", "inviteWhisper", L["Invite on a whispered keyword"],
             L["Whoever whispers you exactly the keyword gets a group invite -- as long as you are alone, the leader, or an assistant in a raid. Battle.net whispers work too."]),
