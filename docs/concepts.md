@@ -536,6 +536,9 @@ scaled together as one mover (`classes_priest`).
   frame. A window is matched to its loot history drop by link only while the
   match is unique (one open window, one open drop), then kept by
   (encounterID, lootListKey).
+  "BoP" on the icon (F-101, `lootRoll.gameBop`, own toggle): the 5th return
+  of GetLootRollItemInfo, read in the same OnShow post-hook; a font string on
+  IconFrame top left (the client's Count is bottom right), weak side table.
 - **Tracking stays on** (F-98, `Tracking.lua`, `professions.keepTracking`,
   default on): only the player's own calls say what is wanted. Post-hooks
   on `C_Minimap.SetTracking` / `ClearAllTracking` (the client's menu goes

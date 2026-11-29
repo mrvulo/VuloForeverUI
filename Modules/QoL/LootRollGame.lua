@@ -1,8 +1,9 @@
 -- VuloForeverUI / Modules / QoL / LootRollGame
 --
 -- The game's own roll windows (GroupLootFrame1..4), left as they are, with
--- two additions: under every button how many chose it, and over the button
--- the players who did, in class colour, with their roll once it is known.
+-- three additions: under every button how many chose it, over the button
+-- the players who did, in class colour, with their roll once it is known
+-- (F-100), and "BoP" on the icon of an item that binds on pickup (F-101).
 -- For players who keep the game's windows instead of the roll list (F-81).
 --
 -- NOTHING OF THE CLIENT'S IS CHANGED
@@ -20,6 +21,7 @@
 -- wrong name under a button is worse than none.
 local _, ns = ...
 
+local L = ns.L
 local QoL = ns.QoL
 local Game = QoL.RegisterPart("lootRollGame", {})
 QoL.LootRollGame = Game
@@ -35,12 +37,21 @@ local BUTTON_STATES = {
 
 local isSecret = ns.IsSecret
 local counts = setmetatable({}, { __mode = "k" })   -- button -> font string
+local bops   = setmetatable({}, { __mode = "k" })   -- roll window -> font string
 local hooked = setmetatable({}, { __mode = "k" })   -- frame -> true
 local matched = {}                                  -- rollID -> { e, k }
 
-local function on()
-    return QoL.mod.active and QoL.db().lootRoll.gameCounts ~= false
+local function gameWindows()
+    return QoL.mod.active
         and not (QoL.LootRoll and QoL.LootRoll.IsActive and QoL.LootRoll.IsActive())
+end
+
+local function on()
+    return gameWindows() and QoL.db().lootRoll.gameCounts ~= false
+end
+
+local function bopOn()
+    return gameWindows() and QoL.db().lootRoll.gameBop ~= false
 end
 
 local function readable(v) return v ~= nil and not isSecret(v) end
@@ -149,9 +160,37 @@ local function paint(f)
     end
 end
 
+-- "BoP" in the top left corner of the icon; the client's stack count sits
+-- bottom right, so the two never meet.
+local function paintBop(f)
+    local icon = f.IconFrame
+    if not icon then return end
+    local bop = false
+    local id = bopOn() and rollOf(f)
+    if id then
+        local bindOnPickUp = select(5, GetLootRollItemInfo(id))
+        bop = readable(bindOnPickUp) and bindOnPickUp == true
+    end
+    local fs = bops[f]
+    if not fs then
+        if not bop then return end
+        fs = icon:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+        fs:SetPoint("TOPLEFT", icon, "TOPLEFT", 3, -3)
+        fs:SetTextColor(1, 0.35, 0.3)
+        bops[f] = fs
+    end
+    fs:SetText(bop and L["BoP"] or "")
+end
+
 local function paintAll()
     for _, f in ipairs(frames()) do
         if f:IsShown() then paint(f) end
+    end
+end
+
+local function paintBopAll()
+    for _, f in ipairs(frames()) do
+        if f:IsShown() then paintBop(f) end
     end
 end
 
@@ -184,6 +223,7 @@ local function hookFrame(f)
     f:HookScript("OnShow", function(self)
         -- the client fills the window in its own OnShow; ours runs after
         if on() then paint(self) end
+        paintBop(self)
     end)
     local box = f.LootButtonContainer
     for key in pairs(BUTTON_STATES) do
@@ -204,13 +244,14 @@ end
 
 function Game.Apply()
     local want = on()
-    if want then
+    if want or bopOn() then
         for _, f in ipairs(frames()) do hookFrame(f) end
     end
     QoL.SyncEvent(want, "LOOT_HISTORY_UPDATE_DROP", onHistory)
     QoL.SyncEvent(want, "LOOT_HISTORY_UPDATE_ENCOUNTER", onHistory)
     QoL.SyncEvent(want, "CANCEL_LOOT_ROLL", onCancel)
     paintAll()
+    paintBopAll()
 end
 
 function Game.Disable()
@@ -218,4 +259,5 @@ function Game.Disable()
     QoL.SyncEvent(false, "LOOT_HISTORY_UPDATE_ENCOUNTER", onHistory)
     QoL.SyncEvent(false, "CANCEL_LOOT_ROLL", onCancel)
     for _, fs in pairs(counts) do fs:SetText("") end
+    for _, fs in pairs(bops) do fs:SetText("") end
 end

@@ -110,6 +110,7 @@ jemand ohne den Code prüfen kann.
 | F-98 | Minimap-Verfolgung (z. B. Kräutersuche) bleibt an: nach Tod, Einloggen oder wenn sie ausging | Komfort | gebaut | – |
 | F-99 | Automatischer Screenshot bei Stufenaufstieg (jede/5./10. Stufe), Bosskill und Erfolg | Komfort | gebaut | – |
 | F-100 | Würfelfenster des Spiels: Zähler unter Bedarf/Gier/Transmog/Passen, Namen beim Drüberfahren | Komfort | gebaut | – |
+| F-101 | Würfelfenster des Spiels: „BoP“ auf dem Symbol, wenn der Gegenstand beim Aufheben bindet | Komfort | gebaut | – |
 | F-69 | Fenster des Spiels an der Titelleiste verschieben, Position bleibt gemerkt | Komfort | bestätigt | – |
 | F-68 | Chat-Verlauf je Reiter: Flüstern kommt nach dem Einloggen im eigenen Reiter zurück | Chat | gebaut | – |
 | F-67 | Handwerkstaschen als eigene, einklappbare Abschnitte im Taschenfenster | Taschen | gebaut | – |
@@ -758,6 +759,11 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** du über einen der Knöpfe fährst, **dann** steht im Tooltip unter dem Text des Spiels jeder Spieler, der diese Wahl getroffen hat, in Klassenfarbe, rechts die Wurfzahl, sobald sie feststeht.
 - **Wenn** ein anderer würfelt, während das Fenster offen ist, **dann** zählt die Zahl gleich hoch.
 - Bekannte Grenzen: Liegt derselbe Gegenstand zweimal zum Würfeln aus, bleiben beide ohne Zahlen. Einen Entzaubern-Wurf bietet Forever nicht an. Nach deiner eigenen Wahl schließt das Spiel das Fenster; den Rest zeigt der Beuteverlauf des Spiels.
+
+### F-101 „BoP“ am Würfelfenster des Spiels
+- **Angenommen** die Würfelliste ist aus (nach `/reload`) und „BoP am Würfelfenster des Spiels“ ist an (Standard), **wenn** um einen Gegenstand gewürfelt wird, der sich beim Aufheben bindet, **dann** steht oben links auf seinem Symbol in Rot „BoP“; die Stapelzahl des Spiels unten rechts bleibt frei.
+- **Wenn** der Gegenstand nicht beim Aufheben bindet (beim Anlegen gebunden, Handwerksmaterial …), **dann** steht dort nichts.
+- **Wenn** der Schalter aus ist, **dann** verschwindet das Etikett sofort von offenen Fenstern.
 
 ## Offen
 
