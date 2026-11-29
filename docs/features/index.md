@@ -107,6 +107,7 @@ jemand ohne den Code prüfen kann.
 | F-95 | Cooldown Manager: Buff-Leiste – Zustand ohne Buff, Buff-Liste des Clients im Plus-Menü, nur Zahlen, Leistenhintergrund | Cooldown Manager | gebaut | – |
 | F-96 | Cooldown Manager: Leistenleuchten – ein Buff lässt einen Zauber leuchten, auf der Leiste und am Aktionsknopf | Cooldown Manager | gebaut | – |
 | F-97 | SpellID-Schild unter dem Buff-Tooltip der eigenen Aura-Zeilen | Auras / Tooltip IDs | gebaut | – |
+| F-98 | Minimap-Verfolgung (z. B. Kräutersuche) bleibt an: nach Tod, Einloggen oder wenn sie ausging | Komfort | gebaut | – |
 | F-69 | Fenster des Spiels an der Titelleiste verschieben, Position bleibt gemerkt | Komfort | bestätigt | – |
 | F-68 | Chat-Verlauf je Reiter: Flüstern kommt nach dem Einloggen im eigenen Reiter zurück | Chat | gebaut | – |
 | F-67 | Handwerkstaschen als eigene, einklappbare Abschnitte im Taschenfenster | Taschen | gebaut | – |
@@ -732,6 +733,14 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** „Zeigen“ bei Tooltip IDs auf eine Taste steht, **dann** kommt das Schild nur, solange die Taste gedrückt ist. Schaltest du „SpellID“ oder Tooltip IDs ab, **dann** sitzt der Tooltip nach einem Moment wieder direkt am Symbol.
 - **Wenn** ein Fenster über den Buffs liegt oder du mit gedrückter Maustaste die Kamera drehst, **dann** erscheint kein Schild.
 - Bekannte Grenzen: Die Spiel-eigene Buffleiste (Auras aus) braucht das Schild nicht, dort steht die SpellID als Zeile im Tooltip. Mit „Zeigen“ auf einer Taste bleibt zwischen Symbol und Tooltip die Lücke für das Schild, auch ohne Taste. Private Auren (für Addons unsichtbar) verschieben die Zuordnung; dann zeigt das Schild ein anderes Symbol als der Buff darunter.
+
+### F-98 Minimap-Verfolgung bleibt an
+- **Angenommen** Komfort ist an und unter Berufe ist „Verfolgung eingeschaltet lassen“ an (Standard), und du hast im Verfolgungsmenü der Minimap Kräutersuche eingeschaltet, **wenn** du stirbst und wiederbelebt wirst oder als Geist zur Leiche läufst, **dann** ist Kräutersuche etwa eine Sekunde danach wieder an.
+- **Wenn** du dich aus- und wieder einloggst oder `/reload` machst, **dann** ist Kräutersuche danach wieder an, falls sie ausgegangen war.
+- **Wenn** du Kräutersuche im Menü selbst ausschaltest, **dann** bleibt sie aus, auch nach Tod oder Einloggen. „Alle abwählen“ zählt genauso.
+- **Wenn** sie im Kampf ausgeht, **dann** kommt sie erst nach dem Kampf wieder.
+- Pro Charakter: was ein Kräuterkundiger eingeschaltet hat, gilt nicht für einen anderen Charakter.
+- Bekannte Grenze: Beim allerersten Start merkt sich das Addon, was gerade an ist. War Kräutersuche da schon aus, einmal im Menü einschalten.
 
 ## Offen
 

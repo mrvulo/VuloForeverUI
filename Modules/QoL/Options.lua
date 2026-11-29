@@ -600,6 +600,9 @@ local function professionsPage()
                 return not (d.gatherIcon and d.sparkle)
             end,
         }),
+        { type = "header", text = L["Minimap tracking"] },
+        toggle("professions", "keepTracking", L["Keep tracking on"],
+            L["Tracking you switch on in the minimap's tracking menu, such as Find Herbs, comes back by itself after dying, after logging in or whenever it went off. Out of combat only. Switching it off in the menu is remembered too."]),
     }
 end
 

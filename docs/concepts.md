@@ -524,6 +524,19 @@ scaled together as one mover (`classes_priest`).
 
 - Quick loot hides the client loot window by **scale** during the run and
   restores it when something is left (full bags, roll, confirmation).
+- **Tracking stays on** (F-98, `Tracking.lua`, `professions.keepTracking`,
+  default on): only the player's own calls say what is wanted. Post-hooks
+  on `C_Minimap.SetTracking` / `ClearAllTracking` (the client's menu goes
+  through them) snapshot the active set 1.5 s later into
+  `VuloForeverUICharDB.tracking` (per character; keys `s<spellID>`,
+  `f<filterID>`, `n<name>`). Death and logout change tracking without those
+  calls, so the wish survives them. Something active that is not in the
+  wish (a tracking spell cast from the action bar skips the hook) joins it;
+  a new tracking spell drops the wished spells that are off (one tracking
+  spell at a time). Restore out of combat and alive only,
+  one try per entry per 10 s, 4 tries until a login, resurrection or the
+  end of a fight; a tracking update never resets the tries, since our own
+  try causes one.
 - **Loot window look** (F-91, `LootLook.lua`, `lootClassic`, default on, the
   player's call 2026-11-28: "like the other windows"): the client's loot
   window is the flat retail list; we paint it like the client's other windows.
