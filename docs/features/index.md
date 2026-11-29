@@ -109,6 +109,7 @@ jemand ohne den Code prüfen kann.
 | F-97 | SpellID-Schild unter dem Buff-Tooltip der eigenen Aura-Zeilen | Auras / Tooltip IDs | gebaut | – |
 | F-98 | Minimap-Verfolgung (z. B. Kräutersuche) bleibt an: nach Tod, Einloggen oder wenn sie ausging | Komfort | gebaut | – |
 | F-99 | Automatischer Screenshot bei Stufenaufstieg (jede/5./10. Stufe), Bosskill und Erfolg | Komfort | gebaut | – |
+| F-100 | Würfelfenster des Spiels: Zähler unter Bedarf/Gier/Transmog/Passen, Namen beim Drüberfahren | Komfort | gebaut | – |
 | F-69 | Fenster des Spiels an der Titelleiste verschieben, Position bleibt gemerkt | Komfort | bestätigt | – |
 | F-68 | Chat-Verlauf je Reiter: Flüstern kommt nach dem Einloggen im eigenen Reiter zurück | Chat | gebaut | – |
 | F-67 | Handwerkstaschen als eigene, einklappbare Abschnitte im Taschenfenster | Taschen | gebaut | – |
@@ -751,6 +752,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** „Beim Bosskill“ an ist und ein Dungeon- oder Schlachtzugsboss stirbt, **dann** kommt etwa 1,5 Sekunden danach ein Screenshot.
 - **Wenn** „Bei einem Erfolg“ an ist und du einen Erfolg bekommst, **dann** kommt ein Screenshot mit der Erfolgsmeldung. Stufenaufstieg und Erfolg zugleich geben ein Bild, nicht zwei.
 - **Wenn** ein Schalter aus ist, **dann** gibt es dafür keinen Screenshot.
+
+### F-100 Zähler und Namen am Würfelfenster des Spiels
+- **Angenommen** die Würfelliste ist aus (nach `/reload`) und „Zähler am Würfelfenster des Spiels“ ist an (Standard), **wenn** in der Gruppe gewürfelt wird, **dann** ist das Würfelfenster das des Spiels, und unter Bedarf, Gier (bzw. Transmog) und Passen steht, wie viele diese Wahl schon getroffen haben; noch keiner: keine Zahl.
+- **Wenn** du über einen der Knöpfe fährst, **dann** steht im Tooltip unter dem Text des Spiels jeder Spieler, der diese Wahl getroffen hat, in Klassenfarbe, rechts die Wurfzahl, sobald sie feststeht.
+- **Wenn** ein anderer würfelt, während das Fenster offen ist, **dann** zählt die Zahl gleich hoch.
+- Bekannte Grenzen: Liegt derselbe Gegenstand zweimal zum Würfeln aus, bleiben beide ohne Zahlen. Einen Entzaubern-Wurf bietet Forever nicht an. Nach deiner eigenen Wahl schließt das Spiel das Fenster; den Rest zeigt der Beuteverlauf des Spiels.
 
 ## Offen
 

@@ -2114,6 +2114,8 @@ ns:RegisterLocale("ruRU", {
     ["A screenshot a moment after a dungeon or raid boss dies."] = "Скриншот через мгновение после гибели босса подземелья или рейда.",
     ["On an achievement"] = "При получении достижения",
     ["A screenshot with the achievement toast on it. Reaching a level that is also an achievement gives one picture, not two."] = "Скриншот с уведомлением о достижении. Уровень, который одновременно достижение, даёт один снимок, а не два.",
+    ["Counts on the game's roll windows"] = "Счётчики в окне броска игры",
+    ["When the roll list is off: under each button of the game's roll window, how many chose it; over the button, who did, with the roll once it is known."] = "Когда список бросков выключен: под каждой кнопкой окна броска — сколько её выбрали; при наведении — кто именно, с результатом броска, когда он известен.",
     ["Minimap tracking"] = "Отслеживание на миникарте",
     ["Keep tracking on"] = "Не выключать отслеживание",
     ["Tracking you switch on in the minimap's tracking menu, such as Find Herbs, comes back by itself after dying, after logging in or whenever it went off. Out of combat only. Switching it off in the menu is remembered too."] = "Отслеживание, включённое в меню миникарты, например Поиск трав, само возвращается после смерти, после входа в игру или когда бы оно ни выключилось. Только вне боя. Выключенное в меню тоже запоминается.",

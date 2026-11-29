@@ -217,6 +217,7 @@ local mod = ns:RegisterModule("qol", {
             spacing    = 4,
             linger     = 3,             -- seconds a finished roll stays
             showNames  = true,          -- who chose what, as a strip under each row
+            gameCounts = true,          -- counts and names on the game's own roll windows (LootRollGame.lua)
             barTexture = "Matte",
             x = -420, y = 150, scale = 1,
         },

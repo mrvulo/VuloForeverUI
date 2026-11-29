@@ -2077,6 +2077,8 @@ ns:RegisterLocale("ptBR", {
     ["A screenshot a moment after a dungeon or raid boss dies."] = "Uma captura um momento depois que um chefe de masmorra ou raide morre.",
     ["On an achievement"] = "Ao ganhar uma conquista",
     ["A screenshot with the achievement toast on it. Reaching a level that is also an achievement gives one picture, not two."] = "Uma captura com o aviso da conquista. Um nível que também é uma conquista gera uma imagem, não duas.",
+    ["Counts on the game's roll windows"] = "Contadores na janela de rolagem do jogo",
+    ["When the roll list is off: under each button of the game's roll window, how many chose it; over the button, who did, with the roll once it is known."] = "Com a lista de rolagens desligada: sob cada botão da janela de rolagem, quantos o escolheram; ao passar sobre o botão, quem, com a rolagem quando conhecida.",
     ["Minimap tracking"] = "Rastreamento do minimapa",
     ["Keep tracking on"] = "Manter o rastreamento ativo",
     ["Tracking you switch on in the minimap's tracking menu, such as Find Herbs, comes back by itself after dying, after logging in or whenever it went off. Out of combat only. Switching it off in the menu is remembered too."] = "O rastreamento que você liga no menu de rastreamento do minimapa, como Encontrar Ervas, volta sozinho depois de morrer, ao entrar no jogo ou sempre que desligar. Só fora de combate. O que você desliga no menu também é lembrado.",

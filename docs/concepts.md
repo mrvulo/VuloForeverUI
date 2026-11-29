@@ -529,6 +529,13 @@ scaled together as one mover (`classes_priest`).
   (payload not read) and ACHIEVEMENT_EARNED (skipped when alreadyEarned),
   1-1.5 s later so the glow/toast is on it; triggers within 3 s give one
   picture. The UI is never hidden for it: Hide on client frames taints.
+- **Counts on the game's roll windows** (F-100, `LootRollGame.lua`,
+  `lootRoll.gameCounts`): only while our roll list is not active. HookScript
+  on GroupLootFrame1..4 OnShow and on their buttons' OnEnter; the count font
+  strings live in a weak side table, nothing of ours is written onto a client
+  frame. A window is matched to its loot history drop by link only while the
+  match is unique (one open window, one open drop), then kept by
+  (encounterID, lootListKey).
 - **Tracking stays on** (F-98, `Tracking.lua`, `professions.keepTracking`,
   default on): only the player's own calls say what is wanted. Post-hooks
   on `C_Minimap.SetTracking` / `ClearAllTracking` (the client's menu goes

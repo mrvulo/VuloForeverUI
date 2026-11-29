@@ -262,6 +262,8 @@ local function lootPage()
             L["Only the box is filled in. The button is still yours to press."]),
 
         { type = "header", text = L["Loot roll list"] },
+        toggle("lootRoll", "gameCounts", L["Counts on the game's roll windows"],
+            L["When the roll list is off: under each button of the game's roll window, how many chose it; over the button, who did, with the roll once it is known."]),
         toggle("lootRoll", "enabled", L["Show the loot roll list"],
             L["Group loot rolls appear as rows in one movable list instead of the game's roll windows. Switched off, the game's windows come back after a reload; until then the list keeps working."]),
         dropdown("lootRoll", "grow", L["Grow direction"], {

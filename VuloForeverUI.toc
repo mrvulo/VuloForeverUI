@@ -245,6 +245,7 @@ Modules\QoL\LootRoll.lua
 Modules\QoL\LootRollList.lua
 Modules\QoL\LootRollHistory.lua
 Modules\QoL\LootRollTest.lua
+Modules\QoL\LootRollGame.lua
 Modules\QoL\Display.lua
 Modules\QoL\Trinkets.lua
 Modules\QoL\TrinketFlyout.lua

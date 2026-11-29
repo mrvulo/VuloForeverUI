@@ -2114,6 +2114,8 @@ ns:RegisterLocale("frFR", {
     ["A screenshot a moment after a dungeon or raid boss dies."] = "Une capture un instant après la mort d'un boss de donjon ou de raid.",
     ["On an achievement"] = "Pour un haut fait",
     ["A screenshot with the achievement toast on it. Reaching a level that is also an achievement gives one picture, not two."] = "Une capture avec l'annonce du haut fait. Un niveau qui est aussi un haut fait donne une seule image, pas deux.",
+    ["Counts on the game's roll windows"] = "Compteurs sur la fenêtre de jet du jeu",
+    ["When the roll list is off: under each button of the game's roll window, how many chose it; over the button, who did, with the roll once it is known."] = "Liste des jets désactivée : sous chaque bouton de la fenêtre de jet, combien l'ont choisi ; au survol du bouton, qui, avec le jet dès qu'il est connu.",
     ["Minimap tracking"] = "Suivi de la minicarte",
     ["Keep tracking on"] = "Garder le suivi actif",
     ["Tracking you switch on in the minimap's tracking menu, such as Find Herbs, comes back by itself after dying, after logging in or whenever it went off. Out of combat only. Switching it off in the menu is remembered too."] = "Le suivi que vous activez dans le menu de suivi de la minicarte, comme Découverte d'herbes, revient tout seul après une mort, une connexion ou chaque fois qu'il s'est coupé. Hors combat uniquement. Ce que vous coupez dans le menu est aussi retenu.",
