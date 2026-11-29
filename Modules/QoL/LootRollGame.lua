@@ -3,7 +3,7 @@
 -- The game's own roll windows (GroupLootFrame1..4), left as they are, with
 -- three additions: under every button how many chose it, over the button
 -- the players who did, in class colour, with their roll once it is known
--- (F-100), and "BoP" on the icon of an item that binds on pickup (F-101).
+-- (F-100), and "BoP" or "BoE" on the icon when the item binds (F-101).
 -- For players who keep the game's windows instead of the roll list (F-81).
 --
 -- NOTHING OF THE CLIENT'S IS CHANGED
@@ -38,6 +38,8 @@ local BUTTON_STATES = {
 local isSecret = ns.IsSecret
 local counts = setmetatable({}, { __mode = "k" })   -- button -> font string
 local bops   = setmetatable({}, { __mode = "k" })   -- roll window -> font string
+local waitingInfo = false                           -- GET_ITEM_INFO_RECEIVED on
+local onItemInfo
 local hooked = setmetatable({}, { __mode = "k" })   -- frame -> true
 local matched = {}                                  -- rollID -> { e, k }
 
@@ -160,26 +162,46 @@ local function paint(f)
     end
 end
 
--- "BoP" in the top left corner of the icon; the client's stack count sits
--- bottom right, so the two never meet.
+-- "BoP" or "BoE" in the top left corner of the icon; the client's stack
+-- count sits bottom right, so the two never meet. BoP comes with the roll;
+-- BoE needs the item's bind type, which may not be cached yet -- then the
+-- label is painted again when the client says the item arrived.
+local BIND_EQUIP = 2
+
+-- "BoP", "BoE", false (neither), or nil (not known yet)
+local function bindOf(id)
+    local bindOnPickUp = select(5, GetLootRollItemInfo(id))
+    if readable(bindOnPickUp) and bindOnPickUp == true then return "BoP" end
+    local link = linkOf(id)
+    if not link then return false end
+    local bindType = select(14, C_Item.GetItemInfo(link))
+    if type(bindType) ~= "number" then return nil end
+    return (ns.CanRead(bindType) and bindType == BIND_EQUIP) and "BoE" or false
+end
+
+local COLORS = { BoP = { 1, 0.35, 0.3 }, BoE = { 0.3, 1, 0.3 } }
+
+-- true when the bind type was not known yet
 local function paintBop(f)
     local icon = f.IconFrame
-    if not icon then return end
-    local bop = false
+    if not icon then return false end
+    local bind = false
     local id = bopOn() and rollOf(f)
-    if id then
-        local bindOnPickUp = select(5, GetLootRollItemInfo(id))
-        bop = readable(bindOnPickUp) and bindOnPickUp == true
-    end
+    if id then bind = bindOf(id) end
     local fs = bops[f]
     if not fs then
-        if not bop then return end
+        if not bind then return bind == nil end
         fs = icon:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
         fs:SetPoint("TOPLEFT", icon, "TOPLEFT", 3, -3)
-        fs:SetTextColor(1, 0.35, 0.3)
         bops[f] = fs
     end
-    fs:SetText(bop and L["BoP"] or "")
+    if bind then
+        fs:SetTextColor(COLORS[bind][1], COLORS[bind][2], COLORS[bind][3])
+        fs:SetText(L[bind])
+    else
+        fs:SetText("")
+    end
+    return bind == nil
 end
 
 local function paintAll()
@@ -189,9 +211,18 @@ local function paintAll()
 end
 
 local function paintBopAll()
+    local missing = false
     for _, f in ipairs(frames()) do
-        if f:IsShown() then paintBop(f) end
+        if f:IsShown() and paintBop(f) then missing = true end
     end
+    if missing ~= waitingInfo then
+        waitingInfo = missing
+        QoL.SyncEvent(missing, "GET_ITEM_INFO_RECEIVED", onItemInfo)
+    end
+end
+
+function onItemInfo()
+    paintBopAll()
 end
 
 -- Over a button: after the client's own tooltip, who chose it.
@@ -223,7 +254,7 @@ local function hookFrame(f)
     f:HookScript("OnShow", function(self)
         -- the client fills the window in its own OnShow; ours runs after
         if on() then paint(self) end
-        paintBop(self)
+        paintBopAll()
     end)
     local box = f.LootButtonContainer
     for key in pairs(BUTTON_STATES) do
@@ -260,4 +291,8 @@ function Game.Disable()
     QoL.SyncEvent(false, "CANCEL_LOOT_ROLL", onCancel)
     for _, fs in pairs(counts) do fs:SetText("") end
     for _, fs in pairs(bops) do fs:SetText("") end
+    if waitingInfo then
+        waitingInfo = false
+        QoL.SyncEvent(false, "GET_ITEM_INFO_RECEIVED", onItemInfo)
+    end
 end
