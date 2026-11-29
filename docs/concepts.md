@@ -533,10 +533,13 @@ scaled together as one mover (`classes_priest`).
   calls, so the wish survives them. Something active that is not in the
   wish (a tracking spell cast from the action bar skips the hook) joins it;
   a new tracking spell drops the wished spells that are off (one tracking
-  spell at a time). Restore out of combat and alive only,
-  one try per entry per 10 s, 4 tries until a login, resurrection or the
-  end of a fight; a tracking update never resets the tries, since our own
-  try causes one.
+  spell at a time). Restore out of combat and alive only: first one
+  direct try, then on the player's next key press (a keyboard frame, set to
+  propagate once out of combat, only EnableKeyboard toggled) -- a tracking
+  spell may need a hardware event and a call without one fails silently.
+  4 tries per entry until a login, resurrection or the end of a fight; a
+  tracking update never resets them, since our own try causes one. Wish,
+  tries and outcome go to the diag log, kind "tracking".
 - **Loot window look** (F-91, `LootLook.lua`, `lootClassic`, default on, the
   player's call 2026-11-28: "like the other windows"): the client's loot
   window is the flat retail list; we paint it like the client's other windows.

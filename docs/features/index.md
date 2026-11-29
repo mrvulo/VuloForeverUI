@@ -736,10 +736,11 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Bekannte Grenzen: Die Spiel-eigene Buffleiste (Auras aus) braucht das Schild nicht, dort steht die SpellID als Zeile im Tooltip. Mit „Zeigen“ auf einer Taste bleibt zwischen Symbol und Tooltip die Lücke für das Schild, auch ohne Taste. Private Auren (für Addons unsichtbar) verschieben die Zuordnung; dann zeigt das Schild ein anderes Symbol als der Buff darunter.
 
 ### F-98 Minimap-Verfolgung bleibt an
-- **Angenommen** Komfort ist an und unter Berufe ist „Verfolgung eingeschaltet lassen“ an (Standard), und du hast im Verfolgungsmenü der Minimap Kräutersuche eingeschaltet, **wenn** du stirbst und wiederbelebt wirst oder als Geist zur Leiche läufst, **dann** ist Kräutersuche etwa eine Sekunde danach wieder an.
+- **Angenommen** Komfort ist an und unter Berufe ist „Verfolgung eingeschaltet lassen“ an (Standard), und du hast im Verfolgungsmenü der Minimap Kräutersuche eingeschaltet, **wenn** du stirbst und wiederbelebt wirst oder als Geist zur Leiche läufst, **dann** ist Kräutersuche etwa eine Sekunde danach wieder an – spätestens beim nächsten Tastendruck (z. B. W zum Laufen), falls das Spiel den Zauber nur bei einer Eingabe zulässt.
 - **Wenn** du dich aus- und wieder einloggst oder `/reload` machst, **dann** ist Kräutersuche danach wieder an, falls sie ausgegangen war.
 - **Wenn** du Kräutersuche im Menü selbst ausschaltest, **dann** bleibt sie aus, auch nach Tod oder Einloggen. „Alle abwählen“ zählt genauso.
 - **Wenn** sie im Kampf ausgeht, **dann** kommt sie erst nach dem Kampf wieder.
+- Jeder Versuch steht im Diagnoseprotokoll (Art „tracking“: Wunsch, Versuch direkt/Taste, „back on“ oder „still off“).
 - Pro Charakter: was ein Kräuterkundiger eingeschaltet hat, gilt nicht für einen anderen Charakter.
 - Bekannte Grenze: Beim allerersten Start merkt sich das Addon, was gerade an ist. War Kräutersuche da schon aus, einmal im Menü einschalten.
 

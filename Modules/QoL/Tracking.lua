@@ -18,9 +18,15 @@
 --
 -- BRINGING IT BACK
 --
--- Out of combat, alive, and not more often than every RETRY seconds per
--- entry, so a cast the client turns down cannot become a loop. A few tries,
--- then it waits for the next event to start again.
+-- Out of combat and alive. A tracking spell is a cast, and the client may
+-- only cast it inside a key press or a click -- a call from an event or a
+-- timer then does nothing, without an error. So the first try is direct;
+-- when that leaves the entry off, the next key the player presses brings it
+-- back (a keyboard frame that passes every key on, armed only out of combat).
+-- At most TRIES tries per entry until a login, a resurrection or the end of a
+-- fight; a tracking update never resets them, since our own try causes one.
+-- Every try and its outcome go to the diagnostics log (/vfdiag, kind
+-- "tracking").
 local _, ns = ...
 
 local QoL = ns.QoL
@@ -28,7 +34,7 @@ local Tracking = QoL.RegisterPart("tracking", {})
 QoL.Tracking = Tracking
 
 local SETTLE = 1.5      -- seconds after the player's click before we look
-local RETRY  = 10       -- seconds between two tries for the same entry
+local VERIFY = 1.5      -- seconds after a try before we look whether it worked
 local TRIES  = 4        -- tries per entry until the next event
 
 local isSecret = ns.IsSecret
@@ -38,6 +44,17 @@ local function on()
 end
 
 local function store() return VuloForeverUICharDB end
+
+local function note(text)
+    if ns.Diag and ns.Diag.Note then ns.Diag.Note("tracking", text) end
+end
+
+local function keyList(set)
+    local t = {}
+    for k in pairs(set) do t[#t + 1] = k end
+    table.sort(t)
+    return table.concat(t, ",")
+end
 
 -- spell tracking by spell, the rest by filter, the name as a last resort
 local function keyOf(index)
@@ -78,7 +95,10 @@ local function snapshot()
     local c = store()
     if not c then return end
     local _, active = readAll()
-    if active then c.tracking = active end
+    if active then
+        c.tracking = active
+        note("wish: " .. keyList(active))
+    end
 end
 
 local function noteClick()
@@ -94,9 +114,11 @@ hooksecurefunc(C_Minimap, "ClearAllTracking", noteClick)
 
 -- --------------------------------------------------------- bring back --
 
-local lastTry, tries = {}, {}
+local tries = {}
+local direct = false        -- the direct try of this round is spent
+local pendingVerify = false
 local queued = false
-local check
+local check, keys
 
 local function blocked()
     if InCombatLockdown() then return true end
@@ -130,52 +152,94 @@ local function adopt(wish, active)
     end
 end
 
-check = function()
-    if not on() or GetTime() < settleAt then return end
+-- Wished entries that are off and still have tries left: key -> index.
+local function missing()
     local c = store()
-    if not c then return end
-    if c.tracking == nil then snapshot(); return end   -- first run: what is on now
-    if blocked() then return end
+    if not (c and c.tracking) then return nil end
     local all, active = readAll()
-    if not all then return end
+    if not all then return nil end
     adopt(c.tracking, active)
-    local now, waiting = GetTime(), false
+    local list, any = {}, false
     for key in pairs(c.tracking) do
         local index = all[key]
         if index and not active[key] then
-            tries[key] = tries[key] or 0
-            if tries[key] < TRIES then
-                if now - (lastTry[key] or 0) >= RETRY then
-                    lastTry[key], tries[key] = now, tries[key] + 1
-                    restoring = true
-                    C_Minimap.SetTracking(index, true)
-                    restoring = false
-                end
-                waiting = true
-            end
+            if (tries[key] or 0) < TRIES then list[key] = index; any = true end
         elseif active[key] then
             tries[key] = nil
         end
     end
-    if waiting then later(RETRY + 0.5) end
+    return any and list or nil
+end
+
+local function tryAll(list, how)
+    restoring = true
+    for key, index in pairs(list) do
+        tries[key] = (tries[key] or 0) + 1
+        C_Minimap.SetTracking(index, true)
+    end
+    restoring = false
+    note(how .. " try: " .. keyList(list))
+    pendingVerify = true
+    later(VERIFY)
+end
+
+-- The key press. Never swallows a key: propagation is set once, out of
+-- combat, and stays; only EnableKeyboard is switched.
+keys = CreateFrame("Frame", nil, UIParent)
+keys:EnableKeyboard(false)
+keys:SetScript("OnKeyDown", function(self)
+    self:EnableKeyboard(false)
+    if blocked() or not on() then return end
+    local list = missing()
+    if list then tryAll(list, "key") end
+end)
+
+local propagating = false
+local function arm(on_)
+    if not on_ then keys:EnableKeyboard(false); return end
+    if InCombatLockdown() then return end
+    if not propagating then keys:SetPropagateKeyboardInput(true); propagating = true end
+    keys:EnableKeyboard(true)
+end
+
+check = function()
+    if not on() or GetTime() < settleAt then arm(false); return end
+    local c = store()
+    if not c then return end
+    if c.tracking == nil then snapshot(); return end   -- first run: what is on now
+    if blocked() then arm(false); return end
+    local list = missing()
+    if pendingVerify then
+        pendingVerify = false
+        note(list and ("still off: " .. keyList(list)) or "back on")
+    end
+    if not list then arm(false); return end
+    if not direct then
+        direct = true
+        tryAll(list, "direct")
+        return
+    end
+    arm(true)
 end
 
 -- A login, a resurrection or a fight's end is a new chance: the tries start
 -- over. A tracking update does not -- our own try causes one.
 local function onEvent(event)
-    if event ~= "MINIMAP_UPDATE_TRACKING" then wipe(tries) end
+    if event == "PLAYER_REGEN_DISABLED" then arm(false); return end
+    if event ~= "MINIMAP_UPDATE_TRACKING" then wipe(tries); direct = false end
     later(1)
 end
 
 local EVENTS = { "MINIMAP_UPDATE_TRACKING", "PLAYER_ENTERING_WORLD", "PLAYER_ALIVE",
-                 "PLAYER_UNGHOST", "PLAYER_REGEN_ENABLED" }
+                 "PLAYER_UNGHOST", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }
 
 function Tracking.Apply()
     local want = on()
     for _, e in ipairs(EVENTS) do QoL.SyncEvent(want, e, onEvent) end
-    if want then later(1) end
+    if want then later(1) else arm(false) end
 end
 
 function Tracking.Disable()
     for _, e in ipairs(EVENTS) do QoL.SyncEvent(false, e, onEvent) end
+    arm(false)
 end
