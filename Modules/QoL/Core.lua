@@ -202,7 +202,7 @@ local mod = ns:RegisterModule("qol", {
         autoOpen       = false,
         autoFillDelete = true,
         -- the loot window in the look of the other windows (LootLook.lua)
-        lootClassic    = true,
+        lootClassic    = false,
 
         -- ---------------------------------------------------------- loot roll
         -- The group loot rolls as one list instead of the client's windows

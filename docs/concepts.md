@@ -545,8 +545,9 @@ scaled together as one mover (`classes_priest`).
   4 tries per entry until a login, resurrection or the end of a fight; a
   tracking update never resets them, since our own try causes one. Wish,
   tries and outcome go to the diag log, kind "tracking".
-- **Loot window look** (F-91, `LootLook.lua`, `lootClassic`, default on, the
-  player's call 2026-11-28: "like the other windows"): the client's loot
+- **Loot window look** (F-91, `LootLook.lua`, `lootClassic`, default OFF since
+  2026-11-29 -- the player's call: back to the game's own window; it was on
+  from 2026-11-28, "like the other windows"): the client's loot
   window is the flat retail list; we paint it like the client's other windows.
   Our own frame from `PortraitFrameTemplateNoCloseButton` sits behind it and
   reaches 38 px above it (portrait + title over nothing of the list); the

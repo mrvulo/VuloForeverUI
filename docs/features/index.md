@@ -430,6 +430,7 @@ jemand ohne den Code prüfen kann.
 
 ### F-91 Beutefenster im Look der anderen Fenster
 
+- Standard: aus – das Beutefenster ist das des Spiels (seit 29.11.2026).
 - Angenommen „Rahmen wie die anderen Fenster“ ist an, **wenn** du eine Leiche plünderst, **dann** steht das Beutefenster im Metallrahmen des Spiels mit Steinhintergrund, Titel „Gegenstände“ und rundem Porträt oben links (das tote Ziel, beim Angeln das Angel-Symbol, sonst ein Beutel); jeder Gegenstand hat ein Namensschild hinter dem Namen in Qualitätsfarbe.
 - **Wenn** du mit der Maus über eine Zeile fährst, **dann** leuchtet ihr Schild auf und der Tooltip kommt; Klicken, Würfeln, Bestätigen und das Schließen-Kreuz oben rechts verhalten sich wie beim Spiel-Fenster.
 - **Wenn** du den Schalter ausmachst, **dann** ist sofort wieder die flache Liste des Spiels da, ohne /reload. Schnell plündern und die Position aus dem Bearbeitungsmodus bleiben in beiden Looks gleich.
