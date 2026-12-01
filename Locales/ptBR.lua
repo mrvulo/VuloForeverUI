@@ -2610,4 +2610,6 @@ ns:RegisterLocale("ptBR", {
     ["School damage"] = "Dano de escola",
     ["For: %s"] = "Para: %s",
     ["|cffaaaaaaYour role decides which of these apply. Switch off a kind you do not want to be reminded of.|r"] = "|cffaaaaaaSua função decide quais valem. Desligue um tipo do qual não quer ser lembrado.|r",
+    ["Missing on %d in your group"] = "Falta em %d do seu grupo",
+    ["Checks your group too (your own subgroup in a raid). A click casts the prayer when two or more need it, otherwise the single spell on whoever is missing it."] = "Verifica também seu grupo (seu próprio subgrupo em raide). Um clique lança a prece quando dois ou mais precisam, senão o feitiço simples em quem não tiver.",
 })

@@ -13,6 +13,9 @@ ns.Reminder = R
 -- short: the text under the icon (a locale key).
 -- label: the option's name when the spell name alone would mislead.
 -- on:    default state; false for the situational ones.
+-- group: the group version a click casts when two or more need it; the
+--        entry then checks your group too (party, or your raid subgroup).
+-- tip:   the option's tooltip (a locale key).
 R.BUFFS = {
     MAGE = {
         { key = "intellect", short = "Intellect", ids = { 1459, 23028 }, cast = { 1459 } },
@@ -23,7 +26,9 @@ R.BUFFS = {
         { key = "fortitude",  short = "Fortitude", ids = { 1243, 21562 }, cast = { 1243 } },
         { key = "innerfire",  short = "Inner Fire", ids = { 588 }, cast = { 588 } },
         { key = "spirit",     short = "Spirit", ids = { 14752, 27681 }, cast = { 14752 } },
-        { key = "shadowprot", short = "Shadow", ids = { 976, 27683 }, cast = { 976 }, on = false },
+        { key = "shadowprot", short = "Shadow", ids = { 976, 27683 }, cast = { 976 }, on = false,
+          group = { 27683 },
+          tip = "Checks your group too (your own subgroup in a raid). A click casts the prayer when two or more need it, otherwise the single spell on whoever is missing it." },
     },
     DRUID = {
         { key = "wild",   short = "Mark",   ids = { 1126, 21849 }, cast = { 1126 } },

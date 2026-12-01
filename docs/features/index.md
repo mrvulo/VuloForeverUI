@@ -112,6 +112,7 @@ jemand ohne den Code prüfen kann.
 | F-100 | Würfelfenster des Spiels: Zähler unter Bedarf/Gier/Transmog/Passen, Namen beim Drüberfahren | Komfort | gebaut | – |
 | F-101 | Würfelfenster des Spiels: „BoP“ (rot) bzw. „BoE“ (grün) auf dem Symbol, je nach Bindung | Komfort | gebaut | – |
 | F-102 | Elixier-Erinnerung nach Art: Zaubermacht, Manaregeneration, Gesundheitsregeneration, Heilung, Angriffskraft, Schulschaden – je ein Schalter | Erinnerungen | gebaut | – |
+| F-103 | Schattenschutz-Erinnerung prüft auch die Gruppe; Klick wirkt Gebet oder Einzelzauber auf den, dem er fehlt | Erinnerungen | gebaut | – |
 | F-69 | Fenster des Spiels an der Titelleiste verschieben, Position bleibt gemerkt | Komfort | bestätigt | – |
 | F-68 | Chat-Verlauf je Reiter: Flüstern kommt nach dem Einloggen im eigenen Reiter zurück | Chat | gebaut | – |
 | F-67 | Handwerkstaschen als eigene, einklappbare Abschnitte im Taschenfenster | Taschen | gebaut | – |
@@ -774,6 +775,13 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Angenommen du bist Zauberschaden-Magier, **dann** erinnern Elixiere der Feuer- und Frostmacht; Hexenmeister Feuer und Schatten, Priester Schatten und Heilig, Paladin Heilig, Druide und Schamane Natur.
 - Angenommen deine Rolle ist Tank, **dann** erinnern die Trollblut-Elixiere und „Elixir of Wicked Regeneration“ an Gesundheitsregeneration.
 - **Wenn** du einen Schalter ausmachst, **dann** verschwindet das Symbol dieser Art sofort aus Leiste und Vorschau; „Mögliche Buffs“ listet die Elixiere weiter.
+
+### F-103 Schattenschutz für die Gruppe
+- Angenommen du bist Priester und „Schattenschutz“ ist unter Erinnerungen → Buffs an (Standard aus), **wenn** du in einer Gruppe bist und einem Mitglied in Sichtweite der Schattenschutz fehlt, **dann** erscheint das Symbol mit „Fehlt 1 in deiner Gruppe“; ein Linksklick wirkt Schattenschutz auf genau dieses Mitglied.
+- **Wenn** er zwei oder mehr fehlt (du mitgezählt) und du das Gebet des Schattenschutzes kannst, **dann** wirkt der Klick das Gebet.
+- **Wenn** er dir selbst fehlt und sonst niemandem, **dann** wirkt der Klick ihn auf dich.
+- Angenommen du bist im Schlachtzug, **dann** zählt nur deine eigene Untergruppe; getrennte, tote und weit entfernte Mitglieder zählen nicht.
+- **Wenn** jemand den Buff bekommt oder die Gruppe wechselt, **dann** verschwindet bzw. aktualisiert sich das Symbol sofort.
 
 ## Offen
 

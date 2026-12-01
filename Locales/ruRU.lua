@@ -2647,4 +2647,6 @@ ns:RegisterLocale("ruRU", {
     ["School damage"] = "Урон школы магии",
     ["For: %s"] = "Для: %s",
     ["|cffaaaaaaYour role decides which of these apply. Switch off a kind you do not want to be reminded of.|r"] = "|cffaaaaaaКакие из них действуют, решает ваша роль. Отключите вид, о котором не нужно напоминать.|r",
+    ["Missing on %d in your group"] = "Нет у %d в вашей группе",
+    ["Checks your group too (your own subgroup in a raid). A click casts the prayer when two or more need it, otherwise the single spell on whoever is missing it."] = "Проверяет и вашу группу (в рейде — вашу подгруппу). Щелчок применяет молитву, если она нужна двоим и более, иначе одиночное заклинание на того, у кого его нет.",
 })

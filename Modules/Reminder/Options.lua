@@ -94,7 +94,8 @@ function mod:GetOptions()
         local cfg = R.EntryCfg(e)
         local label = e.label and L[e.label] or R.SpellName(e.cast[1])
         if label and #R.KnownList(e.cast) > 0 then
-            o[#o + 1] = toggle(label, function() return cfg.on end, function(v) cfg.on = v end)
+            o[#o + 1] = toggle(label, function() return cfg.on end, function(v) cfg.on = v end,
+                e.tip and L[e.tip] or nil)
             if #e.cast > 1 then o[#o + 1] = castPicker(cfg, e.cast) end
         end
     end

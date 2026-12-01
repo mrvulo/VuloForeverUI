@@ -2647,4 +2647,6 @@ ns:RegisterLocale("deDE", {
     ["School damage"] = "Schulschaden",
     ["For: %s"] = "Für: %s",
     ["|cffaaaaaaYour role decides which of these apply. Switch off a kind you do not want to be reminded of.|r"] = "|cffaaaaaaWelche davon gelten, entscheidet deine Rolle. Schalte eine Art aus, an die du nicht erinnert werden willst.|r",
+    ["Missing on %d in your group"] = "Fehlt %d in deiner Gruppe",
+    ["Checks your group too (your own subgroup in a raid). A click casts the prayer when two or more need it, otherwise the single spell on whoever is missing it."] = "Prüft auch deine Gruppe (im Schlachtzug deine eigene Untergruppe). Ein Klick wirkt das Gebet, wenn es zwei oder mehr brauchen, sonst den Einzelzauber auf den, dem er fehlt.",
 })

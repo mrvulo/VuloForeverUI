@@ -253,7 +253,7 @@ local function setAction(b, it)
     if spell then
         b:SetAttribute("*type1", "spell")
         b:SetAttribute("*spell1", spell)
-        b:SetAttribute("*unit1", "player")
+        b:SetAttribute("*unit1", it.unit or "player")
         b:SetAttribute("*macrotext1", nil)
     elseif it.macro then
         b:SetAttribute("*type1", "macro")

@@ -142,12 +142,13 @@ end
 -- run out, nil when none is on. Callers have already checked AurasRestricted;
 -- a single spell can still be secret on its own, and one we cannot read
 -- counts as present -- a false "missing" is the worse mistake.
-local function auraLeft(ids)
+local function auraLeft(ids, unit)
+    unit = unit or "player"
     local best
     for _, id in ipairs(ids) do
         if ns.SpellAuraRestricted(id) then return math.huge end
         local n = spellName(id)
-        local aura = n and C_UnitAuras.GetAuraDataBySpellName("player", n, "HELPFUL")
+        local aura = n and C_UnitAuras.GetAuraDataBySpellName(unit, n, "HELPFUL")
         if type(aura) == "table" and ns.CanRead(aura) then
             local exp = aura.expirationTime
             local left = math.huge
@@ -159,6 +160,40 @@ local function auraLeft(ids)
     end
     return best
 end
+
+-- A unit flag we may read and that is true; secret counts as false.
+local function yes(v) return ns.CanRead(v) and v == true end
+
+-- The others a group buff reaches: the party, or your own subgroup in a
+-- raid -- connected, alive and in sight. A unit we cannot read is left out:
+-- a false "missing" is the worse mistake.
+local function groupUnits()
+    local list = {}
+    if not IsInGroup() then return list end
+    if IsInRaid() then
+        local n, mine = GetNumGroupMembers(), nil
+        for i = 1, n do
+            if UnitIsUnit("raid" .. i, "player") then mine = select(3, GetRaidRosterInfo(i)) end
+        end
+        for i = 1, n do
+            local u = "raid" .. i
+            if mine and select(3, GetRaidRosterInfo(i)) == mine and not UnitIsUnit(u, "player") then
+                list[#list + 1] = u
+            end
+        end
+    else
+        for i = 1, 4 do list[#list + 1] = "party" .. i end
+    end
+    local out = {}
+    for _, u in ipairs(list) do
+        if yes(UnitExists(u)) and yes(UnitIsConnected(u)) and yes(UnitIsVisible(u))
+            and ns.CanRead(UnitIsDeadOrGhost(u)) and not UnitIsDeadOrGhost(u) then
+            out[#out + 1] = u
+        end
+    end
+    return out
+end
+R.watchGroup = false    -- a group entry is on: party/raid UNIT_AURA redraw
 
 local function isWeapon(inv)
     local id = GetInventoryItemID("player", inv)
@@ -314,23 +349,49 @@ function R.Collect(all)
     local warn = (db.warnMinutes or 0) * 60
     local aurasOk = not ns.AurasRestricted()
 
+    R.watchGroup = false
     if db.buffs and (aurasOk or all) then
         for _, e in ipairs(R.classBuffs) do
             local cfg = R.EntryCfg(e)
             local cast = cfg.on and R.CastFor(cfg, e.cast)
             if cast then
-                local left = aurasOk and auraLeft(e.ids) or nil
+                local own = aurasOk and auraLeft(e.ids) or nil
+                local left, unit = own, nil
+                -- group buff: anyone in reach without it, and the shortest
+                -- time left on those who have it
+                local missing = (aurasOk and not own) and 1 or 0
+                if e.group then
+                    R.watchGroup = true
+                    if aurasOk then
+                        for _, u in ipairs(groupUnits()) do
+                            local l = auraLeft(e.ids, u)
+                            if not l then
+                                missing = missing + 1
+                                unit = unit or u
+                            elseif left and l < left then
+                                left = l
+                            end
+                        end
+                    end
+                    if not own then unit = nil end           -- you first
+                    local prayer
+                    for _, id in ipairs(e.group) do if isKnown(id) then prayer = id; break end end
+                    if missing >= 2 and prayer then cast, unit = prayer, nil end
+                end
+                local others = missing > (own and 0 or 1)
                 add(items, {
                     key   = "buff:" .. e.key,
                     icon  = C_Spell.GetSpellTexture(cast),
                     short = L[e.short],
-                    line  = left and L["Runs out soon"] or L["Missing"],
+                    line  = others and L["Missing on %d in your group"]:format(missing)
+                        or (own and L["Runs out soon"] or L["Missing"]),
                     hint  = L["Left click: cast"],
                     spell = cast,
-                    soon  = left ~= nil,
+                    unit  = unit,
+                    soon  = own ~= nil and not others,
                     left  = left,
-                    active = left ~= nil,
-                    due   = aurasOk and (not left or left < warn),
+                    active = own ~= nil and not others,
+                    due   = aurasOk and (others or not left or left < warn),
                 }, all)
             end
         end
@@ -454,7 +515,12 @@ function mod:OnEnable()
     primeEnchants()
     local queue = R.Queue
     local function mine(_, unit) if unit == "player" then queue() end end
-    self:RegisterEvent("UNIT_AURA", mine)
+    -- the group's auras only while a group buff entry is on (R.watchGroup)
+    self:RegisterEvent("UNIT_AURA", function(_, unit)
+        if unit == "player" or (R.watchGroup and type(unit) == "string"
+            and (unit:find("^party%d") or unit:find("^raid%d"))) then queue() end
+    end)
+    self:RegisterEvent("GROUP_ROSTER_UPDATE", queue)
     self:RegisterEvent("UNIT_INVENTORY_CHANGED", mine)
     self:RegisterEvent("UNIT_ENTERED_VEHICLE", mine)
     self:RegisterEvent("UNIT_EXITED_VEHICLE", mine)

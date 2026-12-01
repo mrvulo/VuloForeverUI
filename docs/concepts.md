@@ -478,6 +478,12 @@ scaled together as one mover (`classes_priest`).
   (`CM.ShowBuffsBar`).
 - The row shows only what is missing and switched on; a click casts or
   re-applies the weapon item used last (learned per slot, per character).
+- **Group buffs** (F-103): a class buff entry with `group = { ids }` also
+  checks the party / your raid subgroup (connected, alive, visible; an
+  unreadable unit is left out). Due when anyone lacks it; a click casts the
+  group version when 2+ need it and it is known, else the single spell on the
+  one missing it (you first; `it.unit` -> `*unit1`). Only Shadow Protection
+  so far. Party/raid UNIT_AURA redraws only while such an entry is on.
 - **Possible buffs** (`Catalog.lua`, button on the options page): a plain,
   non-secure list of everything the character could put on itself — known
   class buffs, weapon slots + weapon items, then consumables grouped by the
