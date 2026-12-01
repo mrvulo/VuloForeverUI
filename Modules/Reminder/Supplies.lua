@@ -79,14 +79,26 @@ R.SUPPLIES = {
     { cat = "elixir", roles = set(M, T), items = { { 9206, 38 }, { 3391, 20 }, { 2454, 1 } } }, -- strength
     { cat = "elixir", roles = set(T), items = { { 13445, 43 }, { 8951, 29 }, { 3389, 16 }, { 5997, 1 } } },  -- armor
     { cat = "elixir", roles = set(T), items = { { 3825, 25 }, { 2458, 2 } } },                  -- fortitude
-    { cat = "elixir", roles = set(T), items = { { 20004, 53 }, { 3826, 26 }, { 3388, 15 } } },  -- troll's blood
     { cat = "elixir", roles = set(T), items = { { 9088, 38 } } },                               -- Gift of Arthas
-    { cat = "elixir", roles = set(C), items = { { 13454, 47 }, { 9155, 37 } } },                -- spell power
-    { cat = "elixir", roles = set(C), class = set("MAGE", "WARLOCK"), items = { { 21546, 40 }, { 6373, 18 } } },  -- fire
-    { cat = "elixir", roles = set(C), class = set("WARLOCK", "PRIEST"), items = { { 9264, 40 } } },             -- shadow
-    { cat = "elixir", roles = set(C), class = set("MAGE"), items = { { 17708, 28 } } },                         -- frost
-    { cat = "elixir", roles = set(C, H), items = { { 20007, 40 } } },                           -- Mageblood
     { cat = "elixir", roles = set(C, H), items = { { 13447, 44 }, { 9179, 37 }, { 3383, 10 } } },  -- intellect
+
+    -- elixirs by kind (F-102): one toggle per kind (Reminder options).
+    -- Forever's item table, 1.60.1.71139 (2026-12-01).
+    { cat = "elixir", elixir = "spell", roles = set(C), items = {
+        { 13454, 47 }, { 9155, 37 }, { 250342, 25 }, { 217398, 28 }, { 247754, 1 } } },     -- spell power
+    { cat = "elixir", elixir = "mana", roles = set(C, H), mana = true, items = {
+        { 250341, 55 }, { 20007, 40 }, { 250340, 25 }, { 250339, 5 } } },                    -- Mageblood
+    { cat = "elixir", elixir = "health", roles = set(T), items = {
+        { 20004, 53 }, { 250336, 55 }, { 3826, 26 }, { 3388, 15 }, { 3382, 1 } } },          -- troll's blood, Wicked Regeneration
+    { cat = "elixir", elixir = "healing", roles = set(H), items = {
+        { 250333, 55 }, { 250332, 45 }, { 250331, 25 }, { 250330, 5 } } },                   -- Cleric's
+    { cat = "elixir", elixir = "attack", roles = set(M, RA, T), items = {
+        { 246948, 45 }, { 12820, 45 } } },                                                    -- Firewater
+    { cat = "elixir", elixir = "school", roles = set(C), class = set("MAGE", "WARLOCK"), items = { { 6373, 18 } } },     -- fire
+    { cat = "elixir", elixir = "school", roles = set(C), class = set("WARLOCK", "PRIEST"), items = { { 9264, 40 } } },  -- shadow
+    { cat = "elixir", elixir = "school", roles = set(C), class = set("MAGE"), items = { { 17708, 28 } } },              -- frost
+    { cat = "elixir", elixir = "school", roles = set(C), class = set("PRIEST", "PALADIN"), items = { { 21546, 40 } } }, -- holy
+    { cat = "elixir", elixir = "school", roles = set(C), class = set("DRUID", "SHAMAN"), items = { { 250343, 55 } } },  -- nature
 
     -- food: one Well Fed at a time, so one chain per role
     { cat = "food", roles = set(M), class = set("ROGUE", "DRUID"), items = chain({ { 13928, 35 } }, FOOD_BASE) },
@@ -109,7 +121,6 @@ R.SUPPLIES = {
     { cat = "other", from = 50, roles = set(M, T), items = { { 21151, 0 } } },                  -- Rumsey Rum Black Label
     { cat = "other", from = 50, roles = set(M, T), items = { { 12451, 0 } } },                  -- Juju Power
     { cat = "other", from = 50, roles = set(M, T), items = { { 12460, 0 } } },                  -- Juju Might
-    { cat = "other", from = 50, roles = set(M, T), items = { { 12820, 45 } } },                 -- Winterfall Firewater
     { cat = "other", from = 50, roles = set(M, T), items = { { 8410, 0 } } },                   -- R.O.I.D.S.
     { cat = "other", from = 50, roles = set(M, RA), items = { { 8412, 0 } } },                  -- Ground Scorpok Assay
     { cat = "other", from = 50, roles = set(C, H), items = { { 8423, 0 } } },                   -- Cerebral Cortex Compound
@@ -230,6 +241,17 @@ end
 -- "Well Fed" is up, whatever was eaten.
 
 local CONSUMABLE = { flask = "Flask", elixir = "Elixir", food = "Food" }
+
+-- The elixir kinds with a toggle of their own, in the order the options list
+-- them; db.elixirKinds[value] == false switches one off.
+R.ELIXIR_KINDS = {
+    { value = "spell",   text = "Spell power" },
+    { value = "mana",    text = "Mana regeneration" },
+    { value = "health",  text = "Health regeneration" },
+    { value = "healing", text = "Healing done" },
+    { value = "attack",  text = "Attack power" },
+    { value = "school",  text = "School damage" },
+}
 
 -- What food leaves on you. Most foods give "Well Fed"; the best ones give a
 -- buff of their own name (spell table, 2026-10-10): Nightfin Soup "Mana
@@ -438,8 +460,9 @@ function R.ConsumableReminders(all, aurasOk, warn)
     -- food can have a warn time of its own ("show below"); 0 = the general one
     local foodWarn = (R.mod.db.foodMinutes or 0) * 60
     local ownFood
+    local kinds = R.mod.db.elixirKinds or {}
     for _, c in ipairs(R.SUPPLIES) do
-        if CONSUMABLE[c.cat] and R.SupplyFits(c, role, ctx) then
+        if CONSUMABLE[c.cat] and R.SupplyFits(c, role, ctx) and not (c.elixir and kinds[c.elixir] == false) then
             local limit = (c.cat == "food" and foodWarn > 0) and foodWarn or warn
             local pick
             for _, it in ipairs(c.items) do

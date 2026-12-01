@@ -2639,4 +2639,12 @@ ns:RegisterLocale("ruRU", {
     ["Swipe and global cooldown"] = "Затемнение и общий откат",
     ["Left-click: the buffs that make it glow. Drag: move."] = "ЛКМ: баффы, от которых он светится. Перетаскивание: переместить.",
     ["hidden in combat"] = "скрыт в бою",
+    ["Spell power"] = "Сила заклинаний",
+    ["Mana regeneration"] = "Восполнение маны",
+    ["Health regeneration"] = "Восполнение здоровья",
+    ["Healing done"] = "Исцеление",
+    ["Attack power"] = "Сила атаки",
+    ["School damage"] = "Урон школы магии",
+    ["For: %s"] = "Для: %s",
+    ["|cffaaaaaaYour role decides which of these apply. Switch off a kind you do not want to be reminded of.|r"] = "|cffaaaaaaКакие из них действуют, решает ваша роль. Отключите вид, о котором не нужно напоминать.|r",
 })

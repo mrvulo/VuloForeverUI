@@ -500,6 +500,14 @@ scaled together as one mover (`classes_priest`).
   player's call, 2026-11-27). The "Well Fed" row of Possible buffs eats the
   same.
   Default: dungeons and raids only.
+- **Elixir kinds** (F-102): spell power, mana regen, health regen, healing
+  done, attack power and school damage chains carry `elixir = <kind>`; one
+  toggle per kind (`elixirKinds[kind]`, nil = on) prunes them on top of the
+  role. Possible buffs ignores the toggles. Forever's own elixirs (Cleric's,
+  the Mageblood ranks, Nature Power, Wicked Regeneration) come from its item
+  table; its 21546 is Elixir of Holy Power, not a fire elixir. Firewater is an
+  elixir there (attack power), no longer "other". The "Endless" elixirs
+  (level 1, % effects) are left out.
 - **Row states:** due = missing or below `warnMinutes` (consumables too,
   from the aura's expiration) -> coloured, pulsing, clickable. With
   `showActive` an item that is on you (`it.active`) stays in the row grey

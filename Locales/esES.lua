@@ -2639,6 +2639,14 @@ local T = {
     ["Swipe and global cooldown"] = "Barrido y tiempo global",
     ["Left-click: the buffs that make it glow. Drag: move."] = "Clic izquierdo: los beneficios que lo hacen brillar. Arrastrar: mover.",
     ["hidden in combat"] = "oculto en combate",
+    ["Spell power"] = "Poder con hechizos",
+    ["Mana regeneration"] = "Regeneración de maná",
+    ["Health regeneration"] = "Regeneración de salud",
+    ["Healing done"] = "Sanación realizada",
+    ["Attack power"] = "Poder de ataque",
+    ["School damage"] = "Daño de escuela",
+    ["For: %s"] = "Para: %s",
+    ["|cffaaaaaaYour role decides which of these apply. Switch off a kind you do not want to be reminded of.|r"] = "|cffaaaaaaTu rol decide cuáles se aplican. Desactiva un tipo del que no quieras recordatorio.|r",
 }
 
 ns:RegisterLocale("esES", T)

@@ -2639,4 +2639,12 @@ ns:RegisterLocale("deDE", {
     ["Swipe and global cooldown"] = "Wischer und GCD",
     ["Left-click: the buffs that make it glow. Drag: move."] = "Linksklick: die Buffs, die es leuchten lassen. Ziehen: verschieben.",
     ["hidden in combat"] = "im Kampf verborgen",
+    ["Spell power"] = "Zaubermacht",
+    ["Mana regeneration"] = "Manaregeneration",
+    ["Health regeneration"] = "Gesundheitsregeneration",
+    ["Healing done"] = "Heilung",
+    ["Attack power"] = "Angriffskraft",
+    ["School damage"] = "Schulschaden",
+    ["For: %s"] = "Für: %s",
+    ["|cffaaaaaaYour role decides which of these apply. Switch off a kind you do not want to be reminded of.|r"] = "|cffaaaaaaWelche davon gelten, entscheidet deine Rolle. Schalte eine Art aus, an die du nicht erinnert werden willst.|r",
 })

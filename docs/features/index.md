@@ -111,6 +111,7 @@ jemand ohne den Code prüfen kann.
 | F-99 | Automatischer Screenshot bei Stufenaufstieg (jede/5./10. Stufe), Bosskill und Erfolg | Komfort | gebaut | – |
 | F-100 | Würfelfenster des Spiels: Zähler unter Bedarf/Gier/Transmog/Passen, Namen beim Drüberfahren | Komfort | gebaut | – |
 | F-101 | Würfelfenster des Spiels: „BoP“ (rot) bzw. „BoE“ (grün) auf dem Symbol, je nach Bindung | Komfort | gebaut | – |
+| F-102 | Elixier-Erinnerung nach Art: Zaubermacht, Manaregeneration, Gesundheitsregeneration, Heilung, Angriffskraft, Schulschaden – je ein Schalter | Erinnerungen | gebaut | – |
 | F-69 | Fenster des Spiels an der Titelleiste verschieben, Position bleibt gemerkt | Komfort | bestätigt | – |
 | F-68 | Chat-Verlauf je Reiter: Flüstern kommt nach dem Einloggen im eigenen Reiter zurück | Chat | gebaut | – |
 | F-67 | Handwerkstaschen als eigene, einklappbare Abschnitte im Taschenfenster | Taschen | gebaut | – |
@@ -765,6 +766,14 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** der Gegenstand beim Anlegen bindet, **dann** steht dort in Grün „BoE“ – auch wenn das Spiel den Gegenstand erst nachladen muss, kommt das Etikett kurz danach.
 - **Wenn** der Gegenstand gar nicht bindet (Handwerksmaterial …), **dann** steht dort nichts.
 - **Wenn** der Schalter aus ist, **dann** verschwindet das Etikett sofort von offenen Fenstern.
+
+### F-102 Elixier-Erinnerung nach Art
+- **Dann** stehen unter Erinnerungen → Verbrauchsgüter → „Elixiere“ sechs Schalter (Standard an): Zaubermacht, Manaregeneration, Gesundheitsregeneration, Heilung, Angriffskraft, Schulschaden.
+- Angenommen deine Rolle ist Heiler und du hast ein Elixier, das die Heilung erhöht („Cleric's Elixir“ in allen Rängen), in den Taschen, aber nicht aktiv, **dann** zeigt die Erinnerungsleiste sein Symbol; ein Linksklick trinkt es. Dasselbe gilt für Manaregeneration (Mageblood-Elixiere, Zauber und Heiler).
+- Angenommen deine Rolle ist Nahkampf, Fernkampf oder Tank und du hast „Winterfall Firewater“ oder „Distilled Firewater“ dabei, **dann** erinnert das Symbol „Angriffskraft“ daran.
+- Angenommen du bist Zauberschaden-Magier, **dann** erinnern Elixiere der Feuer- und Frostmacht; Hexenmeister Feuer und Schatten, Priester Schatten und Heilig, Paladin Heilig, Druide und Schamane Natur.
+- Angenommen deine Rolle ist Tank, **dann** erinnern die Trollblut-Elixiere und „Elixir of Wicked Regeneration“ an Gesundheitsregeneration.
+- **Wenn** du einen Schalter ausmachst, **dann** verschwindet das Symbol dieser Art sofort aus Leiste und Vorschau; „Mögliche Buffs“ listet die Elixiere weiter.
 
 ## Offen
 

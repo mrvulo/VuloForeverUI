@@ -2639,4 +2639,12 @@ ns:RegisterLocale("frFR", {
     ["Swipe and global cooldown"] = "Balayage et recharge globale",
     ["Left-click: the buffs that make it glow. Drag: move."] = "Clic gauche : les améliorations qui la font briller. Glisser : déplacer.",
     ["hidden in combat"] = "masqué en combat",
+    ["Spell power"] = "Puissance des sorts",
+    ["Mana regeneration"] = "Régénération de mana",
+    ["Health regeneration"] = "Régénération de vie",
+    ["Healing done"] = "Soins prodigués",
+    ["Attack power"] = "Puissance d'attaque",
+    ["School damage"] = "Dégâts d'une école",
+    ["For: %s"] = "Pour : %s",
+    ["|cffaaaaaaYour role decides which of these apply. Switch off a kind you do not want to be reminded of.|r"] = "|cffaaaaaaTon rôle décide lesquels s'appliquent. Désactive un type dont tu ne veux pas être rappelé.|r",
 })

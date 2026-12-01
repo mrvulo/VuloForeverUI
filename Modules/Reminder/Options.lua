@@ -118,6 +118,26 @@ function mod:GetOptions()
         L["%s: show below (minutes)"]:format(R.SpellName(R.FOOD_BUFFS[1]) or L["Food"]), 0, 30,
         L["The food reminder also comes up once the food buff has less than this many minutes left, with a countdown on the icon. 0 = the general warning time above."])
 
+    -- one toggle per elixir kind (F-102); nil = on
+    o[#o + 1] = { type = "header", text = L["Elixirs"] }
+    o[#o + 1] = { type = "desc", text = L["|cffaaaaaaYour role decides which of these apply. Switch off a kind you do not want to be reminded of.|r"] }
+    db.elixirKinds = db.elixirKinds or {}
+    for _, k in ipairs(R.ELIXIR_KINDS) do
+        local names = {}
+        for _, r in ipairs(R.ROLES) do
+            for _, c in ipairs(R.SUPPLIES) do
+                if c.elixir == k.value and c.roles and c.roles[r.value] then
+                    names[#names + 1] = L[r.text]
+                    break
+                end
+            end
+        end
+        o[#o + 1] = toggle(L[k.text],
+            function() return db.elixirKinds[k.value] ~= false end,
+            function(v) db.elixirKinds[k.value] = v end,
+            L["For: %s"]:format(table.concat(names, ", ")))
+    end
+
     o[#o + 1] = { type = "header", text = L["Tracked spells"] }
     o[#o + 1] = flag("camp", R.SpellName(R.CAMP) or L["Campfire buff"],
         L["Shows whenever the campfire buff is missing."])
