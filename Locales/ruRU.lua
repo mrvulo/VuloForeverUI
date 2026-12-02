@@ -2652,4 +2652,7 @@ ns:RegisterLocale("ruRU", {
     ["Flag carrier"] = "Носитель флага",
     ["Flag carriers (battlegrounds)"] = "Носители флага (поля боя)",
     ["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"] = "|cffaaaaaaРамки игры для носителей флага на поле боя, заменённые нашими: щелчок выбирает носителя целью. Перемещаются в режиме редактирования.|r",
+    ["Countdown on the ready window"] = "Отсчёт в окне входа",
+    ["When your battleground is ready, the game's window shows under its buttons how long you have left to enter."] = "Когда поле боя готово, окно игры показывает под кнопками, сколько времени осталось, чтобы войти.",
+    ["Time left to enter: %s"] = "Осталось для входа: %s",
 })

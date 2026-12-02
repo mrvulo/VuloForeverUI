@@ -102,6 +102,11 @@ local mod = ns:RegisterModule("qol", {
             trainAll   = false,
         },
 
+        -- ------------------------------------------------------- battlegrounds
+        pvp = {
+            readyTimer = true,      -- countdown on the "battleground is ready" window
+        },
+
         -- -------------------------------------------------------- screenshots
         screenshots = {
             level       = true,     -- on a level-up ...

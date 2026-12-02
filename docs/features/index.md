@@ -114,6 +114,7 @@ jemand ohne den Code prüfen kann.
 | F-102 | Elixier-Erinnerung nach Art: Zaubermacht, Manaregeneration, Gesundheitsregeneration, Heilung, Angriffskraft, Schulschaden – je ein Schalter | Erinnerungen | gebaut | – |
 | F-103 | Schattenschutz-Erinnerung prüft auch die Gruppe; Klick wirkt Gebet oder Einzelzauber auf den, dem er fehlt | Erinnerungen | gebaut | – |
 | F-104 | Flaggenträger im Schlachtfeld als eigene Rahmen: im Edit Mode verschiebbar, im Modern-Look, Klick nimmt ins Ziel | Einheitenrahmen | gebaut | – |
+| F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
 | F-69 | Fenster des Spiels an der Titelleiste verschieben, Position bleibt gemerkt | Komfort | bestätigt | – |
 | F-68 | Chat-Verlauf je Reiter: Flüstern kommt nach dem Einloggen im eigenen Reiter zurück | Chat | gebaut | – |
 | F-67 | Handwerkstaschen als eigene, einklappbare Abschnitte im Taschenfenster | Taschen | gebaut | – |
@@ -791,6 +792,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** du den Edit Mode öffnest, **dann** steht dort „FLAG CARRIERS“ mit fünf Platzhaltern „Flaggenträger“; ziehen verschiebt die Spalte, die Stelle bleibt nach /reload.
 - **Dann** gilt das in jedem Rahmenstil (Standard, Classic, Modern). Unter Einheitenrahmen stehen bei Standard und Classic unten „Flaggenträger (Schlachtfelder)“ mit allen Einstellungen des Modern-Rahmens (Größe, Farben, Texte, Richtung, Abstand, Skalierung); bei Modern ist es ein Eintrag in der Einheitenauswahl.
 - **Wenn** du „Aktivieren“ dort ausschaltest, **dann** ist sofort wieder der Rahmen des Spiels da, ohne Neuladen (im Kampf nach dem Kampf).
+
+### F-105 Countdown im Beitrittsfenster
+- Angenommen „Countdown im Beitrittsfenster“ ist an (Standard), **wenn** dein Schlachtfeld bereit ist, **dann** steht im Fenster „Euer Schlachtfeld ist bereit!“ unter „Betreten“/„Abbrechen“ in Gold „Noch 1:25 zum Betreten“ und zählt jede Sekunde herunter.
+- **Dann** wird die Zeit ab 30 Sekunden orange, ab 10 Sekunden rot.
+- **Wenn** du das Fenster minimierst und über das Symbol an der Minikarte wieder öffnest, **dann** steht dort die richtige Restzeit.
+- **Wenn** du den Schalter ausmachst, **dann** verschwindet die Zeile sofort, auch aus einem offenen Fenster; sonst ändert sich am Fenster nichts.
 
 ## Offen
 

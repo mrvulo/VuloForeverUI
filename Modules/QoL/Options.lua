@@ -128,6 +128,10 @@ local function generalPage()
             L["The same rule the blocks below use. Off, anybody who knows the keyword is invited."]),
         editbox("world", "inviteKeyword", L["Keyword"]),
 
+        { type = "header", text = L["Battlegrounds"] },
+        toggle("pvp", "readyTimer", L["Countdown on the ready window"],
+            L["When your battleground is ready, the game's window shows under its buttons how long you have left to enter."]),
+
         { type = "header", text = L["Protection"] },
         toggle("world", "blockInvites", L["Block group invites from strangers"],
             L["A stranger is nobody on your friend list, in your guild, or playing one of your Battle.net friends' characters. Each block says who it was."]),

@@ -2652,4 +2652,7 @@ ns:RegisterLocale("frFR", {
     ["Flag carrier"] = "Porteur du drapeau",
     ["Flag carriers (battlegrounds)"] = "Porteurs du drapeau (champs de bataille)",
     ["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"] = "|cffaaaaaaLes cadres du jeu pour les porteurs du drapeau en champ de bataille, remplacés par les nôtres : un clic cible le porteur. Déplacés avec le mode Édition.|r",
+    ["Countdown on the ready window"] = "Compte à rebours sur la fenêtre d'entrée",
+    ["When your battleground is ready, the game's window shows under its buttons how long you have left to enter."] = "Quand ton champ de bataille est prêt, la fenêtre du jeu indique sous ses boutons combien de temps il te reste pour entrer.",
+    ["Time left to enter: %s"] = "Temps restant pour entrer : %s",
 })

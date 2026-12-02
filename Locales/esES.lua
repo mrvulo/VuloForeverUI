@@ -2652,6 +2652,9 @@ local T = {
     ["Flag carrier"] = "Portador de la bandera",
     ["Flag carriers (battlegrounds)"] = "Portadores de la bandera (campos de batalla)",
     ["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"] = "|cffaaaaaaLos marcos del juego para los portadores de la bandera en un campo de batalla, sustituidos por los nuestros: un clic selecciona al portador. Se mueven con el modo de edición.|r",
+    ["Countdown on the ready window"] = "Cuenta atrás en la ventana de entrada",
+    ["When your battleground is ready, the game's window shows under its buttons how long you have left to enter."] = "Cuando tu campo de batalla está listo, la ventana del juego muestra bajo sus botones cuánto tiempo te queda para entrar.",
+    ["Time left to enter: %s"] = "Tiempo para entrar: %s",
 }
 
 ns:RegisterLocale("esES", T)

@@ -554,6 +554,12 @@ scaled together as one mover (`classes_priest`).
 
 ## Quality of Life (`Modules/QoL/`)
 
+- **Battleground ready countdown** (F-105, `BattlegroundTimer.lua`,
+  `pvp.readyTimer`): our own text frame on UIParent, anchored under the
+  buttons of `PVPReadyDialog` and shown through HookScript OnShow/OnHide;
+  the client window itself is never written. Time from
+  `GetBattlefieldPortExpiration(dialog.activeIndex)` (seconds here; >1000 is
+  read as ms).
 - Quick loot hides the client loot window by **scale** during the run and
   restores it when something is left (full bags, roll, confirmation).
 - **Screenshots** (F-99, `Screenshots.lua`, `screenshots.*`): the client's

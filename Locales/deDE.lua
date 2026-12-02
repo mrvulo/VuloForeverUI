@@ -2652,4 +2652,7 @@ ns:RegisterLocale("deDE", {
     ["Flag carrier"] = "Flaggenträger",
     ["Flag carriers (battlegrounds)"] = "Flaggenträger (Schlachtfelder)",
     ["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"] = "|cffaaaaaaDie Rahmen des Spiels für die Flaggenträger im Schlachtfeld, ersetzt durch unsere eigenen: Ein Klick nimmt den Träger ins Ziel. Verschoben wird im Edit Mode.|r",
+    ["Countdown on the ready window"] = "Countdown im Beitrittsfenster",
+    ["When your battleground is ready, the game's window shows under its buttons how long you have left to enter."] = "Ist dein Schlachtfeld bereit, zeigt das Fenster des Spiels unter seinen Knöpfen, wie lange du noch Zeit zum Betreten hast.",
+    ["Time left to enter: %s"] = "Noch %s zum Betreten",
 })
