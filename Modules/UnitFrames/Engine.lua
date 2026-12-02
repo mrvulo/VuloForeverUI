@@ -18,6 +18,10 @@ local wireEvents
 
 UF.Frames = UF.Frames or {}
 
+-- The flag carrier buttons (arena1..5) are not shown by a unit watch, see
+-- "FLAG CARRIERS" below; defined there, used by the edit preview.
+local arenaShow
+
 -- The four font strings a skin may hand a unit value to. Which value each one
 -- carries is the skin's business (UnitFramesSkins, `content`); the painters
 -- below only ask "does any slot want a name / health / power right now".
@@ -32,15 +36,22 @@ local FRAME_NAMES = {
     pet          = "VuloForeverUI_PetFrame",
 }
 for i = 1, 5 do FRAME_NAMES["boss" .. i] = "VuloForeverUI_Boss" .. i .. "Frame" end
+for i = 1, 5 do FRAME_NAMES["arena" .. i] = "VuloForeverUI_Arena" .. i .. "Frame" end
 
 -- Every unit the Modern style can draw, in the order the options list them.
 -- `boss` is one setting for five frames (boss1..boss5) standing in a column.
-UF.UNITS = { "player", "target", "focus", "targettarget", "focustarget", "pet", "boss" }
+-- `arena` is the same for the battleground flag carriers (arena1..arena5),
+-- and the one unit that is ours in EVERY style (F-104): the client's own
+-- carrier frames are placed by the right-hand managed frame container and
+-- cannot be moved from addon code without fighting it.
+UF.UNITS = { "player", "target", "focus", "targettarget", "focustarget", "pet", "boss", "arena" }
 UF.BOSS_COUNT = 5
+UF.ARENA_COUNT = 5
 
 -- The db key a real unit reads its settings from: the five boss frames share one.
 function UF.ConfigKey(unit)
     if unit:find("^boss%d") then return "boss" end
+    if unit:find("^arena%d") then return "arena" end
     return unit
 end
 
@@ -112,7 +123,7 @@ end
 -- closes as a fight begins, and the watch comes back when it ends.
 local EDIT_NAME = {
     player = "Player", target = "Target", focus = "Focus", targettarget = "Target of Target",
-    focustarget = "Focus Target", pet = "Pet", boss = "Boss",
+    focustarget = "Focus Target", pet = "Pet", boss = "Boss", arena = "Flag carrier",
 }
 
 local function standIn(f)
@@ -142,7 +153,9 @@ local watchPending = {}
 local function rewatch()
     for f in pairs(watchPending) do
         watchPending[f] = nil
-        if f.vfActive then RegisterUnitWatch(f) end
+        if f.vfActive then
+            if f.isArena then arenaShow(f) else RegisterUnitWatch(f) end
+        end
     end
 end
 
@@ -156,10 +169,13 @@ function UF.EditPreview(list, on)
                 end
             elseif on then
                 UnregisterUnitWatch(f)
+                f.vfEditing = true
+                f:SetAlpha(1)
                 f:Show()
                 if UnitExists(f.unit) then UF.Paint(f) else standIn(f) end
             else
-                RegisterUnitWatch(f)
+                f.vfEditing = nil
+                if f.isArena then arenaShow(f) else RegisterUnitWatch(f) end
                 UF.Paint(f)
             end
         end
@@ -183,7 +199,8 @@ function UF.CreateUnitFrame(unit, db, label, parent)
     f:SetAttribute("*type1", "target")
     f:SetAttribute("*type2", "togglemenu")
     f:SetAttribute("toggleForVehicle", unit == "player")
-    RegisterUnitWatch(f)
+    f.isArena = unit:find("^arena%d") and true or nil
+    if not f.isArena then RegisterUnitWatch(f) end
 
     UF.BuildRegions(f)
 
@@ -501,8 +518,20 @@ local function paintClassIcon(f)
     end
 end
 
+-- A flag carrier counts while the client knows its GUID, which it keeps for
+-- a carrier out of sight (Deprecated_ArenaUI.lua UpdatePlayer). type() on a
+-- secret is safe; a boolean test on it is not.
+local function arenaKnown(unit)
+    return type(UnitGUID(unit)) ~= "nil"
+end
+
 function UF.Paint(f)
-    if not f or not UnitExists(f.unit) then return end
+    if not f then return end
+    if f.isArena then
+        if not arenaKnown(f.unit) then return end
+    elseif not UnitExists(f.unit) then
+        return
+    end
     paintName(f)
     paintLevel(f)
     paintClassification(f)
@@ -543,9 +572,25 @@ local function onUnitEvent(ev, event, unit)
     ns.Prof.End("unitframes", t0)
 end
 
-local function onGlobalEvent(ev, event)
+local arenaState = {}       -- arenaN -> "seen" / "unseen" / "destroyed"
+local arenaAlpha
+
+local function onGlobalEvent(ev, event, unit, reason)
     local f = ev.frame
     local t0 = ns.Prof.Begin()
+    if event == "ARENA_OPPONENT_UPDATE" then
+        if not (ns.CanRead(unit) and unit == f.unit) then ns.Prof.End("unitframes", t0); return end
+        if ns.CanRead(reason) and type(reason) == "string" then
+            arenaState[unit] = reason ~= "cleared" and reason or nil
+        end
+    end
+    if f.isArena then
+        if event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then
+            arenaShow(f)
+        else
+            arenaAlpha(f)
+        end
+    end
     UF.Paint(f)
     ns.Prof.End("unitframes", t0)
 end
@@ -560,6 +605,7 @@ local GLOBAL_EVENTS = {
     targettarget = { "PLAYER_TARGET_CHANGED" },
     focustarget  = { "PLAYER_FOCUS_CHANGED" },
     boss         = { "INSTANCE_ENCOUNTER_ENGAGE_UNIT" },
+    arena        = { "ZONE_CHANGED_NEW_AREA" },
 }
 local OWNER_UNIT = { targettarget = "target", focustarget = "focus", pet = "player" }
 local POLLED = { targettarget = true, focustarget = true }
@@ -597,6 +643,11 @@ wireEvents = function(f)
     if f.unit:find("^boss%d") then
         pcall(glob.RegisterUnitEvent, glob, "UNIT_TARGETABLE_CHANGED", f.unit)
     end
+    if f.isArena then
+        -- seen / unseen / cleared: not a unit event (its token is a plain
+        -- string), so registered whole and filtered in the handler
+        glob:RegisterEvent("ARENA_OPPONENT_UPDATE")
+    end
     glob:SetScript("OnEvent", onGlobalEvent)
     ev:SetScript("OnEvent", onUnitEvent)
 end
@@ -613,6 +664,49 @@ function UF.SetEventsEnabled(f, on)
         f.globalEvents:SetScript("OnEvent", nil)
         f.globalEvents:SetScript("OnUpdate", nil)
     end
+end
+
+-- ---------------------------------------------------- FLAG CARRIERS --
+--
+-- A unit watch shows a button while UnitExists, and a carrier out of sight
+-- (in its own base) does not "exist" -- the client's frame shows it grey
+-- from its GUID. So inside a battleground the five buttons stand shown
+-- (Show is refused in a fight: set out of combat, on entering), and whether
+-- a carrier is there is ALPHA, which may change in a fight: 1 seen, 0.5 out
+-- of sight, 0 no carrier. An empty button takes a click and targets nothing.
+
+local function inBattleground()
+    local _, kind = IsInInstance()
+    return kind == "pvp" or kind == "arena"
+end
+
+arenaAlpha = function(f)
+    if f.vfEditing or not f.vfActive then return end
+    local st = arenaState[f.unit]
+    local a = 0
+    if st == "unseen" then
+        a = 0.5
+    elseif st or arenaKnown(f.unit) then
+        a = 1
+    end
+    f:SetAlpha(a)
+end
+
+local arenaShowPending = {}
+arenaShow = function(f)
+    if not f.vfActive or f.vfEditing then return end
+    if InCombatLockdown() then
+        if not next(arenaShowPending) then
+            ns:RegisterEventOnce("PLAYER_REGEN_ENABLED", function()
+                for g in pairs(arenaShowPending) do arenaShowPending[g] = nil; arenaShow(g) end
+            end)
+        end
+        arenaShowPending[f] = true
+        return
+    end
+    if not inBattleground() then wipe(arenaState) end
+    f:SetShown(inBattleground())
+    arenaAlpha(f)
 end
 
 -- ------------------------------------------------ silencing Blizzard's --
@@ -683,6 +777,33 @@ local function silenceWhole(key, frame)
     silenced[key] = true
 end
 
+-- The client's flag carrier frames: their container is laid out by the
+-- right-hand managed frame container, and a Hide or SetParent from here would
+-- run its OnHide -- ManageFramePositions and that container's Layout -- in
+-- our taint (concepts.md, engine rules). So the inner column is only SCALED
+-- to nothing: no script runs, nothing can be clicked, and the client never
+-- touches that scale. Scaling a frame with secure children is refused in a
+-- fight; the caller is out of combat.
+local TINY = 0.001
+
+local function arenaColumn()
+    return _G.ArenaEnemyMatchFramesContainer
+end
+
+local function silenceArena()
+    local c = arenaColumn()
+    if not c or silenced.arena then return end
+    c:SetScale(TINY)
+    silenced.arena = true
+end
+
+function UF.UnsilenceArena()
+    local c = arenaColumn()
+    if not c or not silenced.arena or InCombatLockdown() then return end
+    c:SetScale(1)
+    silenced.arena = nil
+end
+
 -- The target-of-target frames are children of the target and focus frames;
 -- they go with their parent, and on their own when only they are replaced.
 local SILENCER = {
@@ -693,6 +814,7 @@ local SILENCER = {
     focustarget  = function() silenceWhole("focustarget", _G.FocusFrame and _G.FocusFrame.totFrame) end,
     pet          = function() silenceWhole("pet", _G.PetFrame) end,
     boss         = function() silenceWhole("boss", _G.BossTargetFrameContainer) end,
+    arena        = silenceArena,
 }
 
 function UF.SilenceBlizzard(unit)
@@ -710,65 +832,77 @@ local LABELS = {
     focustarget  = "|cffffffffFOCUS TARGET|r",
     pet          = "|cffffffffPET FRAME|r",
     boss         = "|cffffffffBOSS FRAMES|r",
+    arena        = "|cffffffffFLAG CARRIERS|r",
 }
 
--- The real units behind one setting: five for the boss column, one otherwise.
+-- The real units behind one setting: five for a column, one otherwise.
+local COLUMN = {
+    boss  = { count = UF.BOSS_COUNT,  name = "VuloForeverUI_BossFrames",
+              spacing = "bossSpacing",  growth = "bossGrowth",  gap = 30 },
+    arena = { count = UF.ARENA_COUNT, name = "VuloForeverUI_ArenaFrames",
+              spacing = "arenaSpacing", growth = "arenaGrowth", gap = 12 },
+}
+
 local function unitsOf(key)
-    if key ~= "boss" then return { key } end
+    local col = COLUMN[key]
+    if not col then return { key } end
     local list = {}
-    for i = 1, UF.BOSS_COUNT do list[i] = "boss" .. i end
+    for i = 1, col.count do list[i] = key .. i end
     return list
 end
 UF.UnitsOf = unitsOf
 
--- The boss column: a plain holder the mover moves, the five secure frames
--- standing in it one under (or over) the other.
-local bossHolder
+-- A column: a plain holder the mover moves, the five secure frames standing
+-- in it one under (or over) the other.
+local holders = {}
 
-local function ensureBossHolder(db)
-    if bossHolder then return bossHolder end
-    bossHolder = CreateFrame("Frame", "VuloForeverUI_BossFrames", UIParent)
-    bossHolder:SetSize(160, 200)
-    bossHolder:SetFrameStrata("LOW")
-    bossHolder.mover = ns:CreateMover(bossHolder, {
-        key      = "unitframe_boss",
-        label    = LABELS.boss,
+local function ensureHolder(key, db)
+    if holders[key] then return holders[key] end
+    local col = COLUMN[key]
+    local h = CreateFrame("Frame", col.name, UIParent)
+    h:SetSize(160, 200)
+    h:SetFrameStrata("LOW")
+    h.mover = ns:CreateMover(h, {
+        key      = "unitframe_" .. key,
+        label    = LABELS[key],
         db       = db,
         width    = 160,
         height   = 200,
         scalable = true,
         editPreview = function(on)
             local list = {}
-            for i = 1, UF.BOSS_COUNT do list[#list + 1] = UF.Frames["boss" .. i] end
+            for _, unit in ipairs(unitsOf(key)) do list[#list + 1] = UF.Frames[unit] end
             UF.EditPreview(list, on)
         end,
     })
-    ns:ApplyMover(bossHolder.mover)
-    return bossHolder
+    ns:ApplyMover(h.mover)
+    holders[key] = h
+    return h
 end
 
-local function layoutBossColumn(cfg)
-    if not bossHolder then return end
+local function layoutColumn(key, cfg)
+    local h, col = holders[key], COLUMN[key]
+    if not h then return end
     local skin = UF.ModernSkin(cfg)
-    local gap = cfg.bossSpacing or 30
-    local n = UF.BOSS_COUNT
-    local h = n * skin.height + (n - 1) * gap
-    bossHolder:SetSize(skin.width, h)
-    local up = cfg.bossGrowth == "up"
-    for i = 1, n do
-        local f = UF.Frames["boss" .. i]
+    local gap = cfg[col.spacing] or col.gap
+    local n = col.count
+    local height = n * skin.height + (n - 1) * gap
+    h:SetSize(skin.width, height)
+    local up = cfg[col.growth] == "up"
+    for i, unit in ipairs(unitsOf(key)) do
+        local f = UF.Frames[unit]
         if f then
             f:ClearAllPoints()
             local off = (i - 1) * (skin.height + gap)
             if up then
-                f:SetPoint("BOTTOMLEFT", bossHolder, "BOTTOMLEFT", 0, off)
+                f:SetPoint("BOTTOMLEFT", h, "BOTTOMLEFT", 0, off)
             else
-                f:SetPoint("TOPLEFT", bossHolder, "TOPLEFT", 0, -off)
+                f:SetPoint("TOPLEFT", h, "TOPLEFT", 0, -off)
             end
         end
     end
-    local m = bossHolder.mover
-    m.opts.width, m.opts.height = skin.width, h
+    local m = h.mover
+    m.opts.width, m.opts.height = skin.width, height
     ns:RefreshMoverGeometry(m)
     ns:ApplyMover(m)
 end
@@ -822,33 +956,66 @@ local function seedFromBlizzard(mod, key)
     db.seeded = true
 end
 
+-- Build (once) and switch on the frames of one setting.
+local function activateKey(mod, key)
+    seedFromBlizzard(mod, key)
+    local db = mod.db[key]
+    local parent = COLUMN[key] and ensureHolder(key, db) or nil
+    for _, unit in ipairs(unitsOf(key)) do
+        local f = UF.CreateUnitFrame(unit, db, LABELS[key], parent)
+        UF.SetSkin(f, "modern", { unit = unit, cfg = db.modern })
+        -- A frame already running keeps what it has: in edit mode the
+        -- watch is lifted for its stand-in, and a second pass here
+        -- (a unit switched on while editing) must not put it back.
+        if not f.vfActive then
+            f.vfActive = true
+            if f.isArena then arenaShow(f) else RegisterUnitWatch(f) end
+            if ns:IsEditModeActive() then UF.EditPreview({ f }, true) end
+        end
+        UF.SetEventsEnabled(f, true)
+    end
+    if parent then
+        parent:Show()
+        layoutColumn(key, db.modern)
+    end
+    UF.SilenceBlizzard(key)
+end
+
+-- Units that are ours in every style, not only in Modern.
+local ALWAYS = { arena = true }
+
 function UF.ActivateOwnFrames(mod)
     if mod.db.style ~= "modern" then return end
     for _, key in ipairs(UF.UNITS) do
-        if unitOn(mod, key) then
-            seedFromBlizzard(mod, key)
-            local db = mod.db[key]
-            local parent = key == "boss" and ensureBossHolder(db) or nil
-            for _, unit in ipairs(unitsOf(key)) do
-                local f = UF.CreateUnitFrame(unit, db, LABELS[key], parent)
-                UF.SetSkin(f, "modern", { unit = unit, cfg = db.modern })
-                -- A frame already running keeps what it has: in edit mode the
-                -- watch is lifted for its stand-in, and a second pass here
-                -- (a unit switched on while editing) must not put it back.
-                if not f.vfActive then
-                    RegisterUnitWatch(f)
-                    f.vfActive = true
-                    if ns:IsEditModeActive() then UF.EditPreview({ f }, true) end
-                end
-                UF.SetEventsEnabled(f, true)
-            end
-            if parent then
-                parent:Show()
-                layoutBossColumn(db.modern)
-            end
-            UF.SilenceBlizzard(key)
+        if not ALWAYS[key] and unitOn(mod, key) then activateKey(mod, key) end
+    end
+end
+
+-- The flag carrier column, in every style (F-104). Out of combat only.
+function UF.ActivateArena(mod)
+    if not (mod.active and unitOn(mod, "arena")) or InCombatLockdown() then return end
+    activateKey(mod, "arena")
+end
+
+local function deactivateKey(key)
+    for _, unit in ipairs(unitsOf(key)) do
+        local f = UF.Frames[unit]
+        if f then
+            UF.SetEventsEnabled(f, false)
+            UnregisterUnitWatch(f)
+            f.vfActive = nil
+            f:Hide()
+            f:SetAlpha(1)
         end
     end
+    if holders[key] then holders[key]:Hide() end
+end
+
+-- Hands the client's carrier frames back at once: they were only scaled.
+function UF.DeactivateArena()
+    if InCombatLockdown() then return end
+    deactivateKey("arena")
+    UF.UnsilenceArena()
 end
 
 -- A setting changed: rebuild that unit's skin from db and repaint. SetSkin
@@ -859,7 +1026,7 @@ local refreshPending = {}
 
 function UF.RefreshModern(mod, key)
     if UF.Preview then UF.Preview.Refresh() end
-    if mod.db.style ~= "modern" then return end
+    if mod.db.style ~= "modern" and not ALWAYS[key] then return end
     if ns:InCombat() then
         if not refreshPending[key] then
             refreshPending[key] = true
@@ -872,9 +1039,11 @@ function UF.RefreshModern(mod, key)
     end
     -- A unit switched on after login is built here; one switched off is left
     -- to the reload the options ask for.
-    if unitOn(mod, key) and not UF.Frames[unitsOf(key)[1]] then
-        UF.ActivateOwnFrames(mod)
-        return
+    local first = UF.Frames[unitsOf(key)[1]]
+    if unitOn(mod, key) and not (first and first.vfActive) then
+        -- built once, or switched off and on again: arm it (again)
+        if ALWAYS[key] then UF.ActivateArena(mod) else UF.ActivateOwnFrames(mod) end
+        if first == nil or ALWAYS[key] then return end
     end
     local db = mod.db[key]
     for _, unit in ipairs(unitsOf(key)) do
@@ -884,20 +1053,16 @@ function UF.RefreshModern(mod, key)
             UF.Paint(f)
         end
     end
-    if key == "boss" then layoutBossColumn(db.modern) end
+    if COLUMN[key] then layoutColumn(key, db.modern) end
 end
 
-function UF.DeactivateOwnFrames()
+-- all: the module goes off -- the flag carriers too, which every style keeps.
+function UF.DeactivateOwnFrames(all)
     for _, key in ipairs(UF.UNITS) do
-        for _, unit in ipairs(unitsOf(key)) do
-            local f = UF.Frames[unit]
-            if f then
-                UF.SetEventsEnabled(f, false)
-                UnregisterUnitWatch(f)
-                f.vfActive = nil
-                f:Hide()
-            end
+        if all and ALWAYS[key] then
+            UF.DeactivateArena()
+        elseif not ALWAYS[key] then
+            deactivateKey(key)
         end
     end
-    if bossHolder then bossHolder:Hide() end
 end

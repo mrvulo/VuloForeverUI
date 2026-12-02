@@ -2649,6 +2649,9 @@ local T = {
     ["|cffaaaaaaYour role decides which of these apply. Switch off a kind you do not want to be reminded of.|r"] = "|cffaaaaaaTu rol decide cuáles se aplican. Desactiva un tipo del que no quieras recordatorio.|r",
     ["Missing on %d in your group"] = "Falta a %d en tu grupo",
     ["Checks your group too (your own subgroup in a raid). A click casts the prayer when two or more need it, otherwise the single spell on whoever is missing it."] = "Revisa también tu grupo (tu propio subgrupo en banda). Un clic lanza la plegaria si la necesitan dos o más, si no el hechizo individual sobre quien no lo tenga.",
+    ["Flag carrier"] = "Portador de la bandera",
+    ["Flag carriers (battlegrounds)"] = "Portadores de la bandera (campos de batalla)",
+    ["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"] = "|cffaaaaaaLos marcos del juego para los portadores de la bandera en un campo de batalla, sustituidos por los nuestros: un clic selecciona al portador. Se mueven con el modo de edición.|r",
 }
 
 ns:RegisterLocale("esES", T)

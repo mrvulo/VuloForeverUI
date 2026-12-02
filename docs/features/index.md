@@ -113,6 +113,7 @@ jemand ohne den Code prüfen kann.
 | F-101 | Würfelfenster des Spiels: „BoP“ (rot) bzw. „BoE“ (grün) auf dem Symbol, je nach Bindung | Komfort | gebaut | – |
 | F-102 | Elixier-Erinnerung nach Art: Zaubermacht, Manaregeneration, Gesundheitsregeneration, Heilung, Angriffskraft, Schulschaden – je ein Schalter | Erinnerungen | gebaut | – |
 | F-103 | Schattenschutz-Erinnerung prüft auch die Gruppe; Klick wirkt Gebet oder Einzelzauber auf den, dem er fehlt | Erinnerungen | gebaut | – |
+| F-104 | Flaggenträger im Schlachtfeld als eigene Rahmen: im Edit Mode verschiebbar, im Modern-Look, Klick nimmt ins Ziel | Einheitenrahmen | gebaut | – |
 | F-69 | Fenster des Spiels an der Titelleiste verschieben, Position bleibt gemerkt | Komfort | bestätigt | – |
 | F-68 | Chat-Verlauf je Reiter: Flüstern kommt nach dem Einloggen im eigenen Reiter zurück | Chat | gebaut | – |
 | F-67 | Handwerkstaschen als eigene, einklappbare Abschnitte im Taschenfenster | Taschen | gebaut | – |
@@ -782,6 +783,14 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** er dir selbst fehlt und sonst niemandem, **dann** wirkt der Klick ihn auf dich.
 - Angenommen du bist im Schlachtzug, **dann** zählt nur deine eigene Untergruppe; getrennte, tote und weit entfernte Mitglieder zählen nicht.
 - **Wenn** jemand den Buff bekommt oder die Gruppe wechselt, **dann** verschwindet bzw. aktualisiert sich das Symbol sofort.
+
+### F-104 Flaggenträger-Rahmen
+- Angenommen „Flaggenträger“ ist an (Standard), **wenn** im Schlachtfeld jemand eine Flagge trägt, **dann** erscheint statt des Rahmens des Spiels rechts unser eigener: flach, Name in Klassenfarbe, Leben, Mana/Energie, Prozent, Klassensymbol daneben. Der Rahmen des Spiels ist nicht mehr zu sehen und nicht mehr anklickbar.
+- Angenommen der Träger ist außer Sicht (z. B. in seiner Basis), **dann** bleibt sein Rahmen halb durchsichtig stehen; kommt er in Sicht, ist er wieder voll da. Wird die Flagge abgegeben oder fallen gelassen, verschwindet der Rahmen.
+- **Wenn** du auf unseren Rahmen klickst, **dann** hast du den Träger im Ziel – auch im Kampf; Rechtsklick öffnet sein Menü.
+- **Wenn** du den Edit Mode öffnest, **dann** steht dort „FLAG CARRIERS“ mit fünf Platzhaltern „Flaggenträger“; ziehen verschiebt die Spalte, die Stelle bleibt nach /reload.
+- **Dann** gilt das in jedem Rahmenstil (Standard, Classic, Modern). Unter Einheitenrahmen stehen bei Standard und Classic unten „Flaggenträger (Schlachtfelder)“ mit allen Einstellungen des Modern-Rahmens (Größe, Farben, Texte, Richtung, Abstand, Skalierung); bei Modern ist es ein Eintrag in der Einheitenauswahl.
+- **Wenn** du „Aktivieren“ dort ausschaltest, **dann** ist sofort wieder der Rahmen des Spiels da, ohne Neuladen (im Kampf nach dem Kampf).
 
 ## Offen
 

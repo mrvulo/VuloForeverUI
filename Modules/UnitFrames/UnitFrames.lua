@@ -62,6 +62,11 @@ local SMALL = {
     boss         = { width = 160, healthHeight = 26, powerHeight = 6, showPortrait = false,
                      leftSize = 11, rightSize = 10, showLevel = false, showTag = false,
                      bossSpacing = 30, bossGrowth = "down" },
+    -- the battleground flag carriers (F-104): a name to click, class colour
+    arena        = { width = 160, healthHeight = 24, powerHeight = 6, showPortrait = false,
+                     leftSize = 11, rightSize = 10, showLevel = false, showTag = false,
+                     showThreat = false, showClassIcon = true,
+                     arenaSpacing = 12, arenaGrowth = "down" },
 }
 
 local function unitDefaults(unit)
@@ -94,6 +99,7 @@ local mod = ns:RegisterModule("unitframes", {
         focustarget  = { enabled = false, x = -370, y = -60, scale = 1, modern = unitDefaults("focustarget") },
         pet          = { enabled = false, x = -320, y = -235, scale = 1, modern = unitDefaults("pet") },
         boss         = { enabled = false, x =  620, y =  120, scale = 1, modern = unitDefaults("boss") },
+        arena        = { enabled = true,  x =  560, y =  160, scale = 1, modern = unitDefaults("arena") },
         blizzPos    = {},       -- where our edit mode put Blizzard's frames, per frame key
     },
 })
@@ -147,6 +153,7 @@ local function applyStyle(oldStyle)
         if UF.Classic then UF.Classic.Disable() end
         if UF.Extras  then UF.Extras.Enable(mod) end
     end
+    UF.ActivateArena(mod)               -- the flag carriers are ours in every style
     if UF.ApplyBlizzMovers then UF.ApplyBlizzMovers(mod) end
     if UF.DispelGlow then UF.DispelGlow.Enable(mod) end
     if oldStyle and oldStyle ~= style and needsReloadFrom(oldStyle) then
@@ -170,10 +177,10 @@ function mod:OnDisable()
     if ns:InCombat() then
         -- UnregisterUnitWatch and Hide on a secure button are refused in combat
         ns:RegisterEventOnce("PLAYER_REGEN_ENABLED", function()
-            if not mod.active then UF.DeactivateOwnFrames() end
+            if not mod.active then UF.DeactivateOwnFrames(true) end
         end)
     else
-        UF.DeactivateOwnFrames()
+        UF.DeactivateOwnFrames(true)
     end
     if UF.Extras then UF.Extras.Disable() end
     if UF.Classic then UF.Classic.Disable() end
@@ -340,18 +347,28 @@ local function modernOptions(unit)
             mod.db[unit].enabled = v
             if v then
                 ns.UF.RefreshModern(mod, unit)
+            elseif unit == "arena" then
+                -- the client's carrier frames were only scaled: back at once
+                if ns:InCombat() then
+                    ns:RegisterEventOnce("PLAYER_REGEN_ENABLED", function()
+                        if mod.db.arena.enabled == false then ns.UF.DeactivateArena() end
+                    end)
+                else
+                    ns.UF.DeactivateArena()
+                end
+                if ns.UF.Preview then ns.UF.Preview.Refresh() end
             else
                 if ns.UF.Preview then ns.UF.Preview.Refresh() end
                 if ns.UF.Frames[ns.UF.UnitsOf(unit)[1]] then StaticPopup_Show("VFUI_UNITFRAMES_RELOAD") end
             end
         end })
 
-    if unit == "boss" then
-        frameRows[#frameRows + 1] = choiceRow(unit, "bossGrowth", L["Stack direction"], {
+    if unit == "boss" or unit == "arena" then
+        frameRows[#frameRows + 1] = choiceRow(unit, unit .. "Growth", L["Stack direction"], {
             { value = "down", text = L["Down"] },
             { value = "up",   text = L["Up"] },
         })
-        frameRows[#frameRows + 1] = numRow(unit, "bossSpacing", L["Vertical spacing"], 0, 200, 1)
+        frameRows[#frameRows + 1] = numRow(unit, unit .. "Spacing", L["Vertical spacing"], 0, 200, 1)
     end
 
     return {
@@ -438,14 +455,25 @@ function mod:GetOptions()
             if UF.DispelGlow then UF.DispelGlow.Refresh() end
         end }
 
+    -- Modern lists the flag carriers in its unit picker; the other styles
+    -- show their rows here, because the carriers are ours in every style.
+    local unitRows, rowsUnit
     if mod.db.style == "modern" then
         items[#items + 1] = { type = "header", text = L["Modern"] }
-        for _, row in ipairs(modernOptions(optUnit)) do
+        rowsUnit = optUnit
+    else
+        items[#items + 1] = { type = "header", text = L["Flag carriers (battlegrounds)"] }
+        items[#items + 1] = { type = "desc", text = L["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"] }
+        rowsUnit = "arena"
+    end
+    unitRows = modernOptions(rowsUnit)
+    do
+        for _, row in ipairs(unitRows) do
             items[#items + 1] = row
         end
         items[#items + 1] = { type = "spacer", height = 8 }
         items[#items + 1] = { type = "header", text = L["Position"] }
-        local key = optUnit
+        local key = rowsUnit
         items[#items + 1] = { type = "slider", label = L["Frame scale"],
             min = 0.5, max = 2, step = 0.05,
             get = function() return mod.db[key].scale or 1 end,

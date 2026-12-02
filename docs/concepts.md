@@ -338,6 +338,24 @@ These apply to every visible change, in every module.
   halo running around the icon (`UI-HUD-ActionBar-Proc-Loop-Flipbook`, the
   client's flipbook numbers, 1.4 times the icon as on the action bar).
 
+- **Flag carriers** (F-104, `arena` = arena1..5): the client's frames
+  (`Blizzard_Deprecated_ArenaUI`, only used for battleground flag carriers)
+  sit in `ArenaEnemyFramesContainer`, a right-hand managed frame the client
+  re-lays out; moving it would fight that container, and Hide/SetParent
+  would run its OnHide (ManageFramePositions) in our taint. So they are
+  replaced by our own column (same engine as the boss column, own holder and
+  mover `unitframe_arena`) in EVERY style, and the client's inner column
+  `ArenaEnemyMatchFramesContainer` is only scaled to 0.001 (out of combat;
+  back to 1 when switched off, no reload). NO unit watch: a carrier out of
+  sight does not "exist", the client keeps it by GUID. Inside a battleground
+  the five buttons stand shown (Show set out of combat, at PEW / zone
+  change); presence is alpha, which a fight allows: 1 seen, 0.5 unseen
+  (ARENA_OPPONENT_UPDATE, registered whole -- not a unit event), 0 none.
+  Known gap: after scaling, the right-hand column keeps the client's old
+  gap (or overlap after unscaling) until the client's next
+  `ArenaEnemyFramesContainer:Update()`; calling it ourselves would run
+  ManageFramePositions in our taint.
+
 ## Classes (`Modules/Classes/`)
 
 One module, one tab per class (`CL.Register` in `Core.lua`; the tab order is

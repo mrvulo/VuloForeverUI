@@ -2649,4 +2649,7 @@ ns:RegisterLocale("frFR", {
     ["|cffaaaaaaYour role decides which of these apply. Switch off a kind you do not want to be reminded of.|r"] = "|cffaaaaaaTon rôle décide lesquels s'appliquent. Désactive un type dont tu ne veux pas être rappelé.|r",
     ["Missing on %d in your group"] = "Manque à %d dans ton groupe",
     ["Checks your group too (your own subgroup in a raid). A click casts the prayer when two or more need it, otherwise the single spell on whoever is missing it."] = "Vérifie aussi ton groupe (ton propre sous-groupe en raid). Un clic lance la prière si deux personnes ou plus en ont besoin, sinon le sort simple sur celui à qui il manque.",
+    ["Flag carrier"] = "Porteur du drapeau",
+    ["Flag carriers (battlegrounds)"] = "Porteurs du drapeau (champs de bataille)",
+    ["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"] = "|cffaaaaaaLes cadres du jeu pour les porteurs du drapeau en champ de bataille, remplacés par les nôtres : un clic cible le porteur. Déplacés avec le mode Édition.|r",
 })

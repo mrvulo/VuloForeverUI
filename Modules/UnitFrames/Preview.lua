@@ -27,6 +27,8 @@ local ENEMY_NAMES  = { "Defias Pillager", "Murloc Tidehunter", "Scarlet Crusader
 local BOSS_NAMES   = { "Ragnaros", "Onyxia", "Nefarian", "Hakkar", "Vaelastrasz" }
 local FRIEND_NAMES = { "Thrall", "Jaina", "Magni", "Tyrande", "Cairne" }
 local PET_NAMES    = { "Wolf", "Cat", "Raptor", "Imp", "Voidwalker" }
+local ENEMY_PLAYERS = { "Grimtusk", "Vashara", "Korgath", "Lyrandel", "Brakka" }
+local ENEMY_CLASSES = { "ROGUE", "DRUID", "SHAMAN", "PALADIN" }
 
 local UNIT_LABEL = {
     player       = "Player",
@@ -36,6 +38,7 @@ local UNIT_LABEL = {
     focustarget  = "Focus Target",
     pet          = "Pet",
     boss         = "Boss",
+    arena        = "Flag carrier",
 }
 
 local header, frame, overlay
@@ -83,6 +86,10 @@ local function roll(unit)
     elseif unit == "pet" then
         sample.name, sample.level, sample.hpMax = pick(PET_NAMES), plevel, 2100
         sample.power = PowerBarColor and PowerBarColor.FOCUS and "FOCUS" or "MANA"
+    elseif unit == "arena" then
+        sample.name, sample.level, sample.class = pick(ENEMY_PLAYERS), plevel, pick(ENEMY_CLASSES)
+        sample.isPlayer, sample.hpMax = true, 4200
+        sample.power = sample.class == "ROGUE" and "ENERGY" or "MANA"
     elseif unit == "boss" then
         sample.name, sample.level, sample.hpMax, sample.tag = pick(BOSS_NAMES), -1, 1250000, "Boss"
     else
