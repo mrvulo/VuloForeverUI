@@ -66,9 +66,9 @@ end
 local function build(dialog)
     holder = CreateFrame("Frame", nil, UIParent)
     holder:SetFrameStrata("DIALOG")
-    holder:SetSize(220, 14)
+    holder:SetSize(240, 16)
     holder:Hide()
-    text = holder:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    text = holder:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     text:SetAllPoints(holder)
     text:SetJustifyH("CENTER")
     holder:SetScript("OnUpdate", onUpdate)
@@ -79,6 +79,8 @@ local function showOn(dialog)
     holder:ClearAllPoints()
     -- between the buttons (bottom edge 25 up) and the window's lower border
     holder:SetPoint("BOTTOM", dialog, "BOTTOM", 0, 11)
+    -- the window's own strata: ours alone sat below it, under its dark ground
+    holder:SetFrameStrata(dialog:GetFrameStrata())
     holder:SetFrameLevel(dialog:GetFrameLevel() + 10)
     wait = 0
     paint()

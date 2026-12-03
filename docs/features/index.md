@@ -803,6 +803,7 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 ### F-105 Countdown im Beitrittsfenster
 - Angenommen „Countdown im Beitrittsfenster“ ist an (Standard), **wenn** dein Schlachtfeld bereit ist, **dann** steht im Fenster „Euer Schlachtfeld ist bereit!“ unter „Betreten“/„Abbrechen“ in Gold „Noch 1:25 zum Betreten“ und zählt jede Sekunde herunter.
 - **Dann** wird die Zeit ab 30 Sekunden orange, ab 10 Sekunden rot.
+- **Dann** steht die Zeile hell über dem dunklen Boden des Fensters, nicht abgedunkelt darunter.
 - **Wenn** du das Fenster minimierst und über das Symbol an der Minikarte wieder öffnest, **dann** steht dort die richtige Restzeit.
 - **Wenn** du den Schalter ausmachst, **dann** verschwindet die Zeile sofort, auch aus einem offenen Fenster; sonst ändert sich am Fenster nichts.
 
