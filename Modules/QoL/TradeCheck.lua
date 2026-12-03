@@ -39,6 +39,11 @@ local STAT = {
     daily = 753, travel = 1146, barber = 1147, postage = 1148, respec = 1150,
     posted = 329, bought = 330, bestBid = 331, bestSale = 332,
     quests = 98, kills = 107, dungeons = 932, deaths = 60, flights = 349, honor = 588,
+    -- small print under the big counters
+    critters = 108, abandoned = 94, instDeaths = 321,
+    -- a played character uses things: food, drink, potions, bandages, the
+    -- hearthstone, a summons. A character that only holds gold rarely does.
+    food = 347, drinks = 346, potions = 345, bandages = 344, hearthed = 353, summons = 2277,
 }
 local MONEY = {
     peak = true, acquired = true, looted = true, quest = true, vendor = true, auction = true,
@@ -79,6 +84,7 @@ local MAX_SCANS = 10
 local YOUNG_PEAK = 10 * 10000     -- under 10 gold ever owned: too little to judge
 local YOUNG_LEVEL = 10
 local BANK_AUCTIONS = 500         -- posted + bought: a trading character
+local CONSUME_LEVEL = 20          -- from here on, eating and bandaging is normal
 -- The reply to a comparison request can take its time on a busy server, and
 -- the server throttles requests that come quicker than every few seconds.
 local TIMEOUT = 15
@@ -184,6 +190,8 @@ local function save(p)
         entry = { first = time(), trades = 0, scans = {} }
         t[p.key] = entry
     end
+    -- one of your own characters: the Players list can show them alone
+    if p.own then entry.mine = true end
     -- the whole latest scan, for a mail from them while they are far away
     entry.last = { at = p.at, level = p.level, class = p.class, className = p.className,
         guild = p.guild, race = p.race, level10 = p.level10, stats = p.stats, professions = p.professions }
@@ -308,6 +316,36 @@ function TC.Scan(unit)
     return true
 end
 
+-- Your own character, saved without a click: on login and on logout, so
+-- the Players list knows every character of yours with its latest counters
+-- and the Compare view can set a twink beside the one on show. Nothing on
+-- screen changes.
+local function saveOwn()
+    if pending and pending.own then return end
+    local name, key = unitName("player")
+    if not name then return end
+    local _, class = UnitClass("player")
+    local p = {
+        own = true, name = name, key = key, at = time(),
+        level = readable(UnitLevel("player")),
+        class = readable(class), className = readable((UnitClass("player"))),
+        guild = readable(GetGuildInfo("player")),
+        race = readable(UnitRace("player")),
+    }
+    readStats(p)
+    -- a client that reported nothing (still loading) is not a scan
+    if (p.readable or 0) > 0 then save(p) end
+end
+TC.SaveOwn = saveOwn
+
+local ownSaved = false
+local function onEnterWorld()
+    if ownSaved then return end
+    ownSaved = true
+    -- the statistics arrive a moment after the world does
+    C_Timer.After(10, saveOwn)
+end
+
 local function onReady(_, guid)
     local p = pending
     if not p or p.queued then return end
@@ -391,6 +429,17 @@ local function analyse(p, offer)
         obs[#obs + 1] = { a.gameplay and "good" or "bad",
             (a.gameplay and L["Real gameplay present. %d quests and %d kills at level %d."]
                 or L["Little gameplay: %d quests and %d kills at level %d."]):format(quests, kills, level) }
+    end
+    -- judged only when all four are reported, and from level 20 on: a fresh
+    -- character has had little reason to eat or bandage
+    if s.food and s.drinks and s.potions and s.bandages then
+        local used = s.food + s.drinks + s.potions + s.bandages
+        a.consumed = used
+        if level >= CONSUME_LEVEL and used < level then
+            obs[#obs + 1] = { "warn", L["Almost nothing consumed: %d food, drinks, potions and bandages at level %d."]:format(used, level) }
+        elseif level >= CONSUME_LEVEL then
+            obs[#obs + 1] = { "good", L["Uses consumables: %d food, drinks, potions and bandages at level %d."]:format(used, level) }
+        end
     end
     if a.ratio and a.ratio > 1 then
         obs[#obs + 1] = { "bad", L["The offer is more than everything they ever earned themselves."] }
@@ -637,7 +686,7 @@ end
 -- three columns, each with an icon. Beside every counter of another
 -- character stands your own -- GetStatistic answers at once for yourself.
 
-local W, H = 780, 604
+local W, H = 780, 652
 local GOLD = { 1.00, 0.82, 0.10 }
 local SEC_W, SEC_GAP = 236, 18
 local VAL_X = SEC_W - 72            -- right edge of their value; yours ends at SEC_W
@@ -791,7 +840,7 @@ end
 local function tile(parent, i, file, label)
     local t = box(parent)
     t:SetPoint("TOPLEFT", parent, "TOPLEFT", 16 + (i - 1) * (TILE_W + 10), -184)
-    t:SetSize(TILE_W, 52)
+    t:SetSize(TILE_W, 64)
     t.icon = icon(t, 36, file)
     t.icon:SetPoint("LEFT", 8, 0)
     t.label = text(t, 11, GOLD[1], GOLD[2], GOLD[3])
@@ -801,8 +850,12 @@ local function tile(parent, i, file, label)
     t.label:SetText(label)
     t.value = text(t, 16)
     t.value:SetPoint("TOPLEFT", 52, -19)
+    t.sub = text(t, 10, ns.TC("textSoft"))
+    t.sub:SetPoint("TOPLEFT", 52, -38)
+    t.sub:SetWidth(TILE_W - 60)
+    t.sub:SetWordWrap(false)
     t.you = text(t, 10, ns.TC("textDim"))
-    t.you:SetPoint("TOPLEFT", 52, -38)
+    t.you:SetPoint("TOPLEFT", 52, -50)
     return t
 end
 
@@ -926,19 +979,20 @@ local function buildWindow()
 
     -- ---- sections, three columns in two rows
     local x1, x2, x3 = 16, 16 + SEC_W + SEC_GAP, 16 + 2 * (SEC_W + SEC_GAP)
-    f.cIncome  = section(f, x1, -248, "INV_Misc_Coin_01", L["Income sources"], 6)
-    f.cSpend   = section(f, x2, -248, "INV_Misc_Bag_08", L["Spending"], 5)
-    f.cAuction = section(f, x3, -248, "INV_Misc_Note_01", L["Auction activity"], 4)
-    f.cPlay    = section(f, x1, -374, "INV_Misc_Map_01", L["Gameplay footprint"], 4)
-    f.cProf    = profSection(f, x2, -374, 6)
-    f.cHist    = section(f, x3, -374, "INV_Misc_PocketWatch_01", L["Your history with them"], 3)
+    f.cIncome  = section(f, x1, -260, "INV_Misc_Coin_01", L["Income sources"], 6)
+    f.cSpend   = section(f, x2, -260, "INV_Misc_Bag_08", L["Spending"], 5)
+    f.cAuction = section(f, x3, -260, "INV_Misc_Note_01", L["Auction activity"], 4)
+    f.cPlay    = section(f, x1, -386, "INV_Misc_Map_01", L["Gameplay footprint"], 6)
+    f.cProf    = profSection(f, x2, -386, 6)
+    f.cUsed    = section(f, x3, -386, "INV_Misc_Food_15", L["Consumed"], 4)
+    f.cHist    = section(f, x3, -480, "INV_Misc_PocketWatch_01", L["Your history with them"], 3)
 
-    local obs = heading(f, 16, -512, W - 32, "INV_Misc_Spyglass_02", L["Observations"])
+    local obs = heading(f, 16, -560, W - 32, "INV_Misc_Spyglass_02", L["Observations"])
     obs.you:Hide()
     f.obs = {}
     for i = 1, 4 do
         local d = dot(f, 7)
-        d:SetPoint("TOPLEFT", 18, -540 - (i - 1) * 15)
+        d:SetPoint("TOPLEFT", 18, -588 - (i - 1) * 15)
         local fs = text(f, 11, ns.TC("textSoft"))
         fs:SetPoint("LEFT", d, "RIGHT", 7, 0)
         fs:SetWidth(W - 60)
@@ -1050,14 +1104,18 @@ local function updateWindow()
     f.legend:SetText(("|cff59bf66%s|r %s     |cffd9594d%s|r %s"):format(
         L["Explained by recorded income"], short(a.explained), L["Unexplained"], short(a.unexplained)))
 
-    local function big(t, v, mine, isMoney)
+    -- `sub` is the small print under the value; a counter not reported
+    -- leaves it empty rather than claiming 0
+    local function big(t, v, mine, isMoney, sub)
         t.value:SetText(isMoney and short(v) or count(v))
+        t.sub:SetText(sub or "")
         t.you:SetText(you and L["You: %s"]:format(isMoney and short(mine) or count(mine)) or "")
     end
-    big(f.tiles.kills, s.kills, ms.kills)
-    big(f.tiles.quests, s.quests, ms.quests)
-    big(f.tiles.deaths, s.deaths, ms.deaths)
-    big(f.tiles.peak, a.peak, ma.peak, true)
+    local function small(fmt, v) return v and fmt:format(count(v)) or nil end
+    big(f.tiles.kills, s.kills, ms.kills, false, small(L["%s critters"], s.critters))
+    big(f.tiles.quests, s.quests, ms.quests, false, small(L["%s abandoned"], s.abandoned))
+    big(f.tiles.deaths, s.deaths, ms.deaths, false, small(L["%s in instances"], s.instDeaths))
+    big(f.tiles.peak, a.peak, ma.peak, true, a.acq and L["%s earned"]:format(short(a.acq)) or nil)
 
     fillSection(f.cIncome, {
         { L["Gold looted"], short(s.looted), short(ms.looted) },
@@ -1086,8 +1144,16 @@ local function updateWindow()
     fillSection(f.cPlay, {
         { L["Dungeons entered"], count(s.dungeons), count(ms.dungeons) },
         { L["Flight paths taken"], count(s.flights), count(ms.flights) },
+        { L["Hearthstone uses"], count(s.hearthed), count(ms.hearthed) },
+        { L["Summons accepted"], count(s.summons), count(ms.summons) },
         { L["Honorable kills"], count(s.honor), count(ms.honor) },
         { L["Level 10 reached"], p.level10 or "--", me and me.level10 or "--" },
+    }, you)
+    fillSection(f.cUsed, {
+        { L["Food eaten"], count(s.food), count(ms.food) },
+        { L["Drinks"], count(s.drinks), count(ms.drinks) },
+        { L["Health potions"], count(s.potions), count(ms.potions) },
+        { L["Bandages used"], count(s.bandages), count(ms.bandages) },
     }, you)
     fillProfs(f.cProf, p.professions)
     fillSection(f.cHist, {
@@ -1286,28 +1352,29 @@ end
 
 local VIEW_TOP, VIEW_BOTTOM = 116, 1
 local ROWS, ROW_H = 19, 22
-local CMP_ROWS, CMP_H = 24, 15
+local CMP_ROWS, CMP_H = 30, 15
 local compareKey            -- the character on the right of the Compare view
 
 local function nameOf(key)
     return (type(key) == "string" and key:match("^(.-)%-[^%-]*$")) or key
 end
 
-local listState = { query = "", sort = "seen", desc = true }
+local listState = { query = "", sort = "seen", desc = true, mine = false }
 
 local function listRows()
     local out, total = {}, 0
     local q = listState.query:lower()
     for key, entry in pairs(store()) do
         local last = type(entry) == "table" and entry.last
-        if type(last) == "table" and type(last.stats) == "table" then
+        if type(last) == "table" and type(last.stats) == "table"
+            and (not listState.mine or entry.mine) then
             total = total + 1
             local name = nameOf(key)
             local hay = (key .. " " .. (last.guild or "") .. " " .. (last.className or "")):lower()
             if q == "" or hay:find(q, 1, true) then
                 local p = kept(key, name)
                 local a = analyse(p, nil)
-                out[#out + 1] = { key = key, name = name, class = last.class, level = last.level,
+                out[#out + 1] = { key = key, name = name, mine = entry.mine, class = last.class, level = last.level,
                     peak = a.peak, state = a.state, seen = last.at or 0, sortName = name:lower() }
             end
         end
@@ -1353,6 +1420,13 @@ function TC.BuildViews(f)
         TC.RenderList()
     end })
     list.search:SetPoint("TOPLEFT", 15, -6)
+    -- only your own characters (saved on every login)
+    list.mine = tab(list, L["My characters"], function()
+        listState.mine = not listState.mine
+        list.offset = 0
+        TC.RenderList()
+    end)
+    list.mine:SetPoint("LEFT", list.search, "RIGHT", 12, 0)
     list.caption = text(list, 11, ns.TC("textDim"))
     list.caption:SetPoint("TOPRIGHT", -16, -8)
     local cols = {
@@ -1674,6 +1748,12 @@ function TC.RenderCompare()
         { L["Deaths"], sa.deaths, sb.deaths },
         { L["Flight paths taken"], sa.flights, sb.flights },
         { L["Honorable kills"], sa.honor, sb.honor },
+        { L["Hearthstone uses"], sa.hearthed, sb.hearthed },
+        { L["Summons accepted"], sa.summons, sb.summons },
+        { L["Food eaten"], sa.food, sb.food },
+        { L["Drinks"], sa.drinks, sb.drinks },
+        { L["Health potions"], sa.potions, sb.potions },
+        { L["Bandages used"], sa.bandages, sb.bandages },
         { L["Last scan"], pa.at, pb.at, "date" },
     }
     for i, cells in ipairs(cmp.rows) do
@@ -1738,6 +1818,7 @@ end
 function TC.RenderList()
     local list = window and window.listView
     if not (list and list:IsShown()) then return end
+    setTab(list.mine, listState.mine)
     local rows, total = listRows()
     -- picking a partner: everyone but the character on show
     local picking = list.pick and result
@@ -1758,7 +1839,7 @@ function TC.RenderList()
         r.key = d and d.key
         if d then
             local cc = d.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[d.class]
-            r.cells.name:SetText(d.name)
+            r.cells.name:SetText(d.mine and (d.name .. " |cff8c8c8c" .. L["(own)"] .. "|r") or d.name)
             if cc then r.cells.name:SetTextColor(cc.r, cc.g, cc.b) else r.cells.name:SetTextColor(1, 1, 1) end
             r.cells.level:SetText(d.level and tostring(d.level) or "--")
             r.cells.peak:SetText(money(d.peak))
@@ -1951,6 +2032,8 @@ local EVENTS = {
     PLAYER_REGEN_ENABLED = function() if _G.InspectFrame then hookInspect() end end,
     UI_INFO_MESSAGE = onInfo,
     MAIL_SHOW = onMailShow,
+    PLAYER_ENTERING_WORLD = onEnterWorld,
+    PLAYER_LOGOUT = function() saveOwn() end,
 }
 
 function TC.Apply()

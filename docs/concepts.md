@@ -716,6 +716,12 @@ scaled together as one mover (`classes_priest`).
   dropped, never read. Missing counters are "--", never 0 in any sum or
   verdict. Entry points: trade window, gold mail, inspect window button,
   "Gold check" in the right-click menu on a player (Menu.ModifyMenu).
+  Your own character is saved on its own (10 s after entering the world,
+  and on logout) with `entry.mine`, so the Players list can show your
+  characters alone. Consumables (food, drinks, health potions, bandages)
+  are an observation only, never part of the verdict, and judged only when
+  all four are reported, from level 20 on (stat ids checked against the
+  Forever data, 2026-12-03).
   Verdicts beyond green/yellow/red, so red never claims more than the
   counters carry: young (level < 10 or peak < 10 g), bank (≥ 500 auctions,
   little play), partial (an income source not reported; never red then).

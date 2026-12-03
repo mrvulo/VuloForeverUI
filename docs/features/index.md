@@ -115,6 +115,7 @@ jemand ohne den Code prüfen kann.
 | F-103 | Schattenschutz-Erinnerung prüft auch die Gruppe; Klick wirkt Gebet oder Einzelzauber auf den, dem er fehlt | Erinnerungen | gebaut | – |
 | F-104 | Flaggenträger im Schlachtfeld als eigene Rahmen: im Edit Mode verschiebbar, im Modern-Look, Klick nimmt ins Ziel | Einheitenrahmen | gebaut | – |
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
+| F-106 | Goldprüfung: Verbrauchsgüter und Ruhestein in der Spielspur, Kleingedrucktes unter den Kacheln, eigene Charaktere | Komfort | gebaut | – |
 | F-69 | Fenster des Spiels an der Titelleiste verschieben, Position bleibt gemerkt | Komfort | bestätigt | – |
 | F-68 | Chat-Verlauf je Reiter: Flüstern kommt nach dem Einloggen im eigenen Reiter zurück | Chat | gebaut | – |
 | F-67 | Handwerkstaschen als eigene, einklappbare Abschnitte im Taschenfenster | Taschen | gebaut | – |
@@ -637,6 +638,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Angenommen** „Nicht in Dungeons und Schlachtzügen“ ist an (Standard), **wenn** du in einer Instanz aufsitzt, **dann** bleibt das Schmuckstück im Platz; reitest du mit der Karotte in die Instanz hinein, kommt nach dem Laden das vorherige Schmuckstück zurück.
 - **Wenn** du den Haken abnimmst, **dann** wird auch in Instanzen getauscht wie draußen.
 - Bekannte Grenze: Ein benutzbares Schmuckstück, das zurückkommt, hat die 30 Sekunden Abklingzeit des Spiels nach dem Anlegen.
+
+### F-106 Goldprüfung: Spielspur, Kleingedrucktes, eigene Charaktere
+- **Wenn** du jemanden scannst, **dann** steht unter den Kacheln klein „… Kleintiere“, „… abgebrochen“, „… in Instanzen“ und unter dem Höchststand „… verdient“; meldet das Spiel einen Zähler nicht, bleibt die Zeile leer.
+- **Dann** hat „Spielspur“ zusätzlich „Ruhestein benutzt“ und „Beschwörungen angenommen“, und rechts daneben steht „Verbraucht“ mit Essen, Getränken, Heiltränken und Verbänden, jeweils mit deiner Spalte „Du“. Im Vergleich stehen dieselben sechs Zeilen.
+- **Angenommen** der Charakter ist ab Stufe 20 und alle vier Verbrauchszähler sind gemeldet, **dann** steht unter „Beobachtungen“ gelb „Kaum etwas verbraucht …“, wenn es weniger als seine Stufe sind, sonst grün „Nutzt Verbrauchsgüter …“.
+- **Wenn** du dich einloggst (nach etwa 10 Sekunden) oder ausloggst, **dann** speichert die Goldprüfung deinen eigenen Charakter ohne Klick. In „Spieler“ steht er mit „(eigener)“, und der Knopf „Meine Charaktere“ zeigt nur deine eigenen; einer davon lässt sich im Vergleich neben den angezeigten stellen.
 
 ### F-63 Goldprüfung: Vergleich
 - **Angenommen** in der Goldprüfung wird ein Charakter angezeigt und es gibt mindestens einen weiteren gespeicherten, **wenn** du unten „Vergleichen“ klickst, **dann** öffnet sich die Spielerliste mit der Zeile „Wähle, mit wem … verglichen wird“ (ohne den angezeigten Charakter, mit Suche und Sortierung).

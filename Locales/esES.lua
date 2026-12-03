@@ -2655,6 +2655,20 @@ local T = {
     ["Countdown on the ready window"] = "Cuenta atrás en la ventana de entrada",
     ["When your battleground is ready, the game's window shows under its buttons how long you have left to enter."] = "Cuando tu campo de batalla está listo, la ventana del juego muestra bajo sus botones cuánto tiempo te queda para entrar.",
     ["Time left to enter: %s"] = "Tiempo para entrar: %s",
+    ["%s critters"] = "%s alimañas",
+    ["%s abandoned"] = "%s abandonadas",
+    ["%s in instances"] = "%s en estancias",
+    ["%s earned"] = "%s ganado",
+    ["Hearthstone uses"] = "Usos de piedra de hogar",
+    ["Summons accepted"] = "Invocaciones aceptadas",
+    ["Consumed"] = "Consumido",
+    ["Food eaten"] = "Comida ingerida",
+    ["Drinks"] = "Bebidas",
+    ["Health potions"] = "Pociones de salud",
+    ["Bandages used"] = "Vendas usadas",
+    ["Almost nothing consumed: %d food, drinks, potions and bandages at level %d."] = "Casi nada consumido: %d comidas, bebidas, pociones y vendas a nivel %d.",
+    ["Uses consumables: %d food, drinks, potions and bandages at level %d."] = "Usa consumibles: %d comidas, bebidas, pociones y vendas a nivel %d.",
+    ["(own)"] = "(propio)",
 }
 
 ns:RegisterLocale("esES", T)
