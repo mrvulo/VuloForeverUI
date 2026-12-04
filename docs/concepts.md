@@ -559,7 +559,9 @@ scaled together as one mover (`classes_priest`).
   buttons of `PVPReadyDialog` and shown through HookScript OnShow/OnHide;
   the client window itself is never written. Time from
   `GetBattlefieldPortExpiration(dialog.activeIndex)` (seconds here; >1000 is
-  read as ms).
+  read as ms). The text frame sits **one strata above** the window: it is
+  `toplevel`, the client raises it and its translucent border after OnShow,
+  so a frame level in its own strata ends up under the dark ground.
 - Quick loot hides the client loot window by **scale** during the run and
   restores it when something is left (full bags, roll, confirmation).
 - **Screenshots** (F-99, `Screenshots.lua`, `screenshots.*`): the client's

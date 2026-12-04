@@ -19,6 +19,12 @@ QoL.BattlegroundTimer = Timer
 
 local TICK = 0.2
 
+local ABOVE = {
+    BACKGROUND = "LOW", LOW = "MEDIUM", MEDIUM = "HIGH", HIGH = "DIALOG",
+    DIALOG = "FULLSCREEN", FULLSCREEN = "FULLSCREEN_DIALOG",
+    FULLSCREEN_DIALOG = "TOOLTIP",
+}
+
 local holder, text, hooked
 local wait = 0
 
@@ -79,9 +85,9 @@ local function showOn(dialog)
     holder:ClearAllPoints()
     -- between the buttons (bottom edge 25 up) and the window's lower border
     holder:SetPoint("BOTTOM", dialog, "BOTTOM", 0, 11)
-    -- the window's own strata: ours alone sat below it, under its dark ground
-    holder:SetFrameStrata(dialog:GetFrameStrata())
-    holder:SetFrameLevel(dialog:GetFrameLevel() + 10)
+    -- one strata above the window: it is toplevel, so the client raises it
+    -- (and its translucent border) over any level we set in its own strata
+    holder:SetFrameStrata(ABOVE[dialog:GetFrameStrata()] or "FULLSCREEN_DIALOG")
     wait = 0
     paint()
     holder:Show()
