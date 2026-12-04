@@ -2114,6 +2114,8 @@ ns:RegisterLocale("deDE", {
     ["A screenshot a moment after a dungeon or raid boss dies."] = "Ein Screenshot einen Moment, nachdem ein Dungeon- oder Schlachtzugsboss gefallen ist.",
     ["On an achievement"] = "Bei einem Erfolg",
     ["A screenshot with the achievement toast on it. Reaching a level that is also an achievement gives one picture, not two."] = "Ein Screenshot mit der Erfolgsmeldung darauf. Eine Stufe, die zugleich ein Erfolg ist, gibt ein Bild, nicht zwei.",
+    ["On a battleground win"] = "Bei einem Schlachtfeldsieg",
+    ["A screenshot of the game's score list with damage, healing and kills, a moment after your side wins a battleground."] = "Ein Screenshot der Punkteliste des Spiels mit Schaden, Heilung und Todesstößen, einen Moment nachdem deine Seite ein Schlachtfeld gewonnen hat.",
     ["Counts on the game's roll windows"] = "Zähler am Würfelfenster des Spiels",
     ["When the roll list is off: under each button of the game's roll window, how many chose it; over the button, who did, with the roll once it is known."] = "Wenn die Würfelliste aus ist: unter jedem Knopf des Würfelfensters, wie viele ihn gewählt haben; über dem Knopf, wer, mit der Wurfzahl, sobald sie feststeht.",
     ["BoP"] = "BoP",

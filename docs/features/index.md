@@ -108,7 +108,7 @@ jemand ohne den Code prüfen kann.
 | F-96 | Cooldown Manager: Leistenleuchten – ein Buff lässt einen Zauber leuchten, auf der Leiste und am Aktionsknopf | Cooldown Manager | gebaut | – |
 | F-97 | SpellID-Schild unter dem Buff-Tooltip der eigenen Aura-Zeilen | Auras / Tooltip IDs | gebaut | – |
 | F-98 | Minimap-Verfolgung (z. B. Kräutersuche) bleibt an: nach Tod, Einloggen oder wenn sie ausging | Komfort | gebaut | – |
-| F-99 | Automatischer Screenshot bei Stufenaufstieg (jede/5./10. Stufe), Bosskill und Erfolg | Komfort | gebaut | – |
+| F-99 | Automatischer Screenshot bei Stufenaufstieg (jede/5./10. Stufe), Bosskill, Erfolg und Schlachtfeldsieg | Komfort | gebaut | – |
 | F-100 | Würfelfenster des Spiels: Zähler unter Bedarf/Gier/Transmog/Passen, Namen beim Drüberfahren | Komfort | gebaut | – |
 | F-101 | Würfelfenster des Spiels: „BoP“ (rot) bzw. „BoE“ (grün) auf dem Symbol, je nach Bindung | Komfort | gebaut | – |
 | F-102 | Elixier-Erinnerung nach Art: Zaubermacht, Manaregeneration, Gesundheitsregeneration, Heilung, Angriffskraft, Schulschaden – je ein Schalter | Erinnerungen | gebaut | – |
@@ -763,6 +763,7 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Angenommen** Komfort ist an und unter Allgemein → Screenshots ist „Beim Stufenaufstieg“ an mit „Alle 10 Stufen“ (Standard), **wenn** du Stufe 10, 20, 30 … erreichst, **dann** macht das Spiel etwa eine Sekunde danach einen Screenshot (oben erscheint die Meldung des Spiels, das Bild liegt im Screenshots-Ordner); auf Stufe 11 nicht. „Jede Stufe“ und „Alle 5 Stufen“ wirken entsprechend.
 - **Wenn** „Beim Bosskill“ an ist und ein Dungeon- oder Schlachtzugsboss stirbt, **dann** kommt etwa 1,5 Sekunden danach ein Screenshot.
 - **Wenn** „Bei einem Erfolg“ an ist und du einen Erfolg bekommst, **dann** kommt ein Screenshot mit der Erfolgsmeldung. Stufenaufstieg und Erfolg zugleich geben ein Bild, nicht zwei.
+- **Wenn** „Bei einem Schlachtfeldsieg“ an ist und deine Seite ein Schlachtfeld gewinnt, **dann** kommt etwa 2 Sekunden danach ein Screenshot, auf dem die Punkteliste des Spiels (Schaden, Heilung, Todesstöße) offen ist. Eine Niederlage oder ein Unentschieden gibt kein Bild. Kommt mit dem Sieg ein Erfolg, gibt es ein Bild mit der Liste.
 - **Wenn** ein Schalter aus ist, **dann** gibt es dafür keinen Screenshot.
 
 ### F-100 Zähler und Namen am Würfelfenster des Spiels

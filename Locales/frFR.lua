@@ -2114,6 +2114,8 @@ ns:RegisterLocale("frFR", {
     ["A screenshot a moment after a dungeon or raid boss dies."] = "Une capture un instant après la mort d'un boss de donjon ou de raid.",
     ["On an achievement"] = "Pour un haut fait",
     ["A screenshot with the achievement toast on it. Reaching a level that is also an achievement gives one picture, not two."] = "Une capture avec l'annonce du haut fait. Un niveau qui est aussi un haut fait donne une seule image, pas deux.",
+    ["On a battleground win"] = "Pour une victoire en champ de bataille",
+    ["A screenshot of the game's score list with damage, healing and kills, a moment after your side wins a battleground."] = "Une capture du tableau des scores du jeu, avec dégâts, soins et victimes, un instant après la victoire de votre camp dans un champ de bataille.",
     ["Counts on the game's roll windows"] = "Compteurs sur la fenêtre de jet du jeu",
     ["When the roll list is off: under each button of the game's roll window, how many chose it; over the button, who did, with the roll once it is known."] = "Liste des jets désactivée : sous chaque bouton de la fenêtre de jet, combien l'ont choisi ; au survol du bouton, qui, avec le jet dès qu'il est connu.",
     ["BoP"] = "LqR",

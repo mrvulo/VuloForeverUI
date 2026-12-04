@@ -566,7 +566,11 @@ scaled together as one mover (`classes_priest`).
   own `Screenshot()` on PLAYER_LEVEL_UP (level % levelStep), BOSS_KILL
   (payload not read) and ACHIEVEMENT_EARNED (skipped when alreadyEarned),
   1-1.5 s later so the glow/toast is on it; triggers within 3 s give one
-  picture. The UI is never hidden for it: Hide on client frames taints.
+  picture. PVP_MATCH_COMPLETE in a `pvp` instance when
+  `C_PvP.GetActiveMatchWinner() == GetBattlefieldArenaFaction()` (the test
+  the client's own results frame uses): 2 s later, then up to 4 more seconds
+  until `PVPMatchResults` is shown, shot without it after that; the win
+  blocks other triggers for that wait. The UI is never hidden for it: Hide on client frames taints.
 - **First Aid in the trade check** (`TradeCheck.lua`): the client's
   statistic 281 "First Aid skill" sums First Aid AND Alchemy (its criteria
   tree holds criterion 164, skill line 171 -- the one statistic 1527 counts).

@@ -120,6 +120,8 @@ local function generalPage()
             L["A screenshot a moment after a dungeon or raid boss dies."]),
         toggle("screenshots", "achievement", L["On an achievement"],
             L["A screenshot with the achievement toast on it. Reaching a level that is also an achievement gives one picture, not two."]),
+        toggle("screenshots", "bgWin", L["On a battleground win"],
+            L["A screenshot of the game's score list with damage, healing and kills, a moment after your side wins a battleground."]),
 
         { type = "header", text = L["Group"] },
         toggle("world", "inviteWhisper", L["Invite on a whispered keyword"],

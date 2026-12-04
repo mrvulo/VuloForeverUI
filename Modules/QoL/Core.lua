@@ -113,6 +113,7 @@ local mod = ns:RegisterModule("qol", {
             levelStep   = 10,       -- ... every n-th level (1, 5 or 10)
             boss        = true,     -- a boss killed
             achievement = true,     -- an achievement earned
+            bgWin       = true,     -- a battleground won, with the score list
         },
 
         -- --------------------------------------------------------- daily word

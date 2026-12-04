@@ -2114,6 +2114,8 @@ ns:RegisterLocale("ruRU", {
     ["A screenshot a moment after a dungeon or raid boss dies."] = "Скриншот через мгновение после гибели босса подземелья или рейда.",
     ["On an achievement"] = "При получении достижения",
     ["A screenshot with the achievement toast on it. Reaching a level that is also an achievement gives one picture, not two."] = "Скриншот с уведомлением о достижении. Уровень, который одновременно достижение, даёт один снимок, а не два.",
+    ["On a battleground win"] = "При победе на поле боя",
+    ["A screenshot of the game's score list with damage, healing and kills, a moment after your side wins a battleground."] = "Скриншот таблицы счёта игры с уроном, исцелением и убийствами, через мгновение после победы вашей стороны на поле боя.",
     ["Counts on the game's roll windows"] = "Счётчики в окне броска игры",
     ["When the roll list is off: under each button of the game's roll window, how many chose it; over the button, who did, with the roll once it is known."] = "Когда список бросков выключен: под каждой кнопкой окна броска — сколько её выбрали; при наведении — кто именно, с результатом броска, когда он известен.",
     ["BoP"] = "БоП",
