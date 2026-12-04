@@ -66,7 +66,8 @@ local SMALL = {
     arena        = { width = 160, healthHeight = 24, powerHeight = 6, showPortrait = false,
                      leftSize = 11, rightSize = 10, showLevel = false, showTag = false,
                      showThreat = false, showClassIcon = true,
-                     arenaSpacing = 12, arenaGrowth = "down" },
+                     arenaSpacing = 12, arenaGrowth = "down",
+                     look = "game", carrierPct = false },
 }
 
 local function unitDefaults(unit)
@@ -369,6 +370,23 @@ local function modernOptions(unit)
             { value = "up",   text = L["Up"] },
         })
         frameRows[#frameRows + 1] = numRow(unit, unit .. "Spacing", L["Vertical spacing"], 0, 200, 1)
+    end
+
+    -- The flag carriers look like the client's frame unless Modern is picked;
+    -- that look has no sizes or colours of its own to set.
+    if unit == "arena" then
+        local look = choiceRow(unit, "look", L["Look"], {
+            { value = "game",   text = L["Like the game"] },
+            { value = "modern", text = L["Modern"] },
+        }, true)
+        if cfg.look ~= "modern" then
+            return { { type = "section", title = L["Frame"], items = {
+                frameRows[1], look,
+                flagRow(unit, "carrierPct", L["Health percent on the bar"]),
+                frameRows[#frameRows - 1], frameRows[#frameRows],
+            } } }
+        end
+        table.insert(frameRows, 2, look)
     end
 
     return {

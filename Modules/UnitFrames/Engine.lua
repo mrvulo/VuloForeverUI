@@ -136,7 +136,8 @@ local function standIn(f)
         local c = content[key]
         if c == "name" then
             f[key]:SetText(L[EDIT_NAME[UF.ConfigKey(f.unit)]])
-            f[key]:SetTextColor(1, 1, 1)
+            local tc = f[key].vfTextColor
+            if tc then f[key]:SetTextColor(tc[1], tc[2], tc[3]) else f[key]:SetTextColor(1, 1, 1) end
         elseif c == "perhp" then
             f[key]:SetText("100%")
         elseif c and c ~= "none" then
@@ -274,7 +275,8 @@ end
 -- ask for it is plain white, whatever it says.
 local function textColor(f, fs)
     if not fs.vfClassColor then
-        fs:SetTextColor(1, 1, 1)
+        local c = fs.vfTextColor
+        if c then fs:SetTextColor(c[1], c[2], c[3]) else fs:SetTextColor(1, 1, 1) end
         return
     end
     local r, g, b = UF.ClassColor(f.unit)
@@ -883,7 +885,7 @@ end
 local function layoutColumn(key, cfg)
     local h, col = holders[key], COLUMN[key]
     if not h then return end
-    local skin = UF.ModernSkin(cfg)
+    local skin = UF.SkinFor(key, cfg)
     local gap = cfg[col.spacing] or col.gap
     local n = col.count
     local height = n * skin.height + (n - 1) * gap
@@ -963,7 +965,7 @@ local function activateKey(mod, key)
     local parent = COLUMN[key] and ensureHolder(key, db) or nil
     for _, unit in ipairs(unitsOf(key)) do
         local f = UF.CreateUnitFrame(unit, db, LABELS[key], parent)
-        UF.SetSkin(f, "modern", { unit = unit, cfg = db.modern })
+        UF.SetSkin(f, UF.SkinNameFor(key, db.modern), { unit = unit, cfg = db.modern })
         -- A frame already running keeps what it has: in edit mode the
         -- watch is lifted for its stand-in, and a second pass here
         -- (a unit switched on while editing) must not put it back.
@@ -1049,7 +1051,7 @@ function UF.RefreshModern(mod, key)
     for _, unit in ipairs(unitsOf(key)) do
         local f = UF.Frames[unit]
         if f then
-            UF.SetSkin(f, "modern", { unit = unit, cfg = db.modern })
+            UF.SetSkin(f, UF.SkinNameFor(key, db.modern), { unit = unit, cfg = db.modern })
             UF.Paint(f)
         end
     end

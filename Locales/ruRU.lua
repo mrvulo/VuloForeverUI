@@ -2653,6 +2653,8 @@ ns:RegisterLocale("ruRU", {
     ["Checks your group too (your own subgroup in a raid). A click casts the prayer when two or more need it, otherwise the single spell on whoever is missing it."] = "Проверяет и вашу группу (в рейде — вашу подгруппу). Щелчок применяет молитву, если она нужна двоим и более, иначе одиночное заклинание на того, у кого его нет.",
     ["Flag carrier"] = "Носитель флага",
     ["Flag carriers (battlegrounds)"] = "Носители флага (поля боя)",
+    ["Like the game"] = "Как в игре",
+    ["Health percent on the bar"] = "Процент здоровья на полосе",
     ["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"] = "|cffaaaaaaРамки игры для носителей флага на поле боя, заменённые нашими: щелчок выбирает носителя целью. Перемещаются в режиме редактирования.|r",
     ["Countdown on the ready window"] = "Отсчёт в окне входа",
     ["When your battleground is ready, the game's window shows under its buttons how long you have left to enter."] = "Когда поле боя готово, окно игры показывает под кнопками, сколько времени осталось, чтобы войти.",

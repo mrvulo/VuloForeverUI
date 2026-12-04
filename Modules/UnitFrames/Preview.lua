@@ -176,7 +176,14 @@ local function fill(skin)
     for _, key in ipairs(UF.TEXT_SLOTS) do
         local fs = f[key]
         fs:SetText(slotText(f.content[key]))
-        if fs.vfClassColor then fs:SetTextColor(classRGB(sample.class)) else fs:SetTextColor(1, 1, 1) end
+        local c = fs.vfTextColor
+        if fs.vfClassColor then
+            fs:SetTextColor(classRGB(sample.class))
+        elseif c then
+            fs:SetTextColor(c[1], c[2], c[3])
+        else
+            fs:SetTextColor(1, 1, 1)
+        end
     end
 
     if sample.level < 0 then
@@ -222,6 +229,10 @@ local function extents(cfg, skin)
         local over = math.max(0, (ps - skin.height) / 2)
         up, down = over, over
     end
+    if not skin.flat then
+        -- the client's carrier frame: class inside, the name above the top
+        return 0, 0, 6, 2
+    end
     if skin.classIcon then
         if side == "right" then l = math.max(l, 17) else r = math.max(r, 17) end
     end
@@ -240,7 +251,7 @@ function Preview.Refresh(force)
     if sample.unit ~= unit then roll(unit) end
     local db = mod.db[unit]
     local cfg = db.modern
-    local skin = UF.ModernSkin(cfg)
+    local skin = UF.SkinFor(unit, cfg)
 
     UF.ApplySkin(frame, skin, { unit = unit, cfg = cfg })
     fill(skin)

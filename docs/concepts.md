@@ -366,6 +366,12 @@ so at the top. A class's settings live in `db[<tab id>]`.
 Priest (`Priest.lua`): two arcs like brackets around the character, moved and
 scaled together as one mover (`classes_priest`).
 
+  Two looks (`arena.modern.look`): `game` (default) is the constant skin
+  `UF.CarrierSkin` -- the client's ArenaEnemyMatchFrameTemplate numbers
+  (112x32, art `UI-ArenaTargetingFrame` 102x32 at 0,-2, bars 70x8 at 2,-12
+  and 2,-20, name gold above, class circle 30x30 in BACKGROUND under the
+  art's ring); `modern` is the flat Modern skin. `UF.SkinFor(key, cfg)` is
+  the one place that picks, used by the frames, the column and the preview.
 - **Shield arc, right.** The absorb left (`UnitGetTotalAbsorbs`) is secret, in
   and out of combat. Each segment is a StatusBar of its own with the range
   `threshold + 0.99 .. threshold + 1`, handed the secret; absorbs are whole

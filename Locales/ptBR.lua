@@ -2616,6 +2616,8 @@ ns:RegisterLocale("ptBR", {
     ["Checks your group too (your own subgroup in a raid). A click casts the prayer when two or more need it, otherwise the single spell on whoever is missing it."] = "Verifica também seu grupo (seu próprio subgrupo em raide). Um clique lança a prece quando dois ou mais precisam, senão o feitiço simples em quem não tiver.",
     ["Flag carrier"] = "Portador da bandeira",
     ["Flag carriers (battlegrounds)"] = "Portadores da bandeira (campos de batalha)",
+    ["Like the game"] = "Como no jogo",
+    ["Health percent on the bar"] = "Porcentagem de vida na barra",
     ["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"] = "|cffaaaaaaOs quadros do jogo para os portadores da bandeira no campo de batalha, trocados pelos nossos: um clique seleciona o portador. Movidos no modo de edição.|r",
     ["Countdown on the ready window"] = "Contagem regressiva na janela de entrada",
     ["When your battleground is ready, the game's window shows under its buttons how long you have left to enter."] = "Quando seu campo de batalha está pronto, a janela do jogo mostra sob os botões quanto tempo resta para entrar.",

@@ -73,6 +73,51 @@ UF.Skins.classic = {
     textClassColor = { Name = true },
 }
 
+-- ------------------------------------------------------- flag carrier --
+
+-- The battleground flag carrier as the client draws it (F-104;
+-- Blizzard_Deprecated_ArenaUI, ArenaEnemyMatchFrameTemplate, 112x32): its own
+-- frame art, the name in gold above it, health and power 70x8 inside, the
+-- class in the round hole on the right, under the art's ring. Built per
+-- unit only for the one switch it has, the percent on the health bar.
+local CARRIER_ART = "Interface\\ArenaEnemyFrame\\UI-ArenaTargetingFrame"
+local CARRIER_COORDS = { 0, 0.796, 0, 0.5 }
+local GOLD = { 1, 0.82, 0 }
+
+function UF.CarrierSkin(cfg)
+    cfg = cfg or {}
+    local pct = cfg.carrierPct == true
+    return {
+        width = 112, height = 32,
+        art = { file = CARRIER_ART, fixed = true, coords = CARRIER_COORDS,
+                coordsTarget = CARRIER_COORDS, x = 0, y = -2, w = 102, h = 32 },
+        flat = false,
+        barTexture = function() return DEFAULT_BAR end,
+        font = { "Fonts\\FRIZQT__.TTF", 10, "", shadow = true },
+        fontNumbers = { "Fonts\\ARIALN.TTF", 10, "OUTLINE" },
+
+        background = { "TOPLEFT", "TOPLEFT", 2, -10, 72, 17 },
+        health     = { "TOPLEFT", "TOPLEFT", 2, -12, 70, 8 },
+        power      = { "TOPLEFT", "TOPLEFT", 2, -20, 70, 8 },
+        name       = { "BOTTOMLEFT", "BOTTOMLEFT", 3, 24, 100, 12, justify = "LEFT" },
+        healthPct  = pct and { "CENTER", "CENTER", 0, 0, 60, 10, justify = "CENTER",
+                               onBar = "health", fontSize = 9 } or nil,
+        classIcon  = { "TOPRIGHT", "TOPRIGHT", -11, -4, 30, 30 },
+        classIconLayer = "BACKGROUND",
+        mirror = function(e) return e end,
+
+        content = { Name = "name", HealthText = "none",
+                    HealthPct = pct and "perhp" or "none", PowerText = "none" },
+        textClassColor = {},
+        textColors = { Name = GOLD },
+
+        healthColor   = { r = 0, g = 1, b = 0 },
+        powerTypeColor = true,
+        -- the dark ground is the art's own panel (`background`)
+        healthBgAlpha = 0, powerBgAlpha = 0,
+    }
+end
+
 -- ------------------------------------------------------------- Modern --
 
 local MODERN_GAP = 2            -- breathing space between health and power
@@ -217,6 +262,18 @@ end
 -- The registry entry is a builder; UF.SetSkin calls it with the unit's own
 -- settings table and skins the frame with what comes back.
 UF.Skins.modern = { build = UF.ModernSkin }
+UF.Skins.carrier = { build = UF.CarrierSkin }
+
+-- The look a setting wears: the flag carriers are the client's frame unless
+-- the player picked Modern for them.
+function UF.SkinNameFor(key, cfg)
+    if key == "arena" and (cfg and cfg.look) ~= "modern" then return "carrier" end
+    return "modern"
+end
+function UF.SkinFor(key, cfg)
+    local skin = UF.Skins[UF.SkinNameFor(key, cfg)]
+    return skin.build(cfg)
+end
 
 -- Classic frame art by classification; Modern has no art and answers nil.
 local CLASSIC_BY_CLASSIFICATION = {
@@ -227,6 +284,7 @@ local CLASSIC_BY_CLASSIFICATION = {
 }
 function UF.ClassificationArt(skin, classification, opts)
     if not skin.art then return nil end
+    if skin.art.fixed then return skin.art.file end
     if opts and opts.unit == "player" then
         return opts.playerElite and CLASSIC_BY_CLASSIFICATION.elite or skin.art.file
     end
@@ -253,6 +311,12 @@ end
 
 local function applyFont(fs, spec, e)
     local path = spec[1] or ns.UI.FONT_PATH
+    -- the shadow comes with a font object, so it goes before SetFont; only
+    -- touched on a skin that asks for it, or to take it off again
+    if spec.shadow or fs.vfShadow then
+        ns.UI.TextShadow(fs, spec.shadow == true)
+        fs.vfShadow = spec.shadow or nil
+    end
     fs:SetFont(path, (e and e.fontSize) or spec[2], spec[3] or "")
 end
 
@@ -274,8 +338,8 @@ function UF.ApplySkin(frame, skin, opts)
         local c = isTarget and skin.art.coordsTarget or skin.art.coords
         frame.Art:SetTexCoord(c[1], c[2], c[3], c[4])
         frame.Art:ClearAllPoints()
-        frame.Art:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
-        frame.Art:SetSize(skin.width, skin.height)
+        frame.Art:SetPoint("TOPLEFT", frame, "TOPLEFT", skin.art.x or 0, skin.art.y or 0)
+        frame.Art:SetSize(skin.art.w or skin.width, skin.art.h or skin.height)
         frame.Art:Show()
         if frame._vcBG then frame._vcBG:Hide() end
         if frame._vcBorders then for _, b in ipairs(frame._vcBorders) do b:Hide() end end
@@ -339,6 +403,7 @@ function UF.ApplySkin(frame, skin, opts)
     place(frame.PowerText,  powerE,     frame, bars)
     place(frame.ThreatText, threatE,    frame, bars)
     place(frame.ClassIcon,  classIconE, frame, bars)
+    frame.ClassIcon:SetDrawLayer(skin.classIconLayer or "OVERLAY")
     place(frame.Tag,        tagE,       frame, bars)
 
     applyFont(frame.Name, skin.font, nameE)
@@ -353,11 +418,13 @@ function UF.ApplySkin(frame, skin, opts)
     -- painters read this off the frame; they never look at the skin.
     local content = skin.content or {}
     local classColor = skin.textClassColor or {}
+    local colors = skin.textColors or {}
     frame.content = content
     for _, key in ipairs(UF.TEXT_SLOTS) do
         local fs = frame[key]
         if fs then
             fs.vfClassColor = classColor[key] == true
+            fs.vfTextColor = colors[key]
             if content[key] == nil or content[key] == "none" then fs:SetText("") end
         end
     end

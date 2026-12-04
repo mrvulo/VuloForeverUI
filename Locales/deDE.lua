@@ -2653,6 +2653,8 @@ ns:RegisterLocale("deDE", {
     ["Checks your group too (your own subgroup in a raid). A click casts the prayer when two or more need it, otherwise the single spell on whoever is missing it."] = "Prüft auch deine Gruppe (im Schlachtzug deine eigene Untergruppe). Ein Klick wirkt das Gebet, wenn es zwei oder mehr brauchen, sonst den Einzelzauber auf den, dem er fehlt.",
     ["Flag carrier"] = "Flaggenträger",
     ["Flag carriers (battlegrounds)"] = "Flaggenträger (Schlachtfelder)",
+    ["Like the game"] = "Wie im Spiel",
+    ["Health percent on the bar"] = "Lebensprozent auf dem Balken",
     ["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"] = "|cffaaaaaaDie Rahmen des Spiels für die Flaggenträger im Schlachtfeld, ersetzt durch unsere eigenen: Ein Klick nimmt den Träger ins Ziel. Verschoben wird im Edit Mode.|r",
     ["Countdown on the ready window"] = "Countdown im Beitrittsfenster",
     ["When your battleground is ready, the game's window shows under its buttons how long you have left to enter."] = "Ist dein Schlachtfeld bereit, zeigt das Fenster des Spiels unter seinen Knöpfen, wie lange du noch Zeit zum Betreten hast.",
