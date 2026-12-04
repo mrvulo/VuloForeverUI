@@ -70,6 +70,7 @@ end
 
 local function newText(parent, layer)
     local fs = parent:CreateFontString(nil, layer or "OVERLAY")
+    fs.vfHome = parent              -- a skin with its art above the bars moves it up
     ns.UI.Font(fs, 11, "OUTLINE")
     -- A slot has a fixed width so the columns line up; a long name has to be
     -- cut off at that width, not wrapped onto a second line the bar has no
@@ -110,6 +111,14 @@ function UF.BuildRegions(f)
     f.ClassIcon:SetTexture("Interface\\TargetingFrame\\UI-Classes-Circles")
     f.ClassIcon:Hide()
 
+    -- Above the bars: where a skin whose art frames the bars (the client's
+    -- flag carrier frame) puts that art and the texts over it.
+    f.ArtHost = CreateFrame("Frame", nil, f)
+    f.ArtHost:SetAllPoints(f)
+    f.ArtHost:SetFrameLevel(f:GetFrameLevel() + 3)
+    f.PvpIcon = f.ArtHost:CreateTexture(nil, "OVERLAY")
+    f.PvpIcon:Hide()
+
     f.classification = "normal"
 end
 
@@ -147,6 +156,12 @@ local function standIn(f)
     f.Level:SetText("")
     f.ThreatText:SetText("")
     f.ThreatGlow:Hide()
+    local skin = f.skin
+    if skin and skin.classIconFallback and not f.vfClassCoords then
+        f.ClassIcon:SetTexture(skin.classIconFallback)
+        f.ClassIcon:SetTexCoord(0, 1, 0, 1)
+        f.ClassIcon:Show()
+    end
 end
 
 local watchPending = {}
@@ -344,7 +359,8 @@ local function paintHealth(f)
     elseif UnitIsDeadOrGhost(unit) then
         state = UnitIsGhost(unit) and L["Ghost"] or L["Dead"]
     end
-    if state then
+    if state or (f.vfUnseen and f.skin and f.skin.greyUnseen) then
+        -- dead, offline, or a carrier out of sight on the client's look
         f.Health:SetStatusBarColor(0.5, 0.5, 0.5)
     else
         healthColor(f)
@@ -388,6 +404,9 @@ local function paintPower(f)
         if not info and ptype and ns.CanRead(ptype) then info = PowerBarColor[ptype] end
         info = info or POWER_FALLBACK
         f.Power:SetStatusBarColor(info.r, info.g, info.b)
+    end
+    if f.vfUnseen and skin and skin.greyUnseen then
+        f.Power:SetStatusBarColor(0.5, 0.5, 0.5)
     end
 
     local content = f.content
@@ -506,7 +525,54 @@ local function paintClassification(f)
     end
 end
 
+local CLASS_CIRCLES = "Interface\\TargetingFrame\\UI-Classes-Circles"
+
+-- The client's carrier frame: a carrier is always a player, and out of sight
+-- UnitIsPlayer answers false, so the class is taken whenever it is readable
+-- and kept; never known yet, the question-mark portrait stands in the ring.
+-- Second source when UnitClass is not readable (identity is restricted for
+-- enemy players): the client's own carrier frame, only scaled away, still
+-- sets its class circle from secure code (Deprecated_ArenaUI UpdatePlayer).
+-- Its coordinates are read, never written; 0,1,0,1 is its question mark.
+local function clientCarrierCoords(unit)
+    local id = unit:match("^arena(%d)$")
+    local cf = id and _G["ArenaEnemyMatchFrame" .. id]
+    local p = cf and cf.classPortrait
+    if not (p and p.GetTexCoord) then return nil end
+    local l, t, _, b, r = p:GetTexCoord()
+    if not (ns.CanRead(l) and ns.CanRead(t) and ns.CanRead(b) and ns.CanRead(r)) then return nil end
+    if type(l) ~= "number" or type(t) ~= "number" or type(b) ~= "number" or type(r) ~= "number" then return nil end
+    if l == 0 and r == 1 and t == 0 and b == 1 then return nil end
+    return { l, r, t, b }
+end
+
+local function paintCarrierClass(f, skin)
+    local _, token = UnitClass(f.unit)
+    if ns.CanRead(token) and type(token) == "string" and CLASS_ICON_TCOORDS
+        and CLASS_ICON_TCOORDS[token] then
+        f.vfClassToken = token
+        f.vfClassCoords = CLASS_ICON_TCOORDS[token]
+    else
+        f.vfClassCoords = clientCarrierCoords(f.unit) or f.vfClassCoords
+    end
+    local c = f.vfClassCoords
+    if c then
+        f.ClassIcon:SetTexture(CLASS_CIRCLES)
+        f.ClassIcon:SetTexCoord(c[1], c[2], c[3], c[4])
+    else
+        f.ClassIcon:SetTexture(skin.classIconFallback)
+        f.ClassIcon:SetTexCoord(0, 1, 0, 1)
+    end
+    f.ClassIcon:Show()
+end
+
 local function paintClassIcon(f)
+    local skin = f.skin
+    if skin and skin.classIcon and skin.classIconFallback then
+        paintCarrierClass(f, skin)
+        return
+    end
+    f.ClassIcon:SetTexture(CLASS_CIRCLES)
     local _, token = UnitClass(f.unit)
     -- CanRead before anything else: `token and ...` is a boolean test, and on a
     -- secret token that throws before the gate behind it is ever reached.
@@ -517,6 +583,26 @@ local function paintClassIcon(f)
         f.ClassIcon:Show()
     else
         f.ClassIcon:Hide()
+    end
+end
+
+-- The faction badge beside the client's carrier frame. Kept when the
+-- answer is not readable; a new carrier in the slot clears it.
+local function paintFaction(f)
+    local icon = f.PvpIcon
+    if not (f.skin and f.skin.pvpIcon) then
+        icon:Hide()
+        return
+    end
+    local group = UnitFactionGroup(f.unit)
+    if ns.CanRead(group) and (group == "Alliance" or group == "Horde") then
+        f.vfFaction = group
+    end
+    if f.vfFaction then
+        icon:SetTexture("Interface\\TargetingFrame\\UI-PVP-" .. f.vfFaction)
+        icon:Show()
+    else
+        icon:Hide()
     end
 end
 
@@ -538,6 +624,7 @@ function UF.Paint(f)
     paintLevel(f)
     paintClassification(f)
     paintClassIcon(f)
+    paintFaction(f)
     paintPortrait(f)
     paintHealth(f)
     paintPower(f)
@@ -584,6 +671,8 @@ local function onGlobalEvent(ev, event, unit, reason)
         if not (ns.CanRead(unit) and unit == f.unit) then ns.Prof.End("unitframes", t0); return end
         if ns.CanRead(reason) and type(reason) == "string" then
             arenaState[unit] = reason ~= "cleared" and reason or nil
+            -- the slot is free: the next carrier in it brings its own class
+            if reason == "cleared" then f.vfClassToken, f.vfClassCoords, f.vfFaction = nil, nil, nil end
         end
     end
     if f.isArena then
@@ -591,6 +680,11 @@ local function onGlobalEvent(ev, event, unit, reason)
             arenaShow(f)
         else
             arenaAlpha(f)
+        end
+        -- the client's own carrier frame answers the same event, maybe after
+        -- us: its class circle is read once more on the next frame
+        if f.skin and f.skin.classIconFallback then
+            C_Timer.After(0, function() paintClassIcon(f) end)
         end
     end
     UF.Paint(f)
@@ -686,8 +780,10 @@ arenaAlpha = function(f)
     if f.vfEditing or not f.vfActive then return end
     local st = arenaState[f.unit]
     local a = 0
-    if st == "unseen" then
-        a = 0.5
+    f.vfUnseen = st == "unseen"
+    if f.vfUnseen then
+        -- the client's look greys the bars instead (paintHealth/paintPower)
+        a = (f.skin and f.skin.greyUnseen) and 1 or 0.5
     elseif st or arenaKnown(f.unit) then
         a = 1
     end
@@ -706,7 +802,10 @@ arenaShow = function(f)
         arenaShowPending[f] = true
         return
     end
-    if not inBattleground() then wipe(arenaState) end
+    if not inBattleground() then
+        wipe(arenaState)
+        f.vfClassToken, f.vfClassCoords, f.vfFaction, f.vfUnseen = nil, nil, nil, nil
+    end
     f:SetShown(inBattleground())
     arenaAlpha(f)
 end

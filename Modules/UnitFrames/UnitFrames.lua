@@ -66,7 +66,7 @@ local SMALL = {
     arena        = { width = 160, healthHeight = 24, powerHeight = 6, showPortrait = false,
                      leftSize = 11, rightSize = 10, showLevel = false, showTag = false,
                      showThreat = false, showClassIcon = true,
-                     arenaSpacing = 12, arenaGrowth = "down",
+                     arenaSpacing = 10, arenaGrowth = "down",
                      look = "game", carrierPct = false },
 }
 

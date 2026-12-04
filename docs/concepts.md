@@ -372,6 +372,15 @@ scaled together as one mover (`classes_priest`).
   and 2,-20, name gold above, class circle 30x30 in BACKGROUND under the
   art's ring); `modern` is the flat Modern skin. `UF.SkinFor(key, cfg)` is
   the one place that picks, used by the frames, the column and the preview.
+  The client draws its bars UNDER the art (the art's two 6 px windows carry
+  the gloss, the rail between and the bottom edge cover the bars' lower
+  2 px): `artAbove` moves Art and the text slots onto `f.ArtHost` (level +3),
+  out of combat in ApplySkin only. In a fight only colours, alpha and
+  textures change: out of sight greys the bars (`greyUnseen`), class and
+  faction are kept when unreadable. Class from UnitClass, else from the
+  client's scaled-away `ArenaEnemyMatchFrameN.classPortrait:GetTexCoord()`
+  (set by its secure code; read one frame after ARENA_OPPONENT_UPDATE),
+  else TempPortrait. "cleared" and leaving the battleground forget both.
 - **Shield arc, right.** The absorb left (`UnitGetTotalAbsorbs`) is secret, in
   and out of combat. Each segment is a StatusBar of its own with the range
   `threshold + 0.99 .. threshold + 1`, handed the secret; absorbs are whole

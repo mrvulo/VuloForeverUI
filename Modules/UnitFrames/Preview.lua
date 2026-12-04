@@ -213,6 +213,13 @@ local function fill(skin)
         f.ClassIcon:Hide()
     end
 
+    if skin.pvpIcon then
+        local mine = UnitFactionGroup("player")
+        local other = (ns.CanRead(mine) and mine == "Horde") and "Alliance" or "Horde"
+        f.PvpIcon:SetTexture("Interface\\TargetingFrame\\UI-PVP-" .. other)
+    end
+    if skin.classIconFallback then f.ClassIcon:SetTexture("Interface\\TargetingFrame\\UI-Classes-Circles") end
+
     f.ThreatText:SetText(sample.threat)
     f.ThreatText:SetTextColor(1, 0, 0)
     f.ThreatGlow:Hide()
@@ -231,7 +238,8 @@ local function extents(cfg, skin)
     end
     if not skin.flat then
         -- the client's carrier frame: class inside, the name above the top
-        return 0, 0, 6, 2
+        -- and the faction badge hanging off the right and below
+        return 0, 28, 6, 14
     end
     if skin.classIcon then
         if side == "right" then l = math.max(l, 17) else r = math.max(r, 17) end

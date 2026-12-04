@@ -104,6 +104,15 @@ function UF.CarrierSkin(cfg)
                                onBar = "health", fontSize = 9 } or nil,
         classIcon  = { "TOPRIGHT", "TOPRIGHT", -11, -4, 30, 30 },
         classIconLayer = "BACKGROUND",
+        -- never seen yet: the client's question-mark portrait in the ring
+        classIconFallback = "Interface\\CharacterFrame\\TempPortrait",
+        -- the faction badge the client hangs on the right of a carrier
+        pvpIcon = { "LEFT", "RIGHT", -12, -10, 40, 40 },
+        -- the bars lie UNDER the art: its two windows carry the gloss and
+        -- the rail between them covers their lower two pixels
+        artAbove = true,
+        -- out of sight the client greys the bars, it does not fade the frame
+        greyUnseen = true,
         mirror = function(e) return e end,
 
         content = { Name = "name", HealthText = "none",
@@ -331,6 +340,17 @@ function UF.ApplySkin(frame, skin, opts)
     end
 
     frame:SetSize(skin.width, skin.height)
+
+    -- The art under the bars (Classic) or over them (the carrier frame);
+    -- the texts go with it, so they stay readable on top.
+    local above = skin.artAbove == true
+    frame.Art:SetParent(above and frame.ArtHost or frame)
+    frame.Art:SetDrawLayer(above and "ARTWORK" or "BORDER")
+    for _, key in ipairs(UF.TEXT_SLOTS) do
+        local fs = frame[key]
+        if fs and fs.vfHome then fs:SetParent(above and frame.ArtHost or fs.vfHome) end
+    end
+    place(frame.PvpIcon, skin.pvpIcon, frame, {})
 
     -- frame art vs flat panel
     if skin.art then
