@@ -580,9 +580,15 @@ end
 -- -------------------------------------------------------------- panel --
 
 -- One panel per window it sits beside: the trade window and the open mail.
+-- Its height follows its content (relayout): the sentence under the title
+-- and every observation wrap onto as many lines as they need, and the
+-- button stands under the last one instead of over it.
+local PANEL_W = 300
+local PANEL_ROW_H = 15
+
 local function makePanel(parent)
     local f = CreateFrame("Frame", nil, parent)
-    f:SetSize(250, 220)
+    f:SetSize(PANEL_W, 220)
     f:SetPoint("TOPLEFT", parent, "TOPRIGHT", 4, 0)
     ns.UI:StyleBackdrop(f)
 
@@ -594,34 +600,57 @@ local function makePanel(parent)
 
     f.sub = text(f, 11, ns.TC("textSoft"))
     f.sub:SetPoint("TOPLEFT", 12, -32)
-    f.sub:SetWidth(226)
+    f.sub:SetWidth(PANEL_W - 24)
     f.sub:SetWordWrap(true)
 
     f.box = box(f)
-    f.box:SetPoint("TOPLEFT", 10, -60)
-    f.box:SetSize(230, 70)
+    f.box:SetSize(PANEL_W - 20, 70)
     f.rows = {}
-    for i = 1, 4 do f.rows[i] = pairRow(f.box, -6 - (i - 1) * 15, 8, 214) end
+    for i = 1, 4 do f.rows[i] = pairRow(f.box, -6 - (i - 1) * PANEL_ROW_H, 8, PANEL_W - 36) end
     f.msg = text(f.box, 11, ns.TC("textSoft"))
     f.msg:SetPoint("TOPLEFT", 8, -6)
-    f.msg:SetWidth(214)
+    f.msg:SetWidth(PANEL_W - 36)
     f.msg:SetWordWrap(true)
 
     f.obs = {}
     for i = 1, 4 do
         local d = dot(f, 6)
-        d:SetPoint("TOPLEFT", 14, -142 - (i - 1) * 15)
         local fs = text(f, 11, ns.TC("textSoft"))
-        fs:SetPoint("LEFT", d, "RIGHT", 6, 0)
-        fs:SetWidth(214)
-        fs:SetWordWrap(false)
+        fs:SetWidth(PANEL_W - 40)
+        fs:SetWordWrap(true)
+        fs:SetSpacing(2)
         f.obs[i] = { d = d, fs = fs }
     end
 
-    f.full = ns.UI:CreateButton(f, { label = L["View full scan"], width = 120, height = 22,
+    f.full = ns.UI:CreateButton(f, { label = L["View full scan"], width = 140, height = 22,
         onClick = function() TC.ShowWindow(f.shown) end })
-    f.full:SetPoint("BOTTOMRIGHT", -10, 10)
     return f
+end
+
+-- Stack everything top-down from what is filled in, and size the panel.
+local function relayout(f)
+    local y = 32 + math.ceil(f.sub:GetStringHeight()) + 8
+    f.box:ClearAllPoints()
+    f.box:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -y)
+    local boxH = f.msg:IsShown() and (math.ceil(f.msg:GetStringHeight()) + 12) or (4 * PANEL_ROW_H + 10)
+    f.box:SetHeight(boxH)
+    y = y + boxH + 10
+    for _, o in ipairs(f.obs) do
+        if o.fs:IsShown() then
+            o.fs:ClearAllPoints()
+            o.fs:SetPoint("TOPLEFT", f, "TOPLEFT", 26, -y)
+            o.d:ClearAllPoints()
+            o.d:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -(y + 3))
+            y = y + math.ceil(o.fs:GetStringHeight()) + 5
+        end
+    end
+    if f.full:IsShown() then
+        y = y + 4
+        f.full:ClearAllPoints()
+        f.full:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, -y)
+        y = y + 22
+    end
+    f:SetHeight(y + 10)
 end
 
 local function buildPanel()
@@ -654,6 +683,7 @@ local function fillPanel(f, p, amount, line)
         f.msg:Show()
         for i = 1, 4 do setPair(f.rows[i], "", "") end
         fillObs(f.obs, p.stats and a.obs or nil)
+        relayout(f)
         return
     end
     f.msg:Hide()
@@ -662,6 +692,7 @@ local function fillPanel(f, p, amount, line)
     setPair(f.rows[3], L["Unexplained"], a.unexplained and coinText(a.unexplained) or "--")
     setPair(f.rows[4], L["This offer vs recorded income"], a.ratio and ("%.1fx"):format(a.ratio) or "--")
     fillObs(f.obs, a.obs)
+    relayout(f)
 end
 
 local function updatePanel()
