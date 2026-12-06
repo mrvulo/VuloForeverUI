@@ -464,6 +464,20 @@ scaled together as one mover (`classes_priest`).
   them). Hiding owned items is NOT built: the client pages by merchant
   index, so hiding without gaps means a list of our own. The player's
   call (2026-11-14): the tint is enough, no hiding.
+- **Merchant search** (`MerchantSearch.lua`, `windows.merchantSearch`, on by
+  default): that list of our own exists for the search only (the player's
+  call, 2026-12-06: own hit list, not dimming on the page). A field right of
+  the portrait (short of the client's filter list when shown); while it holds
+  text an opaque list lies over the ten cells and the page buttons, eats the
+  mouse and scrolls on the wheel. Rows carry the fields the client's merchant
+  update writes on its cells (`price`, `extendedCost`,
+  `showNonrefundablePrompt`, `link`, `texture`, `name`, `hasItem`, ID = merchant
+  index) and call the client's `MerchantItemButton_*` functions, so buying,
+  confirmations and links are the client's. `vfMerchantRow` lets StackSplit
+  treat a row like a cell. Those client functions write `MerchantFrame.
+  extendedCost`/`highPrice`/`itemHover` from our rows: nothing protected reads
+  them. Follows the client by post-hooking `MerchantFrame_Update`; closing the
+  window, Esc or the buyback tab empties the field.
 - **Settings page = a list of cards** (the player's call, 2026-10-11): one
   card per skin target (character window, inspect window, levelling guide)
   with icon, title, one line of description, its look on the right (Off /

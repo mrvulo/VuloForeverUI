@@ -91,8 +91,10 @@ function mod:GetOptions()
     -- no look of its own: the card only folds out its switch
     items[#items + 1] = { type = "card", key = "merchant", icon = "Interface\\Icons\\INV_Misc_Coin_02",
         title = L["Merchant window"],
-        desc = L["What a merchant sells and you already have: known recipes, mounts, pets and toys."],
+        desc = L["A search over all of a merchant's pages, and red over what you already have."],
         items = {
+            rows.toggle("merchantSearch", L["Search field"],
+                L["A search field at the top of the merchant window. Typing shows every item of every page whose name matches, in a list over the merchant's own; right-click buys, Shift opens the amount. Empty the field and the pages are back."]),
             rows.toggle("merchantOwned", L["Tint items you already have red"],
                 L["A recipe you know, or a mount, pet or toy you already own, is drawn red in the merchant's list, like something you cannot use. The game's own tooltip decides what counts as known."]),
         } }

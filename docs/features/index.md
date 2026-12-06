@@ -116,6 +116,7 @@ jemand ohne den Code prüfen kann.
 | F-104 | Flaggenträger im Schlachtfeld als eigene Rahmen: im Edit Mode verschiebbar, im Modern-Look, Klick nimmt ins Ziel | Einheitenrahmen | gebaut | – |
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
 | F-106 | Goldprüfung: Verbrauchsgüter und Ruhestein in der Spielspur, Kleingedrucktes unter den Kacheln, eigene Charaktere | Komfort | gebaut | – |
+| F-107 | Händlerfenster: Suchfeld über alle Seiten, Treffer als eigene Liste, aus der man kauft wie aus den Zellen des Spiels | Skins | gebaut | – |
 | F-69 | Fenster des Spiels an der Titelleiste verschieben, Position bleibt gemerkt | Komfort | bestätigt | – |
 | F-68 | Chat-Verlauf je Reiter: Flüstern kommt nach dem Einloggen im eigenen Reiter zurück | Chat | gebaut | – |
 | F-67 | Handwerkstaschen als eigene, einklappbare Abschnitte im Taschenfenster | Taschen | gebaut | – |
@@ -626,6 +627,15 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** du danach kaufst, verkaufst oder reparierst, **dann** geht alles wie vorher und es kommt keine „Aktion blockiert“-Meldung.
 - Bekannte Grenze: Was als vorhanden zählt, sagt der Tooltip des Spiels („Bereits bekannt“, bei Haustieren „Gesammelt (1/…)“). Ein Reittier, das nur als Gegenstand in der Tasche liegt, zählt nicht.
 - Nicht gebaut: das Ausblenden dieser Gegenstände. Die Händlerliste gehört dem Spiel und blättert nach festen Nummern; Ausblenden ohne Lücken bräuchte eine eigene Händlerliste. Entscheidung des Spielers (2026-11-14): die Tönung reicht, kein Ausblenden.
+
+### F-107 Händlerfenster: Suchfeld
+- **Angenommen** unter Skins → Fenster-Skins → Händlerfenster ist „Suchfeld“ an (Standard), **wenn** du einen Händler ansprichst, **dann** steht rechts neben dem Porträt ein Feld mit Lupe und grauem „Suche“.
+- **Wenn** du dort z. B. „kugel“ tippst, **dann** liegt über den Zellen eine Liste mit jedem passenden Gegenstand aller Seiten (Symbol, Name in Qualitätsfarbe, Preis, Vorrat) und oben „N Treffer“; mehrere Wörter müssen alle im Namen vorkommen, Groß/Klein egal.
+- **Wenn** du auf einen Treffer rechtsklickst, **dann** wird er gekauft wie aus der Zelle des Spiels, mit denselben Rückfragen bei teuren oder nicht erstattbaren Gegenständen; Shift-Klick öffnet das Mengenfenster, Shift-Klick bei offenem Chat verlinkt, Drüberfahren zeigt den Tooltip des Spiels.
+- **Wenn** es mehr Treffer gibt, als hineinpassen, **dann** blättert das Mausrad die Liste (nicht die Seiten des Händlers), und oben steht, welche gerade zu sehen sind.
+- **Wenn** du Esc drückst, auf das X im Feld klickst, zum Reiter „Rückkauf“ wechselst oder den Händler schließt, **dann** ist das Feld leer und die Seiten des Händlers sind wieder da.
+- Kein Treffer: „Kein Gegenstand dieses Händlers passt.“ Rot sind wie in den Zellen Dinge, die du nicht benutzen kannst, und mit F-61 auch, was du schon hast.
+- Kauf und Verkauf laufen auch im Kampf ohne „Aktion blockiert“-Meldung.
 
 ### F-62 Reit-Schmuckstück
 - **Angenommen** das Schmuckstück-Fenster ist an und unter „Reit-Schmuckstück“ ist die Karotte für den unteren Platz gewählt, **wenn** du außerhalb des Kampfes aufsitzt, **dann** liegt nach etwa einer Sekunde die Karotte im unteren Platz.

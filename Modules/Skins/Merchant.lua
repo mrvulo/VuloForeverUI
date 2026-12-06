@@ -1,5 +1,6 @@
 -- VuloForeverUI / Modules / Skins / Merchant
 --
+-- (The search field over the same window is MerchantSearch.lua.)
 -- The merchant window: what you already have -- a recipe you know, a mount,
 -- pet or toy you own -- is drawn red, the way the client draws what you
 -- cannot use.
@@ -50,6 +51,9 @@ local function owned(index)
     end
     return false
 end
+
+-- The search list paints its rows with the same answer, while the tint is on.
+function Merchant.Owned(index) return wanted() and owned(index) end
 
 local function colour(i, nr, ng, nb, sr, sg, sb, ir, ig, ib)
     local cell, button = _G["MerchantItem" .. i], _G["MerchantItem" .. i .. "ItemButton"]

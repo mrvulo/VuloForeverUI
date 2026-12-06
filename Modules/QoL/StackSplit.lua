@@ -64,9 +64,12 @@ local buying
 
 local function merchantIndex(owner)
     if not owner or owner:IsForbidden() then return nil end
-    local parent = owner:GetParent()
-    local name = parent and parent:GetName()
-    if type(name) ~= "string" or not name:match("^MerchantItem%d+$") then return nil end
+    -- the client's cells, or a row of the merchant search (Skins/MerchantSearch.lua)
+    if not owner.vfMerchantRow then
+        local parent = owner:GetParent()
+        local name = parent and parent:GetName()
+        if type(name) ~= "string" or not name:match("^MerchantItem%d+$") then return nil end
+    end
     local mf = _G.MerchantFrame
     if not (mf and mf:IsShown() and (mf.selectedTab or 1) == 1) then return nil end
     local id = owner:GetID()

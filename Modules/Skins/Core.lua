@@ -16,6 +16,7 @@
 --   Friends.lua    the older friends window, Modern only
 --   Social.lua     the social window Forever opens with O, Modern only
 --   Merchant.lua   the merchant window: red over what you already have
+--   MerchantSearch.lua  the merchant window: a search over all its pages
 --   Options.lua    the options page
 --
 -- TAINT (docs/concepts.md, engine rules): nothing here hides, reparents or
@@ -54,6 +55,7 @@ local mod = ns:RegisterModule("skins", {
             friends      = true,         -- the friends window (Friends.lua)
             friendsStyle = "modern",     -- it has no Standard of its own: "modern"
             merchantOwned = false,       -- merchant window: red over what you already have (Merchant.lua)
+            merchantSearch = true,       -- merchant window: search field over all pages (MerchantSearch.lua)
         },
         -- the levelling-guide addon's windows (Guide.lua)
         guide = {
