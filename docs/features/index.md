@@ -370,6 +370,7 @@ jemand ohne den Code prüfen kann.
 - Angenommen eine Route ist noch nie geflogen (z. B. Burg Cenarius → Gadgetzan), **wenn** du abfliegst, **dann** zeigt die Flugleiste die Gesamtzeit ohne „~“, und du landest höchstens ein paar Sekunden neben ihr.
 - **Dann** stehen auch die Zeiten bis zu den Zwischenstopps im Streifen unter der Leiste ohne „~“ und stimmen auf wenige Sekunden.
 - **Wenn** eine Route schon geflogen ist, **dann** gilt die gemessene Zeit wie bisher.
+- **Wenn** dieselben zwei Orte über andere Zwischenstopps geflogen werden als beim letzten Mal (z. B. nach einem neu gelernten Flugpunkt), **dann** gilt die alte Zeit nicht: Die Leiste rechnet neu und merkt sich die Zeit für diese Stopps eigens. Gemeldet am 2026-12-08: 4:00 geflogen gegen gemerkte 3:26.
 - **Wenn** eine Zeit abläuft, während du noch in der Luft bist, **dann** steht im Streifen „gleich“ statt „~0:00“.
 
 ### F-73 Höchster bekannter Rang

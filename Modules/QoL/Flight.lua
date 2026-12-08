@@ -197,6 +197,21 @@ local function nodeIDs(mapID)
     return ids
 end
 
+-- The key a ride's time is learned under: its stops in order. The same two
+-- ends can be flown over different stops -- a newly learned flight point
+-- changes the route the game picks -- and a time learned over one set of
+-- stops is wrong for another (user report, 2026-12-08: 4:00 flown against a
+-- learned 3:26). A direct ride keeps the old "from -> to" key, so the times
+-- learned before stay valid for it.
+local function routeKeyFor(from, to, list)
+    local parts = { from }
+    if type(list) == "table" then
+        for i = 2, #list - 1 do parts[#parts + 1] = list[i].name end
+    end
+    parts[#parts + 1] = to
+    return table.concat(parts, " -> ")
+end
+
 local function readRoute(slot)
     local mapID = GetTaxiMapID and GetTaxiMapID()
     local w, h
@@ -247,11 +262,12 @@ function Flight.RouteTime(slot)
     local from = firstLine(currentNodeName())
     local to   = firstLine(TaxiNodeName and TaxiNodeName(slot))
     if not (from and to) then return nil end
-    local t = tonumber(learned()[from .. " -> " .. to])
+    local ok, yards, list, _, _, _, exact = pcall(readRoute, slot)
+    if not ok then yards, list, exact = nil, nil, nil end
+    local computed = exact and TAXI_START + exact / TAXI_SPEED
+    local t = tonumber(learned()[routeKeyFor(from, to, list)])
     if t then return t, "learned" end
-    local ok, yards, _, _, _, _, exact = pcall(readRoute, slot)
-    if not ok then return nil end
-    if exact then return TAXI_START + exact / TAXI_SPEED, "computed" end
+    if computed then return computed, "computed" end
     if yards then return yards / speed(), "estimate" end
 end
 
@@ -263,7 +279,6 @@ local function onTakeTaxiNode(slot)
     local from = firstLine(currentNodeName())
     local to   = firstLine(TaxiNodeName and TaxiNodeName(slot))
     if not (from and to) then routeKey, routeLabel, routeYards, stops, routeExact = nil, nil, nil, nil, nil; return end
-    routeKey   = from .. " -> " .. to
     routeLabel = to
     local ok, yards, list, mapID, w, h, exact = pcall(readRoute, slot)
     if ok then
@@ -271,6 +286,7 @@ local function onTakeTaxiNode(slot)
     else
         routeYards, stops, routeExact = nil, nil, nil
     end
+    routeKey = routeKeyFor(from, to, stops)
     waitForTaxi()
 end
 

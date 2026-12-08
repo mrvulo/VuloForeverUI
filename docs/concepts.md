@@ -663,7 +663,10 @@ scaled together as one mover (`classes_priest`).
   client's TaxiPath/TaxiPathNode via wago.tools, product wowf), found by node
   ID (`C_TaxiMap.GetAllTaxiNodes(GetTaxiMapID())`, slotIndex =
   `TaxiGetNodeSlot`), at 30 yd/s + 0.25 s: fitted to 75 measured routes,
-  mean error 0.2 s; several hops add up. Shown without "~". Regenerate the
+  mean error 0.2 s; several hops add up. Shown without "~".
+  A learned time is keyed by the ride's stops in order ("A -> B -> C"); a
+  direct ride keeps "A -> B", so older times stay valid for it. Same ends
+  over other stops are another route (2026-12-08). Regenerate the
   data after a client patch. Known deviation: Hyjal paths (data longer than
   the flight), where the measured time takes over after one ride.
   The flight map tooltip names the same time (`FlightTooltip.lua`,
