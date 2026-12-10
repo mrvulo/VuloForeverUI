@@ -45,6 +45,48 @@ end
 
 -- ---------------------------------------------------------------- multi-window --
 
+-- A place for a new window of w x h (frame units) that is on the screen and
+-- covers no other window: next to `from` first -- above, below, left, right,
+-- a small gap apart -- then next to every other window. The window is clamped
+-- to the screen, so a place that ran off an edge used to be pushed back onto
+-- the others (user report, 2026-12-10). Nil when the screen is full.
+local GAP = 10
+local function freeSpot(from, w, h)
+    local any = from and from.frame or (DM.windows[1] and DM.windows[1].frame)
+    if not any then return nil end
+    local ratio = ns:GetScaleRatio(any)
+    local sw, sh = UIParent:GetWidth() / ratio, UIParent:GetHeight() / ratio
+    local rects, order = {}, {}
+    for _, W in ipairs(DM.windows) do
+        local f = W.frame
+        local l, t = f:GetLeft(), f:GetTop()
+        if l and t then
+            local rect = { l = l, t = t, r = l + f:GetWidth(), b = t - f:GetHeight() }
+            rects[#rects + 1] = rect
+            if W == from then table.insert(order, 1, rect) else order[#order + 1] = rect end
+        end
+    end
+    local function fits(x, y)
+        if x < 0 or y > sh or x + w > sw or y - h < 0 then return false end
+        for _, o in ipairs(rects) do
+            if x < o.r and x + w > o.l and y > o.b and y - h < o.t then return false end
+        end
+        return true
+    end
+    for _, a in ipairs(order) do
+        for _, c in ipairs({
+            { a.l, a.t + GAP + h },        -- above
+            { a.l, a.b - GAP },            -- below
+            { a.l - GAP - w, a.t },        -- left
+            { a.r + GAP, a.t },            -- right
+            { a.r - w, a.t + GAP + h },    -- above, right edges flush
+            { a.r - w, a.b - GAP },        -- below, right edges flush
+        }) do
+            if fits(c[1], c[2]) then return c[1], c[2] end
+        end
+    end
+end
+
 function DM.AddWindow(from)
     local db = DM.db()
     local n = #DM.windows + 1
@@ -52,21 +94,13 @@ function DM.AddWindow(from)
     local src = from and from.wdb
     local wdb = DM.WinDB(n)
     if src then wdb.width, wdb.height = src.width, src.height end
-    -- Above the highest window, with a gap; below the lowest when the top
-    -- of the screen is in the way.
-    local highest, lowest
-    for _, W in ipairs(DM.windows) do
-        local t, b = W.frame:GetTop(), W.frame:GetBottom()
-        if t and (not highest or t > highest.t) then highest = { t = t, l = W.frame:GetLeft() } end
-        if b and (not lowest or b < lowest.b) then lowest = { b = b, l = W.frame:GetLeft() } end
-    end
-    if highest then
-        local top = highest.t + 10 + wdb.height
-        if top <= UIParent:GetHeight() then
-            wdb.pos = { x = highest.l, y = top }
-        elseif lowest then
-            wdb.pos = { x = lowest.l, y = lowest.b - 10 }
-        end
+    local x, y = freeSpot(from, wdb.width, wdb.height)
+    if x then
+        wdb.pos = { x = x, y = y }
+    elseif from and from.frame:GetLeft() then
+        -- No free place left: a step down and in from the source, so the new
+        -- window at least shows its own header.
+        wdb.pos = { x = from.frame:GetLeft() - 20, y = from.frame:GetTop() - 20 }
     end
     db.windowCount = n
     DM.windows[n] = DM.CreateWindow(n)

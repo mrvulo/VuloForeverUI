@@ -117,6 +117,7 @@ jemand ohne den Code prüfen kann.
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
 | F-106 | Goldprüfung: Verbrauchsgüter und Ruhestein in der Spielspur, Kleingedrucktes unter den Kacheln, eigene Charaktere | Komfort | gebaut | – |
 | F-107 | Händlerfenster: Suchfeld über alle Seiten, Treffer als eigene Liste, aus der man kauft wie aus den Zellen des Spiels | Skins | gebaut | – |
+| F-108 | Schadensmesser: ein neues Fenster kommt an einen freien Platz neben den anderen, nie über eines | Schadensmesser | gebaut | – |
 | F-69 | Fenster des Spiels an der Titelleiste verschieben, Position bleibt gemerkt | Komfort | bestätigt | – |
 | F-68 | Chat-Verlauf je Reiter: Flüstern kommt nach dem Einloggen im eigenen Reiter zurück | Chat | gebaut | – |
 | F-67 | Handwerkstaschen als eigene, einklappbare Abschnitte im Taschenfenster | Taschen | gebaut | – |
@@ -637,6 +638,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** du Esc drückst, auf das X im Feld klickst, zum Reiter „Rückkauf“ wechselst oder den Händler schließt, **dann** ist das Feld leer und die Seiten des Händlers sind wieder da.
 - Kein Treffer: „Kein Gegenstand dieses Händlers passt.“ Rot sind wie in den Zellen Dinge, die du nicht benutzen kannst, und mit F-61 auch, was du schon hast.
 - Kauf und Verkauf laufen auch im Kampf ohne „Aktion blockiert“-Meldung.
+
+### F-108 Schadensmesser: neues Fenster an freiem Platz
+- Angenommen mehrere Schadensmesser-Fenster stehen übereinander am rechten Bildschirmrand, **wenn** du über „+“ oder den Regler „Anzahl der Fenster“ eines dazunimmst, **dann** steht es mit kleinem Abstand über, unter, links oder rechts neben einem vorhandenen Fenster, ganz auf dem Bildschirm und über keinem anderen.
+- **Wenn** oben und unten kein Platz mehr ist, **dann** kommt es links daneben in eine eigene Spalte.
+- Nur wenn nirgends mehr Platz ist, liegt es versetzt über dem Fenster, von dem es kam, so dass seine Kopfzeile zu sehen ist.
+- Gemeldet am 2026-12-10: neue Fenster lagen übereinander, weil der Platz unter dem untersten Fenster aus dem Bildschirm lief und das Fenster zurück auf die anderen geschoben wurde.
 
 ### F-62 Reit-Schmuckstück
 - **Angenommen** das Schmuckstück-Fenster ist an und unter „Reit-Schmuckstück“ ist die Karotte für den unteren Platz gewählt, **wenn** du außerhalb des Kampfes aufsitzt, **dann** liegt nach etwa einer Sekunde die Karotte im unteren Platz.
