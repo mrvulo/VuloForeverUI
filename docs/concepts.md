@@ -591,6 +591,13 @@ scaled together as one mover (`classes_priest`).
   read as ms). The text frame sits **one strata above** the window: it is
   `toplevel`, the client raises it and its translucent border after OnShow,
   so a frame level in its own strata ends up under the dark ground.
+- **Red error lines** (F-106, `Errors.lua`, `errors.mode` show/cooldown/all,
+  default show): "cooldown" calls the client's own
+  `UIErrorsFrame:SetMessageTypeEnabled(LE_GAME_ERR_*, false)` for the
+  cooldown, power and range types (the retail blacklist, which Forever's
+  Camelot override empties); the event payload is never read. "all"
+  unregisters `UI_ERROR_MESSAGE` from UIErrorsFrame (no script runs, no
+  taint); yellow info lines stay. Both are undone on "show" and on disable.
 - Quick loot hides the client loot window by **scale** during the run and
   restores it when something is left (full bags, roll, confirmation).
 - **Screenshots** (F-99, `Screenshots.lua`, `screenshots.*`): the client's

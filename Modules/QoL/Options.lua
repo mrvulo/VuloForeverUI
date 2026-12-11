@@ -123,6 +123,13 @@ local function generalPage()
         toggle("screenshots", "bgWin", L["On a battleground win"],
             L["A screenshot of the game's score list with damage, healing and kills, a moment after your side wins a battleground."]),
 
+        { type = "header", text = L["Error messages"] },
+        dropdown("errors", "mode", L["Red error messages"], {
+            { value = "show",     text = L["Show all"] },
+            { value = "cooldown", text = L["Hide cooldown and power"] },
+            { value = "all",      text = L["Hide all"] },
+        }, L["The red lines in the middle of the screen, and the voice that goes with them. \"Hide cooldown and power\" drops \"Ability is not ready yet\", \"Not enough rage\" and \"Out of range\". \"Hide all\" drops every red line; yellow quest progress stays."]),
+
         { type = "header", text = L["Group"] },
         toggle("world", "inviteWhisper", L["Invite on a whispered keyword"],
             L["Whoever whispers you exactly the keyword gets a group invite -- as long as you are alone, the leader, or an assistant in a raid. Battle.net whispers work too."]),

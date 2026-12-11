@@ -116,6 +116,11 @@ local mod = ns:RegisterModule("qol", {
             bgWin       = true,     -- a battleground won, with the score list
         },
 
+        -- ------------------------------------------------------------- errors
+        errors = {
+            mode = "show",          -- red error lines: "show", "cooldown" or "all"
+        },
+
         -- --------------------------------------------------------- daily word
         dailyWord = {
             enabled = true,         -- the button on the flight bar and /vfword
