@@ -389,7 +389,10 @@ scaled together as one mover (`classes_priest`).
   comparison on it.
 - **The shield's size** (what the thresholds are cut from) is plain: out of
   combat the largest `points[1]` seen per aura instance; a shield cast in a
-  fight takes the last size of that rank, else the rank's base values. Auras
+  fight takes the last size of that rank, else the largest number of the
+  rank's `C_Spell.GetSpellDescription` (the client writes it with level,
+  healing power, talents and hotfixes in), else the rank's base values
+  (Forever DB2 + the 2026-12-11 hotfix, ranks between interpolated). Auras
   are read only outside a fight (`aurasLocked`: lockdown, `UnitAffectingCombat`,
   `ShouldAurasBeSecret` -- the lockdown flag alone comes too late at the
   first hit).

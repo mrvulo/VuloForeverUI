@@ -19,7 +19,8 @@
 -- The shield's SIZE, which the thresholds need, is a plain number: out of
 -- combat the shield's aura says what is left of it (the largest value seen
 -- per shield is its size), and a shield cast in a fight takes the size this
--- rank had last time, or the size worked out from the rank's base values.
+-- rank had last time, else the size the client's own spell text names, else
+-- the size worked out from the rank's base values.
 --
 -- Aura data is not readable in a fight, and reading it there throws, so the
 -- auras are read only outside of one. In a fight the charges of Inner Fire
@@ -37,19 +38,23 @@ local IF_CHARGES, IF_DURATION, PWS_DURATION = 20, 600, 30
 local PREVIEW_VALUE = 1000000000  -- a plain number above every threshold
 
 -- Power Word: Shield, every rank: base absorb, gain per level, from level,
--- up to level, spell level. Healing power adds a tenth.
+-- up to level, spell level. Healing power adds a tenth. Only the last
+-- fallback (see size()): the client's spell text comes first. Forever's own
+-- base values with the hotfix of 2026-12-11 on top (+6.9 % at rank 10 up to
+-- +30 % at rank 1); the hotfix gave no exact numbers per rank, so the ranks
+-- between are spread evenly.
 local PWS = {
-    [17]    = { 44,  0.8,  6, 11,  6 },
-    [592]   = { 88,  1.2, 12, 17, 12 },
-    [600]   = { 158, 1.6, 18, 23, 18 },
-    [3747]  = { 234, 2.0, 24, 29, 24 },
-    [6065]  = { 301, 2.3, 30, 35, 30 },
-    [6066]  = { 381, 2.6, 36, 41, 36 },
-    [10898] = { 484, 3.0, 42, 47, 42 },
-    [10899] = { 605, 3.4, 48, 53, 48 },
-    [10900] = { 763, 3.9, 54, 59, 54 },
-    [10901] = { 942, 4.3, 60, 65, 60 },
-    [27607] = { 942, 4.3, 60, 65, 60 },
+    [17]    = { 57,  1.0,  6, 11,  6 },
+    [592]   = { 110, 1.5, 12, 17, 12 },
+    [600]   = { 192, 2.0, 18, 23, 18 },
+    [3747]  = { 276, 2.4, 24, 29, 24 },
+    [6065]  = { 348, 2.8, 30, 35, 30 },
+    [6066]  = { 431, 3.0, 36, 41, 36 },
+    [10898] = { 539, 3.4, 42, 47, 42 },
+    [10899] = { 662, 3.8, 48, 53, 48 },
+    [10900] = { 820, 4.3, 54, 59, 54 },
+    [10901] = { 992, 4.6, 60, 65, 60 },
+    [27607] = { 1007, 4.6, 60, 65, 60 },
 }
 local INNER_FIRE = {
     [588] = true, [7128] = true, [602] = true, [1006] = true, [10951] = true, [10952] = true,
@@ -243,9 +248,30 @@ end
 
 -- ---------------------------------------------------------------- reading --
 
+-- The rank's own spell text: the client writes it with the player's level,
+-- healing power, talents and every hotfix in ("... absorbing 992 damage.
+-- Lasts 30 sec. ... for 15 sec."). The absorb is its largest number in every
+-- language. Empty or secret text (spell data not loaded yet) gives nil.
+local function describedSize(spellID)
+    local ok, text = pcall(C_Spell.GetSpellDescription, spellID)
+    if not ok or type(text) ~= "string" or not ns.CanRead(text) then return nil end
+    text = text:gsub("\194\160", " "):gsub("\226\128\175", " ")   -- no-break spaces
+    for _ = 1, 2 do
+        text = text:gsub("(%d)[,%. ](%d%d%d)%f[%D]", "%1%2")      -- "1,020" / "1.020"
+    end
+    local best
+    for n in text:gmatch("%d+") do
+        n = tonumber(n)
+        if n and (not best or n > best) then best = n end
+    end
+    return (best and best >= 40) and best or nil
+end
+
 local function size(spellID)
     local known = P.maxBySpell[spellID]
     if known then return known end
+    local described = describedSize(spellID)
+    if described then return described end
     local r = PWS[spellID]
     if not r then return nil end
     local level = readNumber(UnitLevel("player")) or 0
