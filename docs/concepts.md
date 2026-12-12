@@ -165,8 +165,12 @@ These apply to every visible change, in every module.
   off; priests only): the arrow asks `Shadow.Better` first. Score in points of
   spell damage from `C_Item.GetItemStats`; in build 71346 only five items
   carry spell damage or healing as an effect instead, so no tooltip text is
-  parsed. Weights per level bracket are the player's own (from his gear
-  planner, raid set at 60), no list of items. Hit counts up to 6 % (16 % at
+  parsed. Weights per level bracket below 60 are the player's own (from
+  their gear planner); at 60 they are WoWSims' shadow weights (MIT, commit
+  3b9c125a9b), because the player wants the arrow to agree with rankings
+  simulated with it: crit more than twice our estimate, haste nothing, spell
+  penetration 2.49. No list of items, so set bonuses and effects can still
+  rank differently there. Hit counts up to 6 % (16 % at
   60) without the piece coming off. A two-hander is set against main AND off
   hand. nil (no caster value, or a trinket that is all effect) falls back to
   the rule above. Auto = most talent points in tree 3 of

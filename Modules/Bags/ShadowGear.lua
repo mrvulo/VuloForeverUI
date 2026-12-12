@@ -8,8 +8,10 @@
 -- (C_Item.GetItemStats; on this client's gear spell power, shadow damage, hit
 -- and crit all stand in it) times the weights below. The weights change with
 -- the level: while levelling mana is short and the wand counts, at the level
--- cap hit and haste do. Our own weights, derived from the game's formulas;
--- they and the rating costs are assumptions until measured in play.
+-- cap hit and crit do. Below 60 our own weights, derived from the game's
+-- formulas and not measured in play. At 60 the shadow stat weights of WoWSims
+-- for WoW Forever (github.com/wowsims/forever, MIT, commit 3b9c125a9b), a
+-- simulated raid fight.
 --
 -- Hit, crit and haste are weighed per PERCENT; hit only up to what a target
 -- can still resist, counted without the piece that would come off.
@@ -21,7 +23,7 @@ Bags.Shadow = Shadow
 
 -- upper level, then per point: intellect, spirit, mana per 5 sec; per percent:
 -- hit, crit, haste; per point: wand damage per second. Spell power and shadow
--- damage are 1.
+-- damage are 1. Optional: sta, dps (melee weapon), pen (spell penetration).
 local WEIGHTS = {
     {  9, int = 1.14, spi = 0.95, mp5 = 3.04, hit =  2.06, crit = 0.92, haste =  0.97, wand = 2.76 },
     { 14, int = 0.99, spi = 0.74, mp5 = 2.36, hit =  2.38, crit = 1.07, haste =  1.12, wand = 2.03 },
@@ -34,8 +36,11 @@ local WEIGHTS = {
     { 49, int = 1.44, spi = 0.46, mp5 = 1.48, hit =  8.44, crit = 3.85, haste =  3.99, wand = 0.54 },
     { 54, int = 1.53, spi = 0.46, mp5 = 1.49, hit =  9.63, crit = 4.54, haste =  4.69, wand = 0.52 },
     { 59, int = 1.60, spi = 0.44, mp5 = 1.41, hit = 10.84, crit = 5.25, haste =  5.42, wand = 0.51 },
-    -- the level cap: against a boss, with mana hardly short
-    { 60, int = 0.50, spi = 0.10, mp5 = 0.31, hit = 12.69, crit = 6.04, haste = 11.31, wand = 0 },
+    -- the level cap, simulated: per point of rating hit 1.2 and crit 0.99, here
+    -- times the rating for one percent. Haste came out at -0.09, so it counts
+    -- nothing. Stamina did not count either; a trace of it only splits a tie.
+    { 60, int = 0.26, spi = 0, mp5 = 0.01, hit = 9.6, crit = 13.86, haste = 0, wand = 0,
+          pen = 2.49, sta = 0.02, dps = 0 },
 }
 local STAMINA, WEAPON_DPS = 0.12, 0.1
 
@@ -63,6 +68,7 @@ local HIT   = names("HIT_RATING", "HIT_SPELL_RATING")
 local CRIT  = names("CRIT_RATING", "CRIT_SPELL_RATING")
 local HASTE = names("HASTE_RATING", "HASTE_SPELL_RATING")
 local DPS   = names("DAMAGE_PER_SECOND")
+local PEN   = names("SPELL_PENETRATION")
 
 local function sum(t, keys)
     local n = 0
@@ -92,12 +98,13 @@ local function score(t, w, level, ranged, room)
     local hit = percent(sum(t, HIT), HIT_60, level)
     if room and hit > room then hit = room end
     return sum(t, POWER)
-        + sum(t, INT) * w.int + sum(t, SPI) * w.spi + sum(t, STA) * STAMINA
+        + sum(t, INT) * w.int + sum(t, SPI) * w.spi + sum(t, STA) * (w.sta or STAMINA)
         + sum(t, MP5) * w.mp5
         + hit * w.hit
         + percent(sum(t, CRIT), CRIT_60, level) * w.crit
         + percent(sum(t, HASTE), HASTE_60, level) * w.haste
-        + sum(t, DPS) * (ranged and w.wand or WEAPON_DPS)
+        + sum(t, PEN) * (w.pen or 0)
+        + sum(t, DPS) * (ranged and w.wand or w.dps or WEAPON_DPS)
 end
 
 local function weights(level)
