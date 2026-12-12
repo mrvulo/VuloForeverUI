@@ -27,7 +27,6 @@ local Prof = QoL.RegisterPart("professions", {})
 QoL.Professions = Prof
 
 local MINING, HERBALISM = 186, 182        -- skill line IDs
-local ARC_FRONT = "1"                     -- anywhere in the front arc, not only straight ahead
 
 local function db() return QoL.db().professions end
 local function fishKeep()
@@ -37,12 +36,13 @@ end
 
 -- What the icon needs; the range is the player's. The sparkle (NodeSparkle.lua)
 -- adds the object nameplate, kept closed here and opened per herb or ore.
+-- SoftTargetInteractArc is NOT ours to set: other addons manage it, and two
+-- writers fight over it. A value kept by an older version goes back in setOn.
 local function wanted()
     local w = {
         SoftTargetInteract       = "3",
         SoftTargetIconGameObject = "1",
         SoftTargetIconInteract   = "1",
-        SoftTargetInteractArc    = ARC_FRONT,
         SoftTargetInteractRange  = tostring(db().range or 40),
     }
     if Prof.Sparkle and Prof.Sparkle.Wanted() then
@@ -80,7 +80,7 @@ function Prof.KnowsMining() return knows(MINING) end
 local function giveBack(k, v, fk)
     if fk and fk[k] ~= nil then
         fk[k] = v                                       -- fishing puts it back when it ends
-    else
+    elseif not same(C_CVar.GetCVar(k), v) then
         C_CVar.SetCVar(k, v)
     end
 end

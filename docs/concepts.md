@@ -754,7 +754,8 @@ scaled together as one mover (`classes_priest`).
 - **Gathering icon** (`Professions.lua`, `professions.gatherIcon`): no
   addon can make world objects sparkle or read node positions; the part sets
   the client's soft-interact CVars (SoftTargetInteract 3, icons for game
-  objects, front arc, range from the slider) while the character knows
+  objects, range from the slider; never SoftTargetInteractArc, which other
+  addons manage, player's call 2026-12-12) while the character knows
   Mining (186) or Herbalism (182), re-checked on SKILL_LINES_CHANGED. The
   player's values are kept in `professions.savedCVars`. Fishing sets some of
   the same CVars: whichever part holds a kept value, the other writes through

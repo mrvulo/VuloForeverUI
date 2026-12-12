@@ -842,6 +842,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 
 ## Offen
 
+- 2026-12-12 (Komfort, Sammel-Symbol): Ein anderes Addon meldete im Chat, dass VuloForeverUI
+  `SoftTargetInteractArc` ebenfalls setzt (Bild des Spielers). Wir schreiben den Wert nicht mehr;
+  ein früher gemerkter Wert geht beim nächsten Laden einmal zurück. Zu prüfen: **Wenn** du nach
+  dem zweiten `/reload` angelst oder sammelst, **dann** kommt die Meldung nicht mehr, und das
+  Symbol über Erzen und Kräutern erscheint weiterhin. Im Spiel noch NICHT bestätigt.
+
 - 2026-12-12 (Einheitenrahmen, klassischer Stil): Combopunkte schwebten rechts oben neben dem
   Ziel-Porträt (Bild des Spielers). Ursache: fester Eckpunkt statt Porträtmitte; der Client legt
   die Punkte als Kreisbogen um einen 1 x 1 großen Rahmen. Zu prüfen: **Angenommen** der
