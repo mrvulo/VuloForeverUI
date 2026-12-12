@@ -110,6 +110,11 @@ function UF.BuildRegions(f)
     f.ClassIcon = f:CreateTexture(nil, "OVERLAY")
     f.ClassIcon:SetTexture("Interface\\TargetingFrame\\UI-Classes-Circles")
     f.ClassIcon:Hide()
+    -- worn only by the square class icon, see showClassAtlas
+    f.ClassIconMask = f:CreateMaskTexture()
+    f.ClassIconMask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask",
+        "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    f.ClassIconMask:SetAllPoints(f.ClassIcon)
 
     -- Above the bars: where a skin whose art frames the bars (the client's
     -- flag carrier frame) puts that art and the texts over it.
@@ -120,6 +125,16 @@ function UF.BuildRegions(f)
     f.PvpIcon:Hide()
 
     f.classification = "normal"
+end
+
+local function maskClassIcon(f, on)
+    if on == (f.vfClassMasked == true) then return end
+    f.vfClassMasked = on
+    if on then
+        f.ClassIcon:AddMaskTexture(f.ClassIconMask)
+    else
+        f.ClassIcon:RemoveMaskTexture(f.ClassIconMask)
+    end
 end
 
 -- ------------------------------------------------------------ edit mode --
@@ -157,7 +172,8 @@ local function standIn(f)
     f.ThreatText:SetText("")
     f.ThreatGlow:Hide()
     local skin = f.skin
-    if skin and skin.classIconFallback and not f.vfClassCoords then
+    if skin and skin.classIconFallback and not f.vfClassKind then
+        maskClassIcon(f, false)
         f.ClassIcon:SetTexture(skin.classIconFallback)
         f.ClassIcon:SetTexCoord(0, 1, 0, 1)
         f.ClassIcon:Show()
@@ -527,63 +543,73 @@ end
 
 local CLASS_CIRCLES = "Interface\\TargetingFrame\\UI-Classes-Circles"
 
--- The client's carrier frame: a carrier is always a player, and out of sight
--- UnitIsPlayer answers false, so the class is taken whenever it is readable
--- and kept; never known yet, the question-mark portrait stands in the ring.
--- Second source when UnitClass is not readable (identity is restricted for
--- enemy players): the client's own carrier frame, only scaled away, still
--- sets its class circle from secure code (Deprecated_ArenaUI UpdatePlayer).
--- Its coordinates are read, never written; 0,1,0,1 is its question mark.
-local function clientCarrierCoords(unit)
-    local id = unit:match("^arena(%d)$")
-    local cf = id and _G["ArenaEnemyMatchFrame" .. id]
-    local p = cf and cf.classPortrait
-    if not (p and p.GetTexCoord) then return nil end
-    local l, t, _, b, r = p:GetTexCoord()
-    if not (ns.CanRead(l) and ns.CanRead(t) and ns.CanRead(b) and ns.CanRead(r)) then return nil end
-    if type(l) ~= "number" or type(t) ~= "number" or type(b) ~= "number" or type(r) ~= "number" then return nil end
-    if l == 0 and r == 1 and t == 0 and b == 1 then return nil end
-    return { l, r, t, b }
+-- The class circle from a class that can be read.
+local function showClassCoords(f, coords)
+    maskClassIcon(f, false)
+    f.ClassIcon:SetTexture(CLASS_CIRCLES)
+    f.ClassIcon:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
+    f.ClassIcon:Show()
 end
 
+-- The class of an enemy player is secret (SecretWhenUnitIdentityRestricted;
+-- the name is not, in PvP). The token may still be put into a string, and
+-- SetAtlas takes the secret string: the client draws the class icon and
+-- nothing here learns which one it is. The name is the one the client builds
+-- itself (GetClassAtlas). That icon is square, so it wears a round mask.
+local function showClassAtlas(f, atlas)
+    -- the last argument drops the coordinates a class circle left behind
+    f.ClassIcon:SetAtlas(atlas, false, nil, true)
+    maskClassIcon(f, true)
+    f.ClassIcon:Show()
+end
+
+function UF.ForgetCarrier(f)
+    f.vfClassKind, f.vfClassCoords, f.vfClassAtlas, f.vfFaction = nil, nil, nil, nil
+end
+
+-- A carrier is always a player, and out of sight UnitIsPlayer answers false
+-- and the class may be gone, so the last answer is kept until the slot is
+-- cleared. vfClassKind says what is kept ("coords" / "atlas"): the atlas
+-- name may be secret, so it is never tested itself. Never known yet, the
+-- question-mark portrait stands in the ring.
 local function paintCarrierClass(f, skin)
     local _, token = UnitClass(f.unit)
-    if ns.CanRead(token) and type(token) == "string" and CLASS_ICON_TCOORDS
-        and CLASS_ICON_TCOORDS[token] then
-        f.vfClassToken = token
-        f.vfClassCoords = CLASS_ICON_TCOORDS[token]
-    else
-        f.vfClassCoords = clientCarrierCoords(f.unit) or f.vfClassCoords
+    if ns.CanRead(token) then
+        local c = type(token) == "string" and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[token]
+        if c then f.vfClassKind, f.vfClassCoords = "coords", c end
+    elseif type(token) == "string" then
+        f.vfClassKind, f.vfClassAtlas = "atlas", string.format("classicon-%s", token)
     end
-    local c = f.vfClassCoords
-    if c then
-        f.ClassIcon:SetTexture(CLASS_CIRCLES)
-        f.ClassIcon:SetTexCoord(c[1], c[2], c[3], c[4])
-    else
+    if f.vfClassKind == "coords" then
+        showClassCoords(f, f.vfClassCoords)
+    elseif f.vfClassKind == "atlas" then
+        showClassAtlas(f, f.vfClassAtlas)
+    elseif skin.classIconFallback then
+        maskClassIcon(f, false)
         f.ClassIcon:SetTexture(skin.classIconFallback)
         f.ClassIcon:SetTexCoord(0, 1, 0, 1)
+        f.ClassIcon:Show()
+    else
+        f.ClassIcon:Hide()
     end
-    f.ClassIcon:Show()
 end
 
 local function paintClassIcon(f)
     local skin = f.skin
-    if skin and skin.classIcon and skin.classIconFallback then
+    if not (skin and skin.classIcon) then
+        f.ClassIcon:Hide()
+        return
+    end
+    if f.isArena then
         paintCarrierClass(f, skin)
         return
     end
-    f.ClassIcon:SetTexture(CLASS_CIRCLES)
     local _, token = UnitClass(f.unit)
     -- CanRead before anything else: `token and ...` is a boolean test, and on a
     -- secret token that throws before the gate behind it is ever reached.
     local coords = ns.CanRead(token) and token and UnitIsPlayer(f.unit)
         and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[token]
-    if coords and f.skin and f.skin.classIcon then
-        f.ClassIcon:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
-        f.ClassIcon:Show()
-    else
-        f.ClassIcon:Hide()
-    end
+    if coords then showClassCoords(f, coords) else f.ClassIcon:Hide() end
 end
 
 -- The faction badge beside the client's carrier frame. Kept when the
@@ -633,6 +659,16 @@ end
 
 -- ------------------------------------------------------------------ events --
 
+-- A carrier can be known before its name and class are: both come with the
+-- name update, as in the client's own carrier frame.
+local function paintIdentity(f)
+    paintName(f)
+    if f.isArena then
+        paintClassIcon(f)
+        paintFaction(f)
+    end
+end
+
 -- Own event frame per unit frame with RegisterUnitEvent, so the client
 -- filters delivery C-side and UNIT_HEALTH of thirty raid members never
 -- reaches this handler. UNIT_HEALTH / UNIT_POWER_UPDATE are the hottest
@@ -643,7 +679,7 @@ local CHANNEL = {
     UNIT_POWER_UPDATE            = paintPower,
     UNIT_MAXPOWER                = paintPower,
     UNIT_DISPLAYPOWER            = paintPower,
-    UNIT_NAME_UPDATE             = paintName,
+    UNIT_NAME_UPDATE             = paintIdentity,
     UNIT_LEVEL                   = paintLevel,
     UNIT_FACTION                 = paintName,
     UNIT_CLASSIFICATION_CHANGED  = paintClassification,
@@ -672,7 +708,7 @@ local function onGlobalEvent(ev, event, unit, reason)
         if ns.CanRead(reason) and type(reason) == "string" then
             arenaState[unit] = reason ~= "cleared" and reason or nil
             -- the slot is free: the next carrier in it brings its own class
-            if reason == "cleared" then f.vfClassToken, f.vfClassCoords, f.vfFaction = nil, nil, nil end
+            if reason == "cleared" then UF.ForgetCarrier(f) end
         end
     end
     if f.isArena then
@@ -680,11 +716,6 @@ local function onGlobalEvent(ev, event, unit, reason)
             arenaShow(f)
         else
             arenaAlpha(f)
-        end
-        -- the client's own carrier frame answers the same event, maybe after
-        -- us: its class circle is read once more on the next frame
-        if f.skin and f.skin.classIconFallback then
-            C_Timer.After(0, function() paintClassIcon(f) end)
         end
     end
     UF.Paint(f)
@@ -804,7 +835,8 @@ arenaShow = function(f)
     end
     if not inBattleground() then
         wipe(arenaState)
-        f.vfClassToken, f.vfClassCoords, f.vfFaction, f.vfUnseen = nil, nil, nil, nil
+        UF.ForgetCarrier(f)
+        f.vfUnseen = nil
     end
     f:SetShown(inBattleground())
     arenaAlpha(f)

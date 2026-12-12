@@ -115,7 +115,7 @@ jemand ohne den Code prüfen kann.
 | F-103 | Schattenschutz-Erinnerung prüft auch die Gruppe; Klick wirkt Gebet oder Einzelzauber auf den, dem er fehlt | Erinnerungen | gebaut | – |
 | F-104 | Flaggenträger im Schlachtfeld als eigene Rahmen: im Edit Mode verschiebbar, im Modern-Look, Klick nimmt ins Ziel | Einheitenrahmen | gebaut | – |
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
-| F-106 | Rote Fehlermeldungen ausblenden: nur Abklingzeit/Ressourcen/Reichweite oder alle | Komfort | gebaut | – |
+| F-109 | Rote Fehlermeldungen ausblenden: nur Abklingzeit/Ressourcen/Reichweite oder alle | Komfort | gebaut | – |
 | F-106 | Goldprüfung: Verbrauchsgüter und Ruhestein in der Spielspur, Kleingedrucktes unter den Kacheln, eigene Charaktere | Komfort | gebaut | – |
 | F-107 | Händlerfenster: Suchfeld über alle Seiten, Treffer als eigene Liste, aus der man kauft wie aus den Zellen des Spiels | Skins | gebaut | – |
 | F-108 | Schadensmesser: ein neues Fenster kommt an einen freien Platz neben den anderen, nie über eines | Schadensmesser | gebaut | – |
@@ -813,7 +813,7 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** jemand den Buff bekommt oder die Gruppe wechselt, **dann** verschwindet bzw. aktualisiert sich das Symbol sofort.
 
 ### F-104 Flaggenträger-Rahmen
-- Angenommen „Flaggenträger“ ist an (Standard), **wenn** im Schlachtfeld jemand eine Flagge trägt, **dann** erscheint statt des Rahmens des Spiels rechts unser eigener. Mit „Aussehen: Wie im Spiel“ (Standard) sieht er aus wie der des Spiels: Rahmengrafik des Spiels mit den Balken in ihren Fenstern (die Trennleiste und der Rand liegen über den Balken, nichts ragt heraus), Name in Gold darüber, grüner Lebensbalken und Mana/Energie/Wut darunter, rechts das runde Klassensymbol im Ring, daneben das Fraktionswappen; ist die Klasse nicht bekannt, steht das Fragezeichen-Porträt im Ring, nie ein leerer Ring; „Lebensprozent auf dem Balken“ schreibt die Prozent in den Lebensbalken (Standard aus). Mit „Aussehen: Modern“ ist er flach: Name in Klassenfarbe, Leben, Mana/Energie, Prozent, Klassensymbol daneben, mit allen Einstellungen des Modern-Rahmens. Der Rahmen des Spiels ist nicht mehr zu sehen und nicht mehr anklickbar.
+- Angenommen „Flaggenträger“ ist an (Standard), **wenn** im Schlachtfeld jemand eine Flagge trägt, **dann** erscheint statt des Rahmens des Spiels rechts unser eigener. Mit „Aussehen: Wie im Spiel“ (Standard) sieht er aus wie der des Spiels: Rahmengrafik des Spiels mit den Balken in ihren Fenstern (die Trennleiste und der Rand liegen über den Balken, nichts ragt heraus), Name in Gold darüber, grüner Lebensbalken und Mana/Energie/Wut darunter, rechts das runde Klassensymbol im Ring, daneben das Fraktionswappen; auch bei Gegnern, deren Klasse der Client vor Addons verbirgt, steht dort ihr Klassensymbol (rund, unter dem Ring); das Fragezeichen-Porträt steht nur, solange der Client selbst die Klasse nicht kennt, nie ein leerer Ring; „Lebensprozent auf dem Balken“ schreibt die Prozent in den Lebensbalken (Standard aus). Mit „Aussehen: Modern“ ist er flach: Name in Klassenfarbe, Leben, Mana/Energie, Prozent, Klassensymbol daneben, mit allen Einstellungen des Modern-Rahmens. Der Rahmen des Spiels ist nicht mehr zu sehen und nicht mehr anklickbar.
 - Angenommen der Träger ist außer Sicht (z. B. in seiner Basis), **dann** bleibt sein Rahmen stehen – bei „Wie im Spiel“ mit grauen Balken wie beim Spiel, bei „Modern“ halb durchsichtig; Klassensymbol und Wappen bleiben. Kommt er in Sicht, ist er wieder farbig bzw. voll da. Das gilt auch mitten im Kampf, ebenso ein neuer Träger, der im Kampf die Flagge aufnimmt. Wird die Flagge abgegeben oder fallen gelassen, verschwindet der Rahmen.
 - **Wenn** du auf unseren Rahmen klickst, **dann** hast du den Träger im Ziel – auch im Kampf; Rechtsklick öffnet sein Menü.
 - **Wenn** du den Edit Mode öffnest, **dann** steht dort „FLAG CARRIERS“ mit fünf Platzhaltern „Flaggenträger“; ziehen verschiebt die Spalte, die Stelle bleibt nach /reload.
@@ -827,13 +827,18 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** du das Fenster minimierst und über das Symbol an der Minikarte wieder öffnest, **dann** steht dort die richtige Restzeit.
 - **Wenn** du den Schalter ausmachst, **dann** verschwindet die Zeile sofort, auch aus einem offenen Fenster; sonst ändert sich am Fenster nichts.
 
-### F-106 Rote Fehlermeldungen ausblenden
+### F-109 Rote Fehlermeldungen ausblenden
 - Angenommen „Rote Fehlermeldungen“ steht auf „Abklingzeit und Ressourcen ausblenden“, **wenn** du eine Fähigkeit auf Abklingzeit drückst, ohne genug Wut/Mana/Energie zauberst oder ein Ziel außer Reichweite angreifst, **dann** erscheint keine rote Zeile in der Bildschirmmitte und keine Fehlerstimme.
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
 
 ## Offen
+
+- 2026-12-12 (F-104 Flaggenträger): Fragezeichen statt Klassensymbol bei einem
+  gegnerischen Träger (Bild des Spielers). Ursache nach Clientquellcode: `UnitClass` ist
+  für Gegner geheim, der Name im PvP nicht. Behoben über den geheimen Atlasnamen,
+  im Spiel noch NICHT bestätigt.
 
 - 2026-11-13 (Namensplaketten): fix built, NOT confirmed. Three screenshots
   -- a solid white block around the target's bar, debuff icons standing 14

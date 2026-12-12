@@ -355,17 +355,6 @@ These apply to every visible change, in every module.
   gap (or overlap after unscaling) until the client's next
   `ArenaEnemyFramesContainer:Update()`; calling it ourselves would run
   ManageFramePositions in our taint.
-
-## Classes (`Modules/Classes/`)
-
-One module, one tab per class (`CL.Register` in `Core.lua`; the tab order is
-the load order of the class files). Every tab shows on every character, the
-display runs only on a character of that class; a tab of another class says
-so at the top. A class's settings live in `db[<tab id>]`.
-
-Priest (`Priest.lua`): two arcs like brackets around the character, moved and
-scaled together as one mover (`classes_priest`).
-
   Two looks (`arena.modern.look`): `game` (default) is the constant skin
   `UF.CarrierSkin` -- the client's ArenaEnemyMatchFrameTemplate numbers
   (112x32, art `UI-ArenaTargetingFrame` 102x32 at 0,-2, bars 70x8 at 2,-12
@@ -377,10 +366,26 @@ scaled together as one mover (`classes_priest`).
   2 px): `artAbove` moves Art and the text slots onto `f.ArtHost` (level +3),
   out of combat in ApplySkin only. In a fight only colours, alpha and
   textures change: out of sight greys the bars (`greyUnseen`), class and
-  faction are kept when unreadable. Class from UnitClass, else from the
-  client's scaled-away `ArenaEnemyMatchFrameN.classPortrait:GetTexCoord()`
-  (set by its secure code; read one frame after ARENA_OPPONENT_UPDATE),
-  else TempPortrait. "cleared" and leaving the battleground forget both.
+  faction are kept when unreadable. Class: a
+  readable `UnitClass` token gives the class circle; for an enemy the token
+  is secret (the name is not, in PvP), so `"classicon-" .. token` goes
+  unread into `SetAtlas` (both take secrets; it is the client's own
+  GetClassAtlas name) under a round mask; nil keeps the last answer, and
+  TempPortrait shows only while nothing was ever known. The coordinates of
+  the client's scaled-away carrier frame were no usable second source
+  (question mark in play, 2026-12-12). UNIT_NAME_UPDATE repaints class and
+  badge too. "cleared" and leaving the battleground forget both.
+
+## Classes (`Modules/Classes/`)
+
+One module, one tab per class (`CL.Register` in `Core.lua`; the tab order is
+the load order of the class files). Every tab shows on every character, the
+display runs only on a character of that class; a tab of another class says
+so at the top. A class's settings live in `db[<tab id>]`.
+
+Priest (`Priest.lua`): two arcs like brackets around the character, moved and
+scaled together as one mover (`classes_priest`).
+
 - **Shield arc, right.** The absorb left (`UnitGetTotalAbsorbs`) is secret, in
   and out of combat. Each segment is a StatusBar of its own with the range
   `threshold + 0.99 .. threshold + 1`, handed the secret; absorbs are whole
@@ -594,7 +599,7 @@ scaled together as one mover (`classes_priest`).
   read as ms). The text frame sits **one strata above** the window: it is
   `toplevel`, the client raises it and its translucent border after OnShow,
   so a frame level in its own strata ends up under the dark ground.
-- **Red error lines** (F-106, `Errors.lua`, `errors.mode` show/cooldown/all,
+- **Red error lines** (F-109, `Errors.lua`, `errors.mode` show/cooldown/all,
   default show): "cooldown" calls the client's own
   `UIErrorsFrame:SetMessageTypeEnabled(LE_GAME_ERR_*, false)` for the
   cooldown, power and range types (the retail blacklist, which Forever's
