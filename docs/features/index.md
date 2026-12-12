@@ -116,6 +116,7 @@ jemand ohne den Code prüfen kann.
 | F-104 | Flaggenträger im Schlachtfeld als eigene Rahmen: im Edit Mode verschiebbar, im Modern-Look, Klick nimmt ins Ziel | Einheitenrahmen | gebaut | – |
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
 | F-109 | Rote Fehlermeldungen ausblenden: nur Abklingzeit/Ressourcen/Reichweite oder alle | Komfort | gebaut | – |
+| F-110 | Upgrade-Pfeil bewertet Ausrüstung für Schattenpriester; Zauberstäbe am Distanzplatz verglichen | Taschen | gebaut | – |
 | F-106 | Goldprüfung: Verbrauchsgüter und Ruhestein in der Spielspur, Kleingedrucktes unter den Kacheln, eigene Charaktere | Komfort | gebaut | – |
 | F-107 | Händlerfenster: Suchfeld über alle Seiten, Treffer als eigene Liste, aus der man kauft wie aus den Zellen des Spiels | Skins | gebaut | – |
 | F-108 | Schadensmesser: ein neues Fenster kommt an einen freien Platz neben den anderen, nie über eines | Schadensmesser | gebaut | – |
@@ -832,6 +833,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-110 Upgrade-Pfeil für Schattenpriester
+- Angenommen du spielst einen Priester mit den meisten Talentpunkten in Schatten und „Ausrüstung für Schatten bewerten“ steht auf „Automatisch“ (Standard), **wenn** ein Teil mit mehr Zaubermacht, Schattenschaden oder Treffer in der Tasche liegt als das angelegte, **dann** trägt es den grünen Pfeil, auch bei niedrigerer Gegenstandsstufe.
+- **Dann** bekommt ein Teil mit reiner Heilung keinen Pfeil gegen ein Teil mit Schattenschaden, auch bei höherer Gegenstandsstufe.
+- **Wenn** ein Zauberstab in der Tasche liegt, **dann** wird er mit dem angelegten Zauberstab verglichen, nicht mit der Waffenhand (gilt für jede Klasse und jede Distanzwaffe).
+- **Wenn** du auf „Aus“ stellst, **dann** gelten sofort wieder die allgemeinen Regeln. Andere Klassen sehen die Einstellung nicht.
 
 ## Offen
 

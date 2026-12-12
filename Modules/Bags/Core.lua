@@ -110,6 +110,7 @@ local mod = ns:RegisterModule("bags", {
         -- fade what is of no use at the merchant, mailbox, trade, auction house
         contextFade    = true,
         showUpgrades   = true,
+        upgradeShadow  = "auto",    -- priests: weigh for shadow ("auto" by talents, "always", "off")
         -- which corner of the icon each mark sits in (Slots.lua)
         cornerLevel    = "TOPLEFT",
         cornerPin      = "TOPRIGHT",
@@ -338,6 +339,13 @@ function mod:OnEnable()
         Bags.Items.ForgetWorn()
         Bags.Repaint()
     end)
+    local function specChanged()
+        Bags.Shadow.ForgetSpec()
+        if Bags.Shadow.IsPriest() then Bags.Repaint() end
+    end
+    self:RegisterEvent("TRAIT_CONFIG_UPDATED", specChanged)
+    self:RegisterEvent("PLAYER_TALENT_UPDATE", specChanged)
+    self:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED", specChanged)
     self:RegisterEvent("PLAYER_LEVEL_UP", function()
         Bags.Items.ForgetWorn()
         Bags.Repaint()

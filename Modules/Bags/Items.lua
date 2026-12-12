@@ -121,7 +121,7 @@ end
 -- Where an equip location is worn. Two slots for rings, trinkets and a
 -- one-hand weapon: the bag item is an upgrade when it beats the WEAKER of the
 -- two, because that is the one it would replace.
-local MAIN, OFF = 16, 17
+local MAIN, OFF, RANGED_SLOT = 16, 17, 18
 local POOR = Enum.ItemQuality and Enum.ItemQuality.Poor or 0
 local WORN = {
     INVTYPE_HEAD = { 1 }, INVTYPE_NECK = { 2 }, INVTYPE_SHOULDER = { 3 },
@@ -134,8 +134,8 @@ local WORN = {
     INVTYPE_HOLDABLE = { OFF }, INVTYPE_SHIELD = { OFF },
 }
 
--- This client has no ranged slot of its own: a bow, a wand or a gun is worn
--- in the main hand.
+-- A bow, a wand or a gun has a slot of its own on this client's character
+-- sheet; the client says whether it shows it.
 local RANGED = {
     INVTYPE_RANGED = true, INVTYPE_RANGEDRIGHT = true,
     INVTYPE_THROWN = true, INVTYPE_RELIC = true,
@@ -152,7 +152,9 @@ end
 -- be worn at all: not beside a two-hander, and a one-hand weapon goes there
 -- only for a character that can wield two.
 local function slotsFor(loc)
-    if RANGED[loc] then return { MAIN } end
+    if RANGED[loc] then
+        return { C_PaperDollInfo.IsRangedSlotShown() and RANGED_SLOT or MAIN }
+    end
     if loc == "INVTYPE_WEAPON" then
         if CanDualWield() and not mainIsTwoHanded() then return { MAIN, OFF } end
         return { MAIN }
@@ -272,6 +274,7 @@ end
 -- level decides, but only while the piece does not lose more than it gains.
 -- A poor (grey) item is never an upgrade over something worn: it has neither
 -- attributes nor effects (the player, 2026-11-12).
+-- For a shadow priest the shadow score decides first (ShadowGear.lua).
 function Items.IsUpgrade(bagID, slotID, info)
     if not (info and type(info.itemID) == "number") then return false end
     local loc = Items.EquipLoc(info)
@@ -290,12 +293,22 @@ function Items.IsUpgrade(bagID, slotID, info)
     -- the main hand alone is the honest guess the data allows.
     local mine = stats(info.hyperlink or C_Container.GetContainerItemLink(bagID, slotID))
     local poor = info.quality == POOR
+    local shadow = Bags.Shadow.Active()
     for _, invSlot in ipairs(targets) do
         local w = wornLevel(invSlot)
         if w == false then return true end
         if not poor then
-            local verdict, worse = statVerdict(mine, stats(GetInventoryItemLink("player", invSlot)))
-            if verdict > 0 or (verdict == 0 and not worse and level > w) then return true end
+            local old = stats(GetInventoryItemLink("player", invSlot))
+            local better
+            if shadow then
+                local off = loc == "INVTYPE_2HWEAPON" and stats(GetInventoryItemLink("player", OFF)) or nil
+                better = Bags.Shadow.Better(mine, old, off, RANGED[loc], loc == "INVTYPE_TRINKET")
+            end
+            if better == nil then
+                local verdict, worse = statVerdict(mine, old)
+                better = verdict > 0 or (verdict == 0 and not worse and level > w)
+            end
+            if better then return true end
         end
     end
     return false

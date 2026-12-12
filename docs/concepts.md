@@ -157,8 +157,21 @@ These apply to every visible change, in every module.
   aside). A poor (grey) item never gets the arrow over something worn — the
   player's rule, 2026-11-12, after a grey dagger was marked better than a
   blue caster mace with three effects. An empty slot always gets it. No
-  class or spec weights: weapon damage counts for a caster too, the sum rule
-  keeps it from outweighing real stats.
+  class or spec weights here: weapon damage counts for a caster too, the sum
+  rule keeps it from outweighing real stats. One exception, next point.
+  Ranged weapons, wands and relics compare with slot 18 while
+  `C_PaperDollInfo.IsRangedSlotShown()` (until 2026-12-12 wrongly the main hand).
+- **Shadow rating** (F-110, `ShadowGear.lua`, `upgradeShadow` auto / always /
+  off; priests only): the arrow asks `Shadow.Better` first. Score in points of
+  spell damage from `C_Item.GetItemStats`; in build 71346 only five items
+  carry spell damage or healing as an effect instead, so no tooltip text is
+  parsed. Weights per level bracket are the player's own (from his gear
+  planner, raid set at 60), no list of items. Hit counts up to 6 % (16 % at
+  60) without the piece coming off. A two-hander is set against main AND off
+  hand. nil (no caster value, or a trinket that is all effect) falls back to
+  the rule above. Auto = most talent points in tree 3 of
+  `C_SpecializationInfo.GetSpecializationInfo` (7th return); 0 points is not
+  cached, the talents may not be loaded yet.
 - **Bags full helper** (`FullHelper.lua`, `fullHelper`): only on the
   client's "Inventory is full" while looting, looked at again 0.25 s later
   (a stack may have taken it, the QoL junk discard may have made room). Only

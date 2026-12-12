@@ -817,6 +817,8 @@ ns:RegisterLocale("frFR", {
     ["Icon corners"] = "Coins de l'icône",
     ["Show upgrade arrows"] = "Afficher les flèches d'amélioration",
     ["A green arrow on gear with a higher item level than what you wear in that slot, if this character can wear it now."] = "Une flèche verte sur l'équipement dont le niveau d'objet est supérieur à celui que vous portez à cet emplacement, si ce personnage peut le porter maintenant.",
+    ["Rate gear for Shadow"] = "Évaluer l'équipement pour Ombre",
+    ["The upgrade arrow then goes by what a shadow priest gains: spell power, shadow damage, hit, crit, haste and mana, weighted for your level. \"Automatic\" does so while most of your talent points are in Shadow."] = "La flèche d'amélioration suit alors ce qui profite à un prêtre Ombre : puissance des sorts, dégâts d'Ombre, toucher, critique, hâte et mana, pondérés selon votre niveau. « Automatique » le fait tant que la plupart de vos points de talent sont en Ombre.",
     ["Upgrade arrow"] = "Flèche d'amélioration",
     ["Item level"] = "Niveau d'objet",
     ["Pin"] = "Épingle",

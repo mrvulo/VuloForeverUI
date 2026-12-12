@@ -239,7 +239,7 @@ local function bagsPage()
             { value = "BOTTOMRIGHT", text = L["Bottom right"] },
         }, { disabled = disabled })
     end
-    local corners = section(L["Icon corners"], {
+    local cornerRows = {
         toggle("showUpgrades", L["Show upgrade arrows"],
             L["A green arrow on gear with a higher item level than what you wear in that slot, if this character can wear it now."]),
         corner("cornerUpgrade", L["Upgrade arrow"], function() return not d.showUpgrades end),
@@ -248,7 +248,16 @@ local function bagsPage()
         corner("cornerBind", L["BoE"], function() return not d.showBindTags end),
         corner("cornerSet", L["Set names"], function() return not d.showSetNames end),
         corner("cornerJunk", L["Junk C"], function() return d.markJunk == false end),
-    })
+    }
+    if Bags.Shadow.IsPriest() then
+        table.insert(cornerRows, 3, dropdown("upgradeShadow", L["Rate gear for Shadow"], {
+            { value = "auto",   text = L["Automatic"] },
+            { value = "always", text = L["Always"] },
+            { value = "off",    text = L["Off"] },
+        }, { disabled = function() return not d.showUpgrades end,
+             tooltip = L["The upgrade arrow then goes by what a shadow priest gains: spell power, shadow damage, hit, crit, haste and mana, weighted for your level. \"Automatic\" does so while most of your talent points are in Shadow."] }))
+    end
+    local corners = section(L["Icon corners"], cornerRows)
 
     -- The view first, on its own: which way the window lays the bags out is the
     -- first thing anyone looks for, and inside the display list it was lost

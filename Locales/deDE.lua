@@ -817,6 +817,8 @@ ns:RegisterLocale("deDE", {
     ["Icon corners"] = "Icon-Ecken",
     ["Show upgrade arrows"] = "Upgrade-Pfeile anzeigen",
     ["A green arrow on gear with a higher item level than what you wear in that slot, if this character can wear it now."] = "Ein grüner Pfeil auf Ausrüstung mit höherer Gegenstandsstufe als der, die du an diesem Platz trägst – wenn dieser Charakter sie jetzt tragen kann.",
+    ["Rate gear for Shadow"] = "Ausrüstung für Schatten bewerten",
+    ["The upgrade arrow then goes by what a shadow priest gains: spell power, shadow damage, hit, crit, haste and mana, weighted for your level. \"Automatic\" does so while most of your talent points are in Shadow."] = "Der Upgrade-Pfeil richtet sich dann danach, was einem Schattenpriester etwas bringt: Zaubermacht, Schattenschaden, Treffer, kritische Treffer, Tempo und Mana, gewichtet für deine Stufe. „Automatisch“ macht das, solange die meisten deiner Talentpunkte in Schatten stecken.",
     ["Upgrade arrow"] = "Upgrade-Pfeil",
     ["Item level"] = "Gegenstandsstufe",
     ["Pin"] = "Pin",

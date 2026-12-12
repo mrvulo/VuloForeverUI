@@ -812,6 +812,8 @@ ns:RegisterLocale("ptBR", {
     ["Icon corners"] = "Cantos do ícone",
     ["Show upgrade arrows"] = "Mostrar setas de melhoria",
     ["A green arrow on gear with a higher item level than what you wear in that slot, if this character can wear it now."] = "Uma seta verde em equipamentos com nível de item maior que o do que você usa naquele espaço, se este personagem puder equipá-lo agora.",
+    ["Rate gear for Shadow"] = "Avaliar equipamento para Sombra",
+    ["The upgrade arrow then goes by what a shadow priest gains: spell power, shadow damage, hit, crit, haste and mana, weighted for your level. \"Automatic\" does so while most of your talent points are in Shadow."] = "A seta de melhoria segue então o que beneficia um sacerdote de Sombra: poder mágico, dano de Sombra, acerto, crítico, aceleração e mana, ponderados pelo seu nível. \"Automático\" faz isso enquanto a maioria dos seus pontos de talento estiver em Sombra.",
     ["Upgrade arrow"] = "Seta de melhoria",
     ["Item level"] = "Nível do item",
     ["Pin"] = "Fixar",

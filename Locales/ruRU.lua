@@ -817,6 +817,8 @@ ns:RegisterLocale("ruRU", {
     ["Icon corners"] = "Углы значков",
     ["Show upgrade arrows"] = "Показывать стрелки улучшения",
     ["A green arrow on gear with a higher item level than what you wear in that slot, if this character can wear it now."] = "Зеленая стрелка на экипировке с уровнем предмета выше, чем у надетой в эту ячейку, если персонаж может ее надеть.",
+    ["Rate gear for Shadow"] = "Оценивать экипировку для Тьмы",
+    ["The upgrade arrow then goes by what a shadow priest gains: spell power, shadow damage, hit, crit, haste and mana, weighted for your level. \"Automatic\" does so while most of your talent points are in Shadow."] = "Стрелка улучшения тогда учитывает то, что полезно жрецу Тьмы: силу заклинаний, урон от темной магии, меткость, критический удар, скорость и ману с весами для вашего уровня. «Автоматически» работает, пока большинство очков талантов вложено в Тьму.",
     ["Upgrade arrow"] = "Стрелка улучшения",
     ["Item level"] = "Уровень предмета",
     ["Pin"] = "Закрепить",
