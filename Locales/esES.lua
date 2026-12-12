@@ -2008,7 +2008,6 @@ local T = {
     ["Spirit"] = "Espíritu",
     ["Shadow"] = "Sombras",
     ["Mark"] = "Marca",
-    ["Omen"] = "Presagio",
     ["Thorns"] = "Espinas",
     ["Shield"] = "Escudo",
     ["Aura"] = "Aura",

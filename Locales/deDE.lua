@@ -2008,7 +2008,6 @@ ns:RegisterLocale("deDE", {
     ["Spirit"] = "Willenskraft",
     ["Shadow"] = "Schatten",
     ["Mark"] = "Mal",
-    ["Omen"] = "Omen",
     ["Thorns"] = "Dornen",
     ["Shield"] = "Schild",
     ["Aura"] = "Aura",

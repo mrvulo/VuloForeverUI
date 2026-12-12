@@ -31,8 +31,8 @@ R.BUFFS = {
           tip = "Checks your group too (your own subgroup in a raid). A click casts the prayer when two or more need it, otherwise the single spell on whoever is missing it." },
     },
     DRUID = {
+        -- No Omen of Clarity: it is passive on this client, always on.
         { key = "wild",   short = "Mark",   ids = { 1126, 21849 }, cast = { 1126 } },
-        { key = "omen",   short = "Omen",   ids = { 16864 }, cast = { 16864 } },
         { key = "thorns", short = "Thorns", ids = { 467 },   cast = { 467 }, on = false },
     },
     WARLOCK = {

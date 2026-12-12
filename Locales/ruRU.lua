@@ -2008,7 +2008,6 @@ ns:RegisterLocale("ruRU", {
     ["Spirit"] = "Дух",
     ["Shadow"] = "Тьма",
     ["Mark"] = "Знак",
-    ["Omen"] = "Предвестие",
     ["Thorns"] = "Шипы",
     ["Shield"] = "Щит",
     ["Aura"] = "Аура",

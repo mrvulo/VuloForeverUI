@@ -1971,7 +1971,6 @@ ns:RegisterLocale("ptBR", {
     ["Spirit"] = "Espírito",
     ["Shadow"] = "Sombra",
     ["Mark"] = "Marca",
-    ["Omen"] = "Presságio",
     ["Thorns"] = "Espinhos",
     ["Shield"] = "Escudo",
     ["Aura"] = "Aura",

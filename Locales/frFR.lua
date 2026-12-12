@@ -2008,7 +2008,6 @@ ns:RegisterLocale("frFR", {
     ["Spirit"] = "Esprit",
     ["Shadow"] = "Ombre",
     ["Mark"] = "Marque",
-    ["Omen"] = "Présage",
     ["Thorns"] = "Épines",
     ["Shield"] = "Bouclier",
     ["Aura"] = "Aura",

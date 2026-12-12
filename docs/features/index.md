@@ -842,6 +842,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 
 ## Offen
 
+- 2026-12-12 (Erinnerungen): „Omen“ stand beim Druiden dauerhaft als fehlend in der Leiste
+  (Bild des Spielers). Ursache: Omen der Klarsicht ist in Forever passiv (Spieldaten Build
+  71346). Eintrag entfernt. Zu prüfen: **Angenommen** du spielst einen Druiden mit Omen der
+  Klarsicht, **dann** steht es weder in der Leiste noch in den Optionen noch unter „Mögliche
+  Buffs“; Mal der Wildnis und Dornen erinnern wie bisher. Im Spiel noch NICHT bestätigt.
+
 - 2026-12-12 (F-104 Flaggenträger): Fragezeichen statt Klassensymbol bei einem
   gegnerischen Träger (Bild des Spielers). Ursache nach Clientquellcode: `UnitClass` ist
   für Gegner geheim, der Name im PvP nicht. Behoben über den geheimen Atlasnamen,
