@@ -395,10 +395,13 @@ local function setup(frame, unit)
         ctx.QuestIcon:SetPoint("TOP", 32, -16)
     end)
 
+    -- ComboFrame is a 1 x 1 point here, and the client lays the five points on
+    -- a circle of 39.6 around it (Camelot/ComboFrame.lua: radius 66 at scale
+    -- 0.6). Centred on our portrait that runs just outside the classic ring.
     if frame == _G.TargetFrame and _G.ComboFrame then
         Classic.Layout("target.setup.combo", function()
             _G.ComboFrame:ClearAllPoints()
-            _G.ComboFrame:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -24, -13)
+            _G.ComboFrame:SetPoint("CENTER", container.Portrait, "CENTER", 0, 0)
         end)
     end
 

@@ -842,6 +842,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 
 ## Offen
 
+- 2026-12-12 (Einheitenrahmen, klassischer Stil): Combopunkte schwebten rechts oben neben dem
+  Ziel-Porträt (Bild des Spielers). Ursache: fester Eckpunkt statt Porträtmitte; der Client legt
+  die Punkte als Kreisbogen um einen 1 x 1 großen Rahmen. Zu prüfen: **Angenommen** der
+  klassische Stil ist an, **wenn** du Combopunkte auf dem Ziel hast, **dann** liegen alle fünf
+  als Bogen direkt am rechten oberen Rand des Porträtrings. Im Spiel noch NICHT bestätigt.
+
 - 2026-12-12 (Erinnerungen): „Omen“ stand beim Druiden dauerhaft als fehlend in der Leiste
   (Bild des Spielers). Ursache: Omen der Klarsicht ist in Forever passiv (Spieldaten Build
   71346). Eintrag entfernt. Zu prüfen: **Angenommen** du spielst einen Druiden mit Omen der
