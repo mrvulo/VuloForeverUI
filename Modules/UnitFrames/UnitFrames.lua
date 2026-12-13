@@ -93,6 +93,8 @@ local mod = ns:RegisterModule("unitframes", {
         classicStatusText = true,      -- Classic: Blizzard's bar text, always on, percent + value
         classicClassIcon  = true,      -- Classic: ringed class badge on the target portrait
         dispelGlow        = true,      -- on an enemy target the buffs you can dispel glow (DispelGlow.lua)
+        dispelGlowMagic   = { r = 0.20, g = 0.60, b = 1.00 },    -- ... in the colour of their type
+        dispelGlowEnrage  = { r = 1.00, g = 0.30, b = 0.10 },
         player       = { enabled = true, x = -260, y = -180, scale = 1, modern = unitDefaults("player") },
         target       = { enabled = true, x =  260, y = -180, scale = 1, modern = unitDefaults("target") },
         focus        = { enabled = false, x = -480, y =  -60, scale = 1, modern = unitDefaults("focus") },
@@ -466,12 +468,18 @@ function mod:GetOptions()
 
     items[#items + 1] = { type = "header", text = L["Target buffs"] }
     items[#items + 1] = { type = "toggle", label = L["Buffs you can dispel glow"],
-        tooltip = L["On an enemy target, the buffs you can take off (Purge, Dispel Magic, Devour Magic, Tranquilizing Shot, Soothe Animal) glow. All other buffs stay as they are, and friendly targets are not changed. Only for characters who know one of these spells, not in the Modern style."],
+        tooltip = L["On an enemy target, the buffs you can take off (Purge, Dispel Magic, Devour Magic, Tranquilizing Shot, Shield Slam) glow in the color of their type. All other buffs stay as they are, and friendly targets are not changed. Only for characters who know one of these spells, not in the Modern style."],
         get = function() return mod.db.dispelGlow ~= false end,
         set = function(_, v)
             mod.db.dispelGlow = v
             if UF.DispelGlow then UF.DispelGlow.Refresh() end
+            if ns.UI.RefreshDisabledRows then ns.UI.RefreshDisabledRows() end
         end }
+    local glowRows = ns.OptionRows(function() return mod.db end,
+        function() if UF.DispelGlow then UF.DispelGlow.Recolor() end end)
+    local glowOff = { disabled = function() return mod.db.dispelGlow == false end }
+    items[#items + 1] = glowRows.color("dispelGlowMagic", L["Magic"], glowOff)
+    items[#items + 1] = glowRows.color("dispelGlowEnrage", L["Enrage"], glowOff)
 
     -- Modern lists the flag carriers in its unit picker; the other styles
     -- show their rows here, because the carriers are ours in every style.

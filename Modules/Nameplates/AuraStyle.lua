@@ -41,10 +41,10 @@ local MAGIC_SPELLS = {
     527, 988,                           -- Dispel Magic
 }
 local MAGIC_PET_SPELLS = { 19505, 19731, 19734, 19736 }   -- Devour Magic
-local ENRAGE_SPELLS = {
-    19801,                              -- Tranquilizing Shot
-    2908, 8955, 9901,                   -- Soothe Animal
-}
+local SHIELD_SPELLS = { 23922, 23923, 23924, 23925 }      -- Shield Slam, a chance to dispel
+-- Soothe Animal is not here: on this client it only shortens the distance a
+-- beast notices you from (SpellEffect, build 71346), it takes nothing off.
+local ENRAGE_SPELLS = { 19801, 1218134 }                  -- Tranquilizing Shot
 
 local function knows(ids, bank)
     for _, id in ipairs(ids) do
@@ -56,18 +56,67 @@ local function knows(ids, bank)
     return false
 end
 
-local canMagic, canEnrage = false, false
+-- The spell alone is not enough for two of them: Shield Slam needs a shield
+-- in the off hand, Tranquilizing Shot a bow, gun or crossbow.
+local RANGED_SLOT = 18
+local function wears(slot, class, ...)
+    local id = GetInventoryItemID("player", slot)
+    if not id then return false end
+    local _, _, _, _, _, classID, subID = C_Item.GetItemInfoInstant(id)
+    if classID ~= class then return false end
+    for i = 1, select("#", ...) do
+        if subID == (select(i, ...)) then return true end
+    end
+    return false
+end
+
+local function petReady()
+    local there, dead = UnitExists("pet"), UnitIsDeadOrGhost("pet")
+    if ns.CanRead(there) and not there then return false end
+    return not (ns.CanRead(dead) and dead)
+end
+
+-- kind: what this character takes off an enemy, "magic", "enrage" or nil --
+-- no class has both. ready: it can do so right now, with what it wears.
+local kind, ready
 
 function Style.RefreshDispel()
     local pet = Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Pet
-    canMagic = knows(MAGIC_SPELLS) or (pet and knows(MAGIC_PET_SPELLS, pet)) or false
-    canEnrage = knows(ENRAGE_SPELLS)
+    if knows(MAGIC_SPELLS) then
+        kind, ready = "magic", true
+    elseif pet and knows(MAGIC_PET_SPELLS, pet) then
+        kind, ready = "magic", petReady()
+    elseif knows(SHIELD_SPELLS) then
+        kind, ready = "magic", wears(INVSLOT_OFFHAND or 17, Enum.ItemClass.Armor, Enum.ItemArmorSubclass.Shield)
+    elseif knows(ENRAGE_SPELLS) then
+        local W = Enum.ItemWeaponSubclass
+        kind, ready = "enrage", wears(RANGED_SLOT, Enum.ItemClass.Weapon, W.Bows, W.Guns, W.Crossbow)
+    else
+        kind, ready = nil, false
+    end
 end
 
--- One answer for both kinds: we never learn WHICH kind an aura is, the engine
--- matches each buff against what this character can take off. So all that is
--- decided here is whether there is anything to match at all.
-function Style.CanDispel() return canMagic or canEnrage end
+function Style.DispelKind() return kind end
+function Style.DispelReady() return kind ~= nil and ready end
+
+-- Which buffs that covers, as the engine's own filters: a filter token and the
+-- candidate filters beside it. `rest` turns the second half round -- the buffs
+-- the token lets through and this character still cannot take off.
+--   * RAID_PLAYER_DISPELLABLE alone is not the answer: it means "SOMEONE in
+--     your raid can take it off" (AuraUtil.AuraFilters). The type narrows it
+--     to what this character does.
+--   * An enrage has no type name (empty or missing), so it is told apart by
+--     not being one of the four that have one.
+local NAMED = { Magic = true, Curse = true, Disease = true, Poison = true }
+function Style.DispelFilter(which, rest)
+    local f = AuraUtil and AuraUtil.AuraFilters or {}
+    if which == "magic" then
+        return f.Dispellable or "DISPELLABLE",
+            { [rest and "excludeDispelTypes" or "includeDispelTypes"] = { Magic = true } }
+    end
+    return f.RaidPlayerDispellable or "RAID_PLAYER_DISPELLABLE",
+        { [rest and "includeDispelTypes" or "excludeDispelTypes"] = NAMED }
+end
 
 -- ---------------------------------------------------------------------------
 -- The initialiser

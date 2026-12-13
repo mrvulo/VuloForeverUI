@@ -16,14 +16,16 @@
 --     :511), so a post-hook lowers it again. On a friendly target the cap is
 --     handed back and Blizzard draws its own row.
 --   * Our engine container, pinned under Blizzard's (where the client puts an
---     enemy's buffs: after the debuffs), shows the same buffs in two groups
---     that flow as one row: HELPFUL|RAID_PLAYER_DISPELLABLE with a glow --
---     the engine itself answers "can THIS player take it off" -- and
---     HELPFUL|!RAID_PLAYER_DISPELLABLE without. We never look at an aura.
+--     enemy's buffs: after the debuffs), shows the same buffs in three groups
+--     that flow as one row: those THIS character can take off, lit, then the
+--     two halves of everything else, plain. NP.AuraStyle.DispelFilter says
+--     how the engine tells them apart; we never look at an aura.
+--   * A character takes off one kind only, magic or enrage, so the light's
+--     colour is a property of the group and nothing has to be read for it.
 --
--- Only for a character whose spellbook knows a spell that takes a buff off an
--- enemy, magic or enrage (NP.AuraStyle.CanDispel); everyone else keeps
--- Blizzard's row untouched.
+-- Only for a character who can take a buff off an enemy right now: the spell
+-- is known and what it needs is there -- a living pet, a shield, a ranged
+-- weapon (NP.AuraStyle.DispelReady). Everyone else keeps Blizzard's row.
 -- Not in the Modern style: its own target frame shows no auras at all.
 local _, ns = ...
 ns.UF = ns.UF or {}
@@ -39,16 +41,22 @@ local LINE    = D.FlowLayoutLineSize or 122
 local MAX_GLOW = 16
 local MAX_REST = 32
 -- The light is the client's own "this spell just lit up" art from the action
--- bar: a warm white frame with a golden halo that runs around the icon. The
--- numbers are the client's (ActionButtonSpellAlerts.xml / .lua): thirty
--- frames in six rows of five, one second a lap, 1.4 times the button.
+-- bar: a frame with a halo that runs around the icon. The numbers are the
+-- client's (ActionButtonSpellAlerts.xml / .lua): thirty frames in six rows of
+-- five, one second a lap, 1.4 times the button. Its gold is taken out and the
+-- colour of the dispel type put in; that alone comes out dull, so the same
+-- art lies on top a second time, added.
 local GLOW_ATLAS = "UI-HUD-ActionBar-Proc-Loop-Flipbook"
 local GLOW_SCALE = 1.4
 -- Should a build not carry the atlas: the older ring of the same art.
 local GLOW_FILE  = "Interface\\SpellActivationOverlay\\IconAlert"
+local GLOW_LAYERS = { { blend = "BLEND", alpha = 1 }, { blend = "ADD", alpha = 0.8 } }
+local COLOR_KEY = { magic = "dispelGlowMagic", enrage = "dispelGlowEnrage" }
 
 local holder
 local glowC               -- our engine container
+local glowKind            -- the dispel kind its groups were made for
+local lights = {}         -- every light texture -> its strength, for a colour change
 local refused              -- the client refused our container
 local blizzOff             -- Blizzard's buff group is capped at 0
 local mod
@@ -70,11 +78,52 @@ local function blizzContainer()
     return c and c.Auras
 end
 
+local function styleNP() return ns.NP and ns.NP.AuraStyle end
+
 local function canDispel()
-    local S = ns.NP and ns.NP.AuraStyle
+    local S = styleNP()
     if not S then return false end
     S.RefreshDispel()
-    return S.CanDispel()
+    return S.DispelReady()
+end
+
+-- The strength goes in with the colour: a colour without it would set it to 1.
+local function tint(tex, alpha)
+    local c = mod.db[COLOR_KEY[glowKind]]
+    tex:SetVertexColor(c.r, c.g, c.b, alpha)
+end
+
+-- One texture of the light with its own animation.
+local function newLight(layer, button, look)
+    local glow = layer:CreateTexture(nil, "OVERLAY")
+    glow:SetPoint("CENTER", button, "CENTER", 0, 0)
+    glow:SetSize(SIZE * GLOW_SCALE, SIZE * GLOW_SCALE)
+    local ag = glow:CreateAnimationGroup()
+    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(GLOW_ATLAS) then
+        glow:SetAtlas(GLOW_ATLAS)
+        ag:SetLooping("REPEAT")
+        local flip = ag:CreateAnimation("FlipBook")
+        flip:SetFlipBookRows(6)
+        flip:SetFlipBookColumns(5)
+        flip:SetFlipBookFrames(30)
+        flip:SetFlipBookFrameWidth(0)
+        flip:SetFlipBookFrameHeight(0)
+        flip:SetDuration(1)
+    else
+        glow:SetTexture(GLOW_FILE)
+        glow:SetTexCoord(0.00781250, 0.50781250, 0.27734375, 0.52734375)
+        ag:SetLooping("BOUNCE")
+        local a = ag:CreateAnimation("Alpha")
+        a:SetFromAlpha(1)
+        a:SetToAlpha(0.45)
+        a:SetDuration(0.6)
+        a:SetSmoothing("IN_OUT")
+    end
+    glow:SetBlendMode(look.blend)
+    glow:SetDesaturated(true)
+    tint(glow, look.alpha)
+    lights[glow] = look.alpha
+    ag:Play()
 end
 
 -- The engine hands each button over once, here; afterwards it is theirs.
@@ -107,56 +156,36 @@ local function initButton(button, lit)
     pcall(button.SetMouseClickEnabled, button, false)
     if not lit then return end
 
-    -- The light. Every aura in the lit group is one to purge, so it is a
-    -- plain texture of ours, animated on a frame of ours; nothing is asked.
+    -- The light. Every aura in the lit group is one to take off, so these are
+    -- plain textures of ours, animated on a frame of ours; nothing is asked.
     local layer = CreateFrame("Frame", nil, button)
     layer:SetAllPoints(button)
     layer:SetFrameLevel(top:GetFrameLevel() + 1)
-    local glow = layer:CreateTexture(nil, "OVERLAY")
-    glow:SetPoint("CENTER", button, "CENTER", 0, 0)
-    glow:SetSize(SIZE * GLOW_SCALE, SIZE * GLOW_SCALE)
-    local ag = glow:CreateAnimationGroup()
-    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(GLOW_ATLAS) then
-        glow:SetAtlas(GLOW_ATLAS)
-        ag:SetLooping("REPEAT")
-        local flip = ag:CreateAnimation("FlipBook")
-        flip:SetFlipBookRows(6)
-        flip:SetFlipBookColumns(5)
-        flip:SetFlipBookFrames(30)
-        flip:SetFlipBookFrameWidth(0)
-        flip:SetFlipBookFrameHeight(0)
-        flip:SetDuration(1)
-    else
-        glow:SetTexture(GLOW_FILE)
-        glow:SetTexCoord(0.00781250, 0.50781250, 0.27734375, 0.52734375)
-        glow:SetBlendMode("ADD")
-        ag:SetLooping("BOUNCE")
-        local a = ag:CreateAnimation("Alpha")
-        a:SetFromAlpha(1)
-        a:SetToAlpha(0.45)
-        a:SetDuration(0.6)
-        a:SetSmoothing("IN_OUT")
-    end
-    ag:Play()
+    for _, look in ipairs(GLOW_LAYERS) do newLight(layer, button, look) end
 end
 
 local function newContainer()
     local ok, c = pcall(CreateFrame, "AuraContainer", nil, holder, "CustomAuraContainerTemplate")
     if not (ok and c) then return nil end
-    -- Two groups, one row: the buffs to purge first, lit, then the rest.
-    local function group(key, index, max, lit, ...)
-        return pcall(c.AddAuraGroup, c, key, filter(F("Helpful", "HELPFUL"), ...), {
+    -- Three groups, one row: the buffs to take off first, lit, then the rest --
+    -- what is dispellable but not by this character, and what is not at all.
+    local function group(key, index, max, lit, token, candidates)
+        return pcall(c.AddAuraGroup, c, key, filter(F("Helpful", "HELPFUL"), token), {
             maxFrameCount   = max,
+            candidateFilters = candidates,
             initializeFrame = function(button) initButton(button, lit) end,
             layout = { layoutIndex = index, elementWidth = SIZE, elementHeight = SIZE,
                        elementSpacing = GAP, lineSpacing = GAP,
                        groupSpacing = GAP, groupLineSpacing = GAP },
         })
     end
-    local mine = F("RaidPlayerDispellable", "RAID_PLAYER_DISPELLABLE")
+    local S = styleNP()
+    local token, mine = S.DispelFilter(glowKind)
+    local _, others = S.DispelFilter(glowKind, true)
     local neg = (AuraUtil and AuraUtil.AuraFilterNegationPrefix) or "!"
-    if not group("purge", 1, MAX_GLOW, true, mine) then return nil end
-    if not group("rest", 2, MAX_REST, false, neg .. mine) then return nil end
+    if not group("purge", 1, MAX_GLOW, true, token, mine) then return nil end
+    if not group("others", 2, MAX_REST, false, token, others) then return nil end
+    if not group("rest", 3, MAX_REST, false, neg .. token) then return nil end
     local dir = AnchorUtil and AnchorUtil.FlowDirection
     if c.SetFlowLayoutPadding then pcall(c.SetFlowLayoutPadding, c, 0, 0, 0, 0) end
     if dir and c.SetFlowLayoutGrowthDirection then
@@ -171,6 +200,13 @@ end
 
 local function build()
     if glowC or refused then return glowC end
+    -- A fight is no time to build engine buttons, and a refusal there would
+    -- count for the whole session: Blizzard's row stays until it is over.
+    if InCombatLockdown() then
+        ns:RunOutOfCombatOnce("uf_dispelglow", function() if mod then DG.Refresh() end end)
+        return nil
+    end
+    glowKind = styleNP().DispelKind()
     holder = CreateFrame("Frame", nil, UIParent)
     holder:SetSize(1, 1)
     glowC = newContainer()
@@ -250,17 +286,29 @@ function DG.Refresh()
     setUnit(glowC, "target")
 end
 
+-- A colour picked in the options. The buttons are the engine's and may refuse
+-- us while auras are secret, so a fight is waited out.
+function DG.Recolor()
+    ns:RunOutOfCombatOnce("uf_dispelglow_color", function()
+        for tex, alpha in pairs(lights) do pcall(tint, tex, alpha) end
+    end)
+end
+
 local hooked
 function DG.Enable(m)
     mod = m
     if not hooked then
         hooked = true
         for _, ev in ipairs({ "PLAYER_TARGET_CHANGED", "SPELLS_CHANGED",
-                              "PLAYER_ENTERING_WORLD", "UNIT_FACTION", "UNIT_FLAGS" }) do
+                              "PLAYER_ENTERING_WORLD", "UNIT_FACTION", "UNIT_FLAGS",
+                              "UNIT_PET", "PLAYER_EQUIPMENT_CHANGED" }) do
             ns:RegisterEvent(ev, function(_, unit)
                 -- faction and flags: a duel or PvP flag can turn the same
-                -- target hostile without a target change
-                if (ev == "UNIT_FACTION" or ev == "UNIT_FLAGS") and unit ~= "target" then return end
+                -- target hostile without a target change; a pet's flags change
+                -- when it dies
+                if ev == "UNIT_FACTION" and unit ~= "target" then return end
+                if ev == "UNIT_FLAGS" and unit ~= "target" and unit ~= "pet" then return end
+                if ev == "UNIT_PET" and unit ~= "player" then return end
                 if mod then DG.Refresh() end
             end)
         end

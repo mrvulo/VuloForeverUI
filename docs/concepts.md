@@ -341,19 +341,29 @@ These apply to every visible change, in every module.
   `ShouldIncludeAuraInGroup` ignores the filter match and shows every
   helpful aura. Our engine container pinned under Blizzard's (which keeps
   the debuffs; the client draws an enemy's buffs after the debuffs too)
-  shows two groups flowing as one row: `HELPFUL|RAID_PLAYER_DISPELLABLE`
-  lit (the engine answers "can this player take it off") and
-  `HELPFUL|!RAID_PLAYER_DISPELLABLE` plain. Only when the spellbook knows a
-  spell that takes a buff off an enemy -- magic (Purge, Dispel Magic, Devour
-  Magic) or enrage (Tranquilizing Shot, Soothe Animal), one gate for both
-  (`NP.AuraStyle.CanDispel`), which the nameplates' "only dispellable" buff
-  filter shares; which buffs count is the engine's answer, never ours. Not
-  in Modern (no target auras there). If the client refuses
-  the cap, our row stays hidden and Blizzard's stays as it is.
-  The light (the player's call, 2026-11-10, from a picture): not a tinted
-  pulse but the client's own spell-alert art -- warm white frame, golden
-  halo running around the icon (`UI-HUD-ActionBar-Proc-Loop-Flipbook`, the
-  client's flipbook numbers, 1.4 times the icon as on the action bar).
+  shows three groups flowing as one row: what THIS character can take off,
+  lit, then the two halves of everything else, plain. Not in Modern (no
+  target auras there). If the client refuses the cap, our row stays hidden
+  and Blizzard's stays as it is.
+  **What counts** (`NP.AuraStyle`, 2026-12-13): `RAID_PLAYER_DISPELLABLE`
+  means "SOMEONE in your raid can take it off", so alone it lit other
+  people's dispels in a group. Magic = `HELPFUL|DISPELLABLE` with
+  `includeDispelTypes = Magic`; enrage = `HELPFUL|RAID_PLAYER_DISPELLABLE`
+  without the four named types, because an enrage has no type name. The
+  nameplates' "only dispellable" buff filter uses the same `DispelFilter`.
+  A character has one kind: Purge, Dispel Magic, Devour Magic (pet alive),
+  Shield Slam (shield on) = magic; Tranquilizing Shot (both IDs, ranged
+  weapon on) = enrage. Soothe Animal takes nothing off on Forever
+  (SpellEffect: only the detection range). Curse, disease and poison do not
+  occur here: no player spell takes those off an ENEMY.
+  **The light**: the client's own spell-alert art
+  (`UI-HUD-ActionBar-Proc-Loop-Flipbook`, the client's flipbook numbers, 1.4
+  times the icon; the player's call 2026-11-10), since 2026-12-13 in the
+  colour of the dispel type (the player's call: magic blue, and so on):
+  desaturated and tinted, twice, the second copy added on top -- once alone
+  looks dull. `dispelGlowMagic` / `dispelGlowEnrage`. The colour belongs to
+  the group, nothing is read for it. The container is only built out of
+  combat; a refusal would count for the session.
 
 - **Flag carriers** (F-104, `arena` = arena1..5): the client's frames
   (`Blizzard_Deprecated_ArenaUI`, only used for battleground flag carriers)

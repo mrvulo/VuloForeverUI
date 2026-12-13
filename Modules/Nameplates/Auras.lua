@@ -43,8 +43,9 @@ local function filterFor(kind, db)
     if kind == "buffs" then
         -- "only dispellable" is pointless for a character who cannot dispel;
         -- the capability comes from the spellbook, never from an aura.
-        if db.enemyBuffFilter == "dispellable" and NP.AuraStyle.CanDispel() then
-            return filter(helpful, plate, F.Dispellable or "DISPELLABLE")
+        local dispel = db.enemyBuffFilter == "dispellable" and NP.AuraStyle.DispelKind()
+        if dispel then
+            return filter(helpful, plate, (NP.AuraStyle.DispelFilter(dispel)))
         end
         return filter(helpful, plate, F.Important or "IMPORTANT")
     end
@@ -76,6 +77,8 @@ end
 -- nameplateShowAllPersonalAuras. "allOwnDebuffs" (on by default) is that
 -- switch for ours: every debuff you or your pet cast.
 local function candidatesFor(kind, db)
+    local dispel = kind == "buffs" and db.enemyBuffFilter == "dispellable" and NP.AuraStyle.DispelKind()
+    if dispel then return (select(2, NP.AuraStyle.DispelFilter(dispel))) end
     if kind ~= "debuffs" or db.showAllDebuffs or db.allOwnDebuffs ~= false then return {} end
     return { nameplateShowPersonal = true }
 end
