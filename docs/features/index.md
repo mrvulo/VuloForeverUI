@@ -842,6 +842,13 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 
 ## Offen
 
+- 2026-12-13 (Schadensmesser): „13 (0.4642857142…)“ bei Werten unter 1 pro Sekunde kam im
+  Kampf wieder (Bild des Spielers), der Fix vom 2026-11-07 griff nicht. Vermutung: der Client
+  lehnt eine Stufe ab 0 in `CreateAbbreviateConfig` ab. Jetzt rundet in dem Fall
+  `C_StringUtil.RoundToNearestString`, das auch geheime Werte annimmt; ab 1000 pro Sekunde
+  steht dann im Kampf „1234“ statt „1.2K“. Zu prüfen: **Wenn** du im Kampf nur wenig heilst oder
+  Schaden machst, **dann** steht in der Klammer eine ganze Zahl. Im Spiel noch NICHT bestätigt.
+
 - 2026-12-12 (Komfort, Sammel-Symbol): Ein anderes Addon meldete im Chat, dass VuloForeverUI
   `SoftTargetInteractArc` ebenfalls setzt (Bild des Spielers). Wir schreiben den Wert nicht mehr;
   ein früher gemerkter Wert geht beim nächsten Laden einmal zurück. Zu prüfen: **Wenn** du nach

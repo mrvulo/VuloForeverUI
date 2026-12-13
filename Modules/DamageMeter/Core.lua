@@ -245,10 +245,12 @@ local ABBREV_BANDS = {
 }
 -- Below 1 no band matched and the raw float came through ("9 (0.4642857...)"
 -- for a mob hit once in a long fight). A last band from 0 prints it whole.
--- Tried first and dropped if the client refuses a 0 breakpoint.
+-- Tried first and dropped if the client refuses a 0 breakpoint -- which it
+-- seems to (the raw float was back on 2026-12-12): see DM.AbbrevRate.
 local ZERO_BAND = { breakpoint = 0, abbreviation = "", significandDivisor = 1, fractionDivisor = 1, abbreviationIsGlobal = false }
 
 local abbrevCfg   -- nil = not built yet, false = this client has no config API
+local abbrevLow = false   -- the config in use also rounds a value below 1
 
 local function abbrevConfig()
     if abbrevCfg ~= nil then return abbrevCfg end
@@ -269,6 +271,7 @@ local function abbrevConfig()
             if fine and type(out) == "string" and (bands == ABBREV_BANDS
                or (low and type(lowOut) == "string" and not lowOut:find("[.,]"))) then
                 abbrevCfg = opts
+                abbrevLow = bands ~= ABBREV_BANDS
                 return abbrevCfg
             end
         end
@@ -302,20 +305,32 @@ function DM.Abbrev(n)
     return abbrevOwn(num)
 end
 
+-- A per-second value, the only kind that has decimals and can fall below 1.
+-- Where the config above cannot round that, the client's plain rounding does:
+-- it takes a secret from addon code too. It knows no "K", so a readable value
+-- from a thousand up still goes through the abbreviator; a secret cannot be
+-- asked how big it is and prints its digits.
+local RoundToString = C_StringUtil and C_StringUtil.RoundToNearestString
+
+function DM.AbbrevRate(n)
+    if type(n) == "nil" then return "0" end
+    abbrevConfig()
+    if not abbrevLow and RoundToString and (IsSecret(n) or (type(n) == "number" and n < 1000)) then
+        return RoundToString(n)
+    end
+    return DM.Abbrev(n)
+end
+
 -- The value column. 0: per second, 1: total, 2: total (per second), 3: total | per second.
 function DM.FormatValue(amount, perSec, fmt)
-    -- Per-second can drop below 1 on a long Overall view and would print a raw
-    -- float; clamped for a plain number only, a secret is never compared.
-    if plain(perSec) and type(perSec) == "number" and perSec < 1 then perSec = 1 end
     local hasPs = type(perSec) ~= "nil"
     -- `hasPs and perSec or 0` would truth-test perSec, which throws on a
-    -- secret. Abbrev already answers nil with "0".
+    -- secret. AbbrevRate already answers nil with "0".
     if fmt == 0 then
-        if hasPs then return DM.Abbrev(perSec) end
-        return DM.Abbrev(0)
+        return DM.AbbrevRate(perSec)
     end
-    if fmt == 2 and hasPs then return format("%s (%s)", DM.Abbrev(amount), DM.Abbrev(perSec)) end
-    if fmt == 3 and hasPs then return format("%s | %s", DM.Abbrev(amount), DM.Abbrev(perSec)) end
+    if fmt == 2 and hasPs then return format("%s (%s)", DM.Abbrev(amount), DM.AbbrevRate(perSec)) end
+    if fmt == 3 and hasPs then return format("%s | %s", DM.Abbrev(amount), DM.AbbrevRate(perSec)) end
     return DM.Abbrev(amount)
 end
 
