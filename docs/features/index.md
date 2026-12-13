@@ -578,9 +578,10 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 
 ### F-55 Bannbare Buffs am feindlichen Ziel leuchten
 - **Angenommen** du spielst einen Charakter, der einem Feind Buffs nehmen kann — Magie (Priester mit Magiebannung, Schamane mit Reinigen, Hexenmeister mit lebendem Teufelsjäger, Krieger mit Schildschlag und angelegtem Schild) oder Wutanfälle (Jäger mit Einlullendem Schuss und angelegter Distanzwaffe), Stil Standard oder Classic, und „Bannbare Buffs leuchten“ ist an.
-- **Wenn** du einen Feind anvisierst (Monster, Tier oder gegnerischer Spieler im PvP), **dann** stehen unter dem Zielrahmen (unter den Debuffs) weiter alle seine Buffs in gewohnter Größe; die Buffs, die du mit diesem Charakter bannen kannst, stehen vorn und tragen einen umlaufenden Schein in der Farbe ihrer Art: Magie blau, Wutanfall rot. Alle anderen leuchten nicht.
+- **Wenn** du einen Feind anvisierst (Monster, Tier oder gegnerischer Spieler im PvP), **dann** stehen unter dem Zielrahmen (unter den Debuffs) weiter alle seine Buffs; die Buffs, die du mit diesem Charakter bannen kannst, stehen vorn, sind größer als die übrigen und tragen einen umlaufenden Schein in der Farbe ihrer Art: Magie blau, Wutanfall rot. Alle anderen leuchten nicht.
 - **Wenn** du in einer Gruppe bist, **dann** leuchtet nichts, was nur ein Mitspieler bannen könnte.
 - **Wenn** du unter Unit Frames → Buffs am Ziel die Farbe „Magie“ oder „Wutanfall“ änderst, **dann** leuchten die Buffs sofort in der neuen Farbe (im Kampf gleich danach).
+- **Wenn** du unter Buffs am Ziel den Regler „Größe“ ziehst, **dann** ändern sich außerhalb des Kampfes sofort nur die leuchtenden Buffs; mehrere leuchtende überlappen sich nicht.
 - **Wenn** du das Schild bzw. die Distanzwaffe ablegst oder dein Teufelsjäger stirbt, **dann** zeigt das Ziel wieder Blizzards eigene Reihe ohne Leuchten.
 - **Wenn** das Ziel freundlich ist, **dann** ist die Buff-Anzeige genau wie ohne das Addon (Blizzards eigene Reihe, nichts leuchtet).
 - **Angenommen** du spielst einen Jäger mit Einlullendem Schuss und angelegter Distanzwaffe, **wenn** du einen Feind mit einem Wutanfall anvisierst, **dann** steht der Wutanfall vorn und leuchtet; bei Namensplaketten zeigt „Nur entfernbare“ ihn ebenfalls.

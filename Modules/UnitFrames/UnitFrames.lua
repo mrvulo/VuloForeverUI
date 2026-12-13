@@ -93,6 +93,7 @@ local mod = ns:RegisterModule("unitframes", {
         classicStatusText = true,      -- Classic: Blizzard's bar text, always on, percent + value
         classicClassIcon  = true,      -- Classic: ringed class badge on the target portrait
         dispelGlow        = true,      -- on an enemy target the buffs you can dispel glow (DispelGlow.lua)
+        dispelGlowSize    = 24,        -- ... larger than the 17 of the other buffs
         dispelGlowMagic   = { r = 0.20, g = 0.60, b = 1.00 },    -- ... in the colour of their type
         dispelGlowEnrage  = { r = 1.00, g = 0.30, b = 0.10 },
         player       = { enabled = true, x = -260, y = -180, scale = 1, modern = unitDefaults("player") },
@@ -478,6 +479,9 @@ function mod:GetOptions()
     local glowRows = ns.OptionRows(function() return mod.db end,
         function() if UF.DispelGlow then UF.DispelGlow.Recolor() end end)
     local glowOff = { disabled = function() return mod.db.dispelGlow == false end }
+    items[#items + 1] = glowRows.slider("dispelGlowSize", L["Size"], 17, 40, 1, {
+        disabled = glowOff.disabled,
+        after = function() if UF.DispelGlow then UF.DispelGlow.Resize() end end })
     items[#items + 1] = glowRows.color("dispelGlowMagic", L["Magic"], glowOff)
     items[#items + 1] = glowRows.color("dispelGlowEnrage", L["Enrage"], glowOff)
 

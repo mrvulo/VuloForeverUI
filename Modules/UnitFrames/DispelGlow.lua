@@ -57,6 +57,7 @@ local holder
 local glowC               -- our engine container
 local glowKind            -- the dispel kind its groups were made for
 local lights = {}         -- every light texture -> its strength, for a colour change
+local litButtons = {}     -- the engine's lit buttons, for a size change
 local refused              -- the client refused our container
 local blizzOff             -- Blizzard's buff group is capped at 0
 local mod
@@ -93,11 +94,24 @@ local function tint(tex, alpha)
     tex:SetVertexColor(c.r, c.g, c.b, alpha)
 end
 
+-- The lit buffs are larger than the rest of the row (the player's slider).
+local function litSize() return mod.db.dispelGlowSize or 24 end
+
+-- One group's place in the row. The light reaches a fifth of the icon past
+-- every edge, so lit icons stand further apart than plain ones.
+local function layoutFor(index, lit)
+    local size = lit and litSize() or SIZE
+    local gap = lit and math.max(GAP, math.ceil(size * 0.25)) or GAP
+    return { layoutIndex = index, elementWidth = size, elementHeight = size,
+             elementSpacing = gap, lineSpacing = gap,
+             groupSpacing = GAP, groupLineSpacing = gap }
+end
+
 -- One texture of the light with its own animation.
 local function newLight(layer, button, look)
     local glow = layer:CreateTexture(nil, "OVERLAY")
     glow:SetPoint("CENTER", button, "CENTER", 0, 0)
-    glow:SetSize(SIZE * GLOW_SCALE, SIZE * GLOW_SCALE)
+    glow:SetSize(litSize() * GLOW_SCALE, litSize() * GLOW_SCALE)
     local ag = glow:CreateAnimationGroup()
     if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(GLOW_ATLAS) then
         glow:SetAtlas(GLOW_ATLAS)
@@ -129,7 +143,8 @@ end
 -- The engine hands each button over once, here; afterwards it is theirs.
 -- `lit`: the button belongs to the group of buffs the player can take off.
 local function initButton(button, lit)
-    button:SetSize(SIZE, SIZE)
+    local size = lit and litSize() or SIZE
+    button:SetSize(size, size)
 
     local icon = button:CreateTexture(nil, "ARTWORK")
     icon:SetAllPoints(button)
@@ -155,6 +170,7 @@ local function initButton(button, lit)
     -- only swallow the one meant for the frame.
     pcall(button.SetMouseClickEnabled, button, false)
     if not lit then return end
+    litButtons[#litButtons + 1] = button
 
     -- The light. Every aura in the lit group is one to take off, so these are
     -- plain textures of ours, animated on a frame of ours; nothing is asked.
@@ -174,9 +190,7 @@ local function newContainer()
             maxFrameCount   = max,
             candidateFilters = candidates,
             initializeFrame = function(button) initButton(button, lit) end,
-            layout = { layoutIndex = index, elementWidth = SIZE, elementHeight = SIZE,
-                       elementSpacing = GAP, lineSpacing = GAP,
-                       groupSpacing = GAP, groupLineSpacing = GAP },
+            layout = layoutFor(index, lit),
         })
     end
     local S = styleNP()
@@ -291,6 +305,17 @@ end
 function DG.Recolor()
     ns:RunOutOfCombatOnce("uf_dispelglow_color", function()
         for tex, alpha in pairs(lights) do pcall(tint, tex, alpha) end
+    end)
+end
+
+-- A size picked in the options; same rule.
+function DG.Resize()
+    ns:RunOutOfCombatOnce("uf_dispelglow_size", function()
+        if not glowC then return end
+        local size = litSize()
+        for _, button in ipairs(litButtons) do pcall(button.SetSize, button, size, size) end
+        for tex in pairs(lights) do pcall(tex.SetSize, tex, size * GLOW_SCALE, size * GLOW_SCALE) end
+        pcall(glowC.SetAuraGroupLayout, glowC, "purge", layoutFor(1, true))
     end)
 end
 

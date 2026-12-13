@@ -361,7 +361,9 @@ These apply to every visible change, in every module.
   times the icon; the player's call 2026-11-10), since 2026-12-13 in the
   colour of the dispel type (the player's call: magic blue, and so on):
   desaturated and tinted, twice, the second copy added on top -- once alone
-  looks dull. `dispelGlowMagic` / `dispelGlowEnrage`. The colour belongs to
+  looks dull. `dispelGlowMagic` / `dispelGlowEnrage`. The blue light was seen
+  working in game on 2026-12-13; the player then asked for larger lit icons:
+  `dispelGlowSize`, default 24 against 17 for the plain buffs. The colour belongs to
   the group, nothing is read for it. The container is only built out of
   combat; a refusal would count for the session.
 
