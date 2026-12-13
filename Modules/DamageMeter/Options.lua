@@ -300,6 +300,7 @@ local function timerOptions()
     if not t.enabled then return items end
 
     items[#items + 1] = { type = "spacer", height = 6 }
+    items[#items + 1] = timerRows.toggle("ownCombat", L["Only my own time in combat"], { tooltip = L["Counts from the moment you enter combat until you leave it. Off: the length the damage meter shows, which goes on while your group is still fighting."], after = apply })
     items[#items + 1] = timerRows.slider("size", L["Text size"], 10, 40, 1, { after = apply })
     items[#items + 1] = timerRows.dropdown("outline", L["Outline"], ns.OutlineValues({ value = "INHERIT", text = L["From the font settings"] }), { after = apply })
     items[#items + 1] = timerRows.toggle("decimal", L["Show tenths of a second"], { after = apply })

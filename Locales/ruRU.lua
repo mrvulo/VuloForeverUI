@@ -485,6 +485,8 @@ ns:RegisterLocale("ruRU", {
     ["Align the text left"] = "Выровнять текст по левому краю",
     ["Lock it in place"] = "Закрепить на месте",
     ["No dragging, and the mouse goes through it."] = "Без перетаскивания, мышь проходит сквозь него.",
+    ["Only my own time in combat"] = "Только моё время в бою",
+    ["Counts from the moment you enter combat until you leave it. Off: the length the damage meter shows, which goes on while your group is still fighting."] = "Считает с момента вашего входа в бой до выхода из него. Выключено: длительность из измерителя урона, которая идёт, пока ваша группа ещё сражается.",
     ["Keep it visible out of combat"] = "Показывать вне боя",
     ["Shows the last fight's length while you are not fighting."] = "Показывает длительность последнего боя, пока вы не сражаетесь.",
     ["Grey it out of combat"] = "Затемнять вне боя",

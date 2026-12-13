@@ -116,6 +116,7 @@ jemand ohne den Code prüfen kann.
 | F-104 | Flaggenträger im Schlachtfeld als eigene Rahmen: im Edit Mode verschiebbar, im Modern-Look, Klick nimmt ins Ziel | Einheitenrahmen | gebaut | – |
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
 | F-109 | Rote Fehlermeldungen ausblenden: nur Abklingzeit/Ressourcen/Reichweite oder alle | Komfort | gebaut | – |
+| F-111 | Kampfuhr zählt genau die eigene Zeit im Kampf, auch über ein Neuladen hinweg | Schadensmesser | gebaut | – |
 | F-110 | Upgrade-Pfeil bewertet Ausrüstung für Schattenpriester; Zauberstäbe am Distanzplatz verglichen | Taschen | gebaut | – |
 | F-106 | Goldprüfung: Verbrauchsgüter und Ruhestein in der Spielspur, Kleingedrucktes unter den Kacheln, eigene Charaktere | Komfort | gebaut | – |
 | F-107 | Händlerfenster: Suchfeld über alle Seiten, Treffer als eigene Liste, aus der man kauft wie aus den Zellen des Spiels | Skins | gebaut | – |
@@ -843,6 +844,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** bekommt ein Teil mit reiner Heilung keinen Pfeil gegen ein Teil mit Schattenschaden, auch bei höherer Gegenstandsstufe.
 - **Wenn** ein Zauberstab in der Tasche liegt, **dann** wird er mit dem angelegten Zauberstab verglichen, nicht mit der Waffenhand (gilt für jede Klasse und jede Distanzwaffe).
 - **Wenn** du auf „Aus“ stellst, **dann** gelten sofort wieder die allgemeinen Regeln. Andere Klassen sehen die Einstellung nicht.
+
+### F-111 Kampfuhr: eigene Zeit im Kampf
+- Angenommen die Kampfuhr ist an, **wenn** du in den Kampf kommst, **dann** erscheint sie bei 0:00 und zählt gleichmäßig jede Sekunde; verlässt du den Kampf, verschwindet sie, auch wenn deine Gruppe noch kämpft.
+- Angenommen „Außerhalb des Kampfes sichtbar lassen“ ist an, **dann** bleibt danach die Länge deines letzten Kampfes stehen.
+- **Wenn** du im Kampf `/reload` machst, **dann** zählt sie weiter, statt bei 0 zu beginnen.
+- **Wenn** „Nur meine eigene Zeit im Kampf“ aus ist, **dann** zeigt sie dieselbe Dauer wie Fenster 1 des Schadensmessers.
 
 ## Offen
 

@@ -481,6 +481,8 @@ ns:RegisterLocale("ptBR", {
     ["Align the text left"] = "Alinhar o texto à esquerda",
     ["Lock it in place"] = "Travar no lugar",
     ["No dragging, and the mouse goes through it."] = "Sem arrastar, e o mouse passa através dele.",
+    ["Only my own time in combat"] = "Somente o meu tempo em combate",
+    ["Counts from the moment you enter combat until you leave it. Off: the length the damage meter shows, which goes on while your group is still fighting."] = "Conta do momento em que você entra em combate até sair dele. Desligado: a duração mostrada pelo medidor de dano, que continua enquanto seu grupo ainda luta.",
     ["Keep it visible out of combat"] = "Manter visível fora de combate",
     ["Shows the last fight's length while you are not fighting."] = "Mostra a duração do último combate enquanto você não está lutando.",
     ["Grey it out of combat"] = "Acinzentar fora de combate",

@@ -1,12 +1,15 @@
 -- VuloForeverUI / Modules / DamageMeter / Timer
 --
 -- The standalone combat timer: the fight's length on its own, away from the
--- window headers. It reads the same duration the headers do, so the two can
--- never disagree.
+-- window headers. By default it counts the player's OWN time in combat, from
+-- entering it to leaving it (`ownCombat`, kept in Core.lua as DM.ownStart and
+-- DM.ownDur). Switched off, it reads the same duration the headers do, which
+-- goes on while the group still fights and follows what window 1 shows.
 --
--- The tenths are display smoothing only. The client reports whole seconds, so
--- a GetTime() anchor is re-set whenever the reported second changes and the
--- fraction is clamped below one; it cannot run ahead of the real value.
+-- On the headers' duration the tenths are display smoothing only. The client
+-- reports whole seconds, so a GetTime() anchor is re-set whenever the reported
+-- second changes and the fraction is clamped below one; it cannot run ahead of
+-- the real value.
 local _, ns = ...
 local L  = ns.L
 local DM = ns.DM
@@ -21,6 +24,14 @@ local lastWhole, anchor = nil, 0
 local previewing = false
 
 local function tdb() return DM.db().timer end
+
+local function ownCombat() return tdb().ownCombat ~= false end
+
+-- Is the clock counting right now?
+local function running()
+    if ownCombat() then return DM.ownStart ~= nil end
+    return DM.inCombat or DM.needsFinal
+end
 
 -- Pinned to a window, the timer's place is the window's business.
 local function pinned() return (tdb().anchor or "free") ~= "free" end
@@ -172,11 +183,17 @@ end
 function Timer.Update()
     if not frame or not frame:IsShown() then return end
     local t = tdb()
-    local W = DM.windows[1]
-    local d = W and DM.ViewDuration(W) or DM.frozenDur
-    if type(d) ~= "number" then d = 0 end
+    local own, on = ownCombat(), running()
+    local d
+    if own then
+        d = DM.ownStart and GetTime() - DM.ownStart or DM.ownDur
+    else
+        local W = DM.windows[1]
+        d = W and DM.ViewDuration(W) or DM.frozenDur
+        if type(d) ~= "number" then d = 0 end
+    end
 
-    if t.decimal and (DM.inCombat or DM.needsFinal) then
+    if t.decimal and on and not own then
         local whole = math.floor(d)
         if whole ~= lastWhole then
             lastWhole = whole
@@ -190,12 +207,14 @@ function Timer.Update()
 
     local r, g, b
     if t.useAccent then r, g, b = DM.Accent() else r, g, b = t.color.r, t.color.g, t.color.b end
-    if not (DM.inCombat or DM.needsFinal) and t.desatOOC then r, g, b = idleColor(r, g, b) end
+    if not on and t.desatOOC then r, g, b = idleColor(r, g, b) end
     text:SetTextColor(r, g, b)
 end
 
+-- Also without tenths when the own time counts: the meter's half-second
+-- ticker would change the seconds late and unevenly.
 local function startDecimalTicker()
-    if decimalTicker or not tdb().decimal then return end
+    if decimalTicker or not (tdb().decimal or ownCombat()) then return end
     decimalTicker = ns:AddTicker(0.1, Timer.Update, nil, "meter timer tenths")
 end
 
@@ -213,11 +232,12 @@ function Timer.UpdateVisibility()
     if DM.toggleHidden and DM.db().toggleIncludeTimer then
         frame:Hide(); stopDecimalTicker(); return
     end
-    local show = DM.inCombat or DM.needsFinal or t.showOOC
+    local on = running()
+    local show = on or t.showOOC
     frame:SetShown(show)
     if show then
         Timer.Update()
-        if DM.inCombat or DM.needsFinal then startDecimalTicker() else stopDecimalTicker() end
+        if on then startDecimalTicker() else stopDecimalTicker() end
     else
         stopDecimalTicker()
     end

@@ -96,7 +96,7 @@ local mod = ns:RegisterModule("damagemeter", {
 
         -- standalone combat timer
         timer = {
-            enabled = false, size = 26, decimal = false, useAccent = false,
+            enabled = false, ownCombat = true, size = 26, decimal = false, useAccent = false,
             color = { r = 1, g = 1, b = 1 }, anchor = "free", strata = "HIGH",
             showOOC = false, desatOOC = false, locked = false, alignLeft = false,
             outline = "INHERIT", pos = false,
@@ -468,6 +468,8 @@ end
 
 DM.inCombat     = false
 DM.combatStart  = 0       -- GetTime() at PLAYER_REGEN_DISABLED, the fallback clock
+DM.ownStart     = nil     -- GetTime() at which the player entered combat, nil outside
+DM.ownDur       = 0       -- how long the player's last combat lasted
 DM.frozenDur    = 0       -- last fight's length once the group is out
 DM.needsFinal   = false   -- player left combat, the group is still in it
 
@@ -777,6 +779,25 @@ local function buildWindows()
     DM.UpdateVisibilityAll()
 end
 
+-- The player's own time in combat, for the standalone timer (Timer.lua). The
+-- start is also noted with the character, so a reload mid-fight goes on
+-- counting instead of starting over.
+local function ownCombatStart(isReload)
+    if DM.ownStart then return end
+    local c = _G.VuloForeverUICharDB
+    local since = isReload and type(c) == "table" and c.combatSince
+    local gone = type(since) == "number" and GetServerTime() - since or 0
+    DM.ownStart = GetTime() - math.max(0, gone)
+    if type(c) == "table" then c.combatSince = GetServerTime() - math.max(0, gone) end
+end
+
+local function ownCombatEnd()
+    if DM.ownStart then DM.ownDur = GetTime() - DM.ownStart end
+    DM.ownStart = nil
+    local c = _G.VuloForeverUICharDB
+    if type(c) == "table" then c.combatSince = nil end
+end
+
 function mod:OnEnable()
     if not (C_DamageMeter and Enum.DamageMeterType) then
         ns:Print(L["The client has no damage meter data on this build; the module stays idle."])
@@ -787,10 +808,11 @@ function mod:OnEnable()
     -- new one, since Classic is the default -- gets the Classic seed once.
     if DM.IsClassic() then DM.SeedClassic() end
 
-    self:RegisterEvent("PLAYER_ENTERING_WORLD", function()
+    self:RegisterEvent("PLAYER_ENTERING_WORLD", function(_, _, isReload)
         -- Re-derive the combat state: a reload mid-fight starts with the
         -- ticker off and the frozen duration stale.
         DM.inCombat = playerInCombat()
+        if DM.inCombat then ownCombatStart(isReload) else ownCombatEnd() end
         if DM.inCombat then
             DM.combatStart = GetTime()
             startTicker()
@@ -811,6 +833,7 @@ function mod:OnEnable()
         combatGen = combatGen + 1
         DM.inCombat, DM.needsFinal = true, false
         DM.combatStart = GetTime()
+        ownCombatStart()
         DM.deathStamps = {}
         autoCurrentOnCombat()
         startTicker()
@@ -821,6 +844,7 @@ function mod:OnEnable()
     self:RegisterEvent("PLAYER_REGEN_ENABLED", function()
         DM.inCombat = false
         DM.regenAt = GetTime()
+        ownCombatEnd()
         if groupInCombat() then
             DM.needsFinal = true     -- the ticker keeps polling until the group is out
         else
@@ -893,6 +917,7 @@ end
 
 function mod:OnDisable()
     stopTicker()
+    ownCombatEnd()
     DM.ClearKeybinds()
     if DM.HidePreview then DM.HidePreview() end
     DM.ForEach(function(W) W.frame:Hide() end)
