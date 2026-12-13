@@ -203,18 +203,11 @@ local function isWeapon(inv)
         and equipLoc ~= "INVTYPE_SHIELD" and equipLoc ~= "INVTYPE_HOLDABLE"
 end
 
--- Seconds left on the slot's temporary enchant, nil when it has none.
+-- Seconds left on the slot's temporary enchant, math.huge when the client does
+-- not say for how long, nil when it has none.
 local function enchantLeft(slot)
-    local list = C_Item.GetWeaponEnchantInfo(slot)
-    if type(list) ~= "table" then return nil end
-    for _, e in pairs(list) do
-        if ns.CanRead(e.hasEnchant) and e.hasEnchant
-            and ns.CanRead(e.enchantType) and e.enchantType ~= Enum.ItemEnchantType.Permanent then
-            local ms = e.timeLeft
-            if ns.CanRead(ms) and type(ms) == "number" and ms > 0 then return ms / 1000 end
-            return math.huge
-        end
-    end
+    local on, secs = ns.WeaponEnchant(slot)
+    if on then return secs or math.huge end
 end
 
 local function weaponSlot(s)

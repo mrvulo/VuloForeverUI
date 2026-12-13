@@ -846,6 +846,13 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 
 ## Offen
 
+- 2026-12-13 (Auren, Waffenverzauberung): Nach Tod oder `/reload` stand am Öl-Symbol keine Zeit
+  mehr (Bild des Spielers). Ursache nach Code: Nannte der Client beim ersten Lesen keine Restzeit,
+  wurde nie wieder nachgelesen. Jetzt wird gelesen, solange das Symbol da ist, und das Ende ist je
+  Waffe gemerkt (`Core/WeaponEnchant.lua`, auch für die Erinnerungen). Zu prüfen: **Angenommen**
+  Öl ist auf der Waffe, **wenn** du `/reload` machst oder stirbst und wiederkommst, **dann** steht
+  die Restzeit nach höchstens einer Sekunde wieder am Symbol. Im Spiel noch NICHT bestätigt.
+
 - 2026-12-13 (Schadensmesser): „13 (0.4642857142…)“ bei Werten unter 1 pro Sekunde kam im
   Kampf wieder (Bild des Spielers), der Fix vom 2026-11-07 griff nicht. Vermutung: der Client
   lehnt eine Stufe ab 0 in `CreateAbbreviateConfig` ab. Jetzt rundet in dem Fall

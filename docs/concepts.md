@@ -455,6 +455,10 @@ scaled together as one mover (`classes_priest`).
 - Row length handed to the flow layout is `n*(size+pad) - pad + size/2`,
   never exactly `n*(size+pad)`: the engine sums widths as it goes, and at
   spacing 0 float rounding wrapped one icon early.
+- Weapon enchants are read only through `ns.WeaponEnchant`
+  (`Core/WeaponEnchant.lua`). The client can list an enchant without its time
+  (after a reload or a death), and no event is known to announce the time:
+  keep reading while the icon is shown, and fall back on the remembered end.
 
 ## Nameplates (`Modules/Nameplates/`)
 

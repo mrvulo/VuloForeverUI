@@ -39,6 +39,7 @@ Core\Database\Shipped.lua
 Core\Modules.lua
 Core\Events.lua
 Core\Schedule.lua
+Core\WeaponEnchant.lua
 Core\Profiler.lua
 Core\MediaRegistry.lua
 Core\Border.lua

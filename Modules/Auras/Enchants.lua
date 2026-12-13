@@ -11,8 +11,8 @@
 -- buffs, which start that many places further in.
 --
 -- GetWeaponEnchantInfo stays readable in combat (measured, see
--- docs/forever-client-research.md); every value is still checked before it is
--- used, so a client that hides one costs that button its text, nothing more.
+-- docs/forever-client-research.md); Core/WeaponEnchant.lua still checks every
+-- value, so a client that hides one costs that button its text, nothing more.
 local _, ns = ...
 local A = ns.Auras
 
@@ -35,25 +35,6 @@ local function shortTime(s)
     if s >= 3600 then return "%dh", math.ceil(s / 3600) end
     if s >= 60 then return "%dm", math.ceil(s / 60) end
     return "%d", math.ceil(s)
-end
-
--- The slot's temporary enchant: seconds left (nil when unknown) and charges.
--- `false` when the slot has none.
-local function enchantOf(slot)
-    local id = Enum.WeaponSlot and Enum.WeaponSlot[slot.key]
-    if id == nil then return false end
-    local ok, list = pcall(C_Item.GetWeaponEnchantInfo, id)
-    if not ok or type(list) ~= "table" then return false end
-    for _, e in pairs(list) do
-        if ns.CanRead(e.hasEnchant) and e.hasEnchant
-            and ns.CanRead(e.enchantType) and e.enchantType ~= Enum.ItemEnchantType.Permanent then
-            local left, charges = e.timeLeft, e.charges
-            if not (ns.CanRead(left) and type(left) == "number" and left > 0) then left = nil end
-            if not (ns.CanRead(charges) and type(charges) == "number") then charges = 0 end
-            return left and left / 1000, charges
-        end
-    end
-    return false
 end
 
 -- ---------------------------------------------------------------------------
@@ -179,16 +160,15 @@ end
 
 local function update()
     if not (bar and mod and mod.active and mod.db.weaponEnchants) then return end
-    local n, ticking = 0, false
+    local n = 0
     for _, b in ipairs(bar.buttons) do
-        local secs, charges = enchantOf(b.slot)
-        if secs == false then
+        local on, secs, charges = ns.WeaponEnchant(Enum.WeaponSlot and Enum.WeaponSlot[b.slot.key])
+        if not on then
             b:Hide()
         else
             b.icon:SetTexture(GetInventoryItemTexture("player", b.inv))
             if secs then
                 b.duration:SetFormattedText(shortTime(secs))
-                ticking = true
             else
                 b.duration:SetText("")
             end
@@ -197,8 +177,10 @@ local function update()
             n = n + 1
         end
     end
-    -- the time left is not an event; it is read again while something runs down
-    bar.ticking = ticking
+    -- The time left is not an event: it is read again as long as an enchant is
+    -- shown, also one without a time. After a reload or a death the client
+    -- names the time later than the enchant, and nothing tells us when.
+    bar.ticking = n > 0
     if n ~= shown then
         -- one more or one fewer: the buffs move up or make room
         shown = n
@@ -215,7 +197,8 @@ local function onEvent(event, unit)
 end
 
 local EVENTS = { "WEAPON_ENCHANT_CHANGED", "WEAPON_SLOT_CHANGED",
-                 "PLAYER_EQUIPMENT_CHANGED", "UNIT_INVENTORY_CHANGED" }
+                 "PLAYER_EQUIPMENT_CHANGED", "UNIT_INVENTORY_CHANGED",
+                 "PLAYER_ENTERING_WORLD" }
 
 local function listen(on)
     for _, event in ipairs(EVENTS) do
