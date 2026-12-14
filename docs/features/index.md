@@ -116,6 +116,7 @@ jemand ohne den Code prüfen kann.
 | F-104 | Flaggenträger im Schlachtfeld als eigene Rahmen: im Edit Mode verschiebbar, im Modern-Look, Klick nimmt ins Ziel | Einheitenrahmen | gebaut | – |
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
 | F-109 | Rote Fehlermeldungen ausblenden: nur Abklingzeit/Ressourcen/Reichweite oder alle | Komfort | gebaut | – |
+| F-112 | Ehre in der Taschen-Kopfzeile; Überfahren von Ehre, Währung oder Gold zeigt den Stand aller Charaktere | Taschen | gebaut | – |
 | F-111 | Kampfuhr zählt genau die eigene Zeit im Kampf, auch über ein Neuladen hinweg | Schadensmesser | gebaut | – |
 | F-110 | Upgrade-Pfeil bewertet Ausrüstung für Schattenpriester; Zauberstäbe am Distanzplatz verglichen | Taschen | gebaut | – |
 | F-106 | Goldprüfung: Verbrauchsgüter und Ruhestein in der Spielspur, Kleingedrucktes unter den Kacheln, eigene Charaktere | Komfort | gebaut | – |
@@ -850,6 +851,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Angenommen „Außerhalb des Kampfes sichtbar lassen“ ist an, **dann** bleibt danach die Länge deines letzten Kampfes stehen.
 - **Wenn** du im Kampf `/reload` machst, **dann** zählt sie weiter, statt bei 0 zu beginnen.
 - **Wenn** „Nur meine eigene Zeit im Kampf“ aus ist, **dann** zeigt sie dieselbe Dauer wie Fenster 1 des Schadensmessers.
+
+### F-112 Ehre und Währungen aller Charaktere in der Taschen-Kopfzeile
+- Angenommen „Deine Ehre zeigen“ ist an und einer deiner Charaktere hat Ehre, **wenn** du die Taschen öffnest, **dann** stehen deine Ehrenpunkte mit dem Symbol deiner Fraktion in der Kopfzeile, hinter den freien Plätzen und vor den übrigen Währungen; bekommst du Ehre, zieht die Zahl sofort mit.
+- **Wenn** du über die Ehre oder eine Währung fährst, **dann** zeigt der Tooltip ihren Namen, jeden Charakter, der etwas davon hat (meiste zuerst, du selbst in Gold), und bei mehreren „Gesamt“. Über dem Gold steht wie bisher die Goldliste, über den freien Plätzen nichts.
+- **Wenn** „Goldverfolgung und Verlauf“ aus ist, **dann** kommt keiner dieser Tooltips.
+- Bekannte Grenze: Das Spiel nennt nur die Währungen des eingeloggten Charakters. Ein Charakter erscheint, sobald er einmal mit dieser Version eingeloggt war, mit dem Stand seines letzten Logins.
 
 ## Offen
 

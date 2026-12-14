@@ -52,6 +52,7 @@ local mod = ns:RegisterModule("bags", {
         hideEmptyCategories = true,
         search       = true,
         showMoney    = true,
+        showHonor    = true,
         showFreeSlots = true,
 
         qualityBorder = true,
@@ -313,7 +314,10 @@ function mod:OnEnable()
     end)
     -- A currency gained or spent, or ticked "show on backpack" in the
     -- client's currency window: the header lists them.
-    self:RegisterEvent("CURRENCY_DISPLAY_UPDATE", function() Bags.Refresh() end)
+    self:RegisterEvent("CURRENCY_DISPLAY_UPDATE", function(_, id)
+        Bags.Currency.Record(type(id) == "number" and ns.CanRead(id) and id or nil)
+        Bags.Refresh()
+    end)
     if not Bags.backpackHooked and C_CurrencyInfo and C_CurrencyInfo.SetCurrencyBackpack then
         Bags.backpackHooked = true
         hooksecurefunc(C_CurrencyInfo, "SetCurrencyBackpack", function()
@@ -378,7 +382,10 @@ function mod:OnEnable()
     end)
     self:RegisterEvent("PLAYER_ENTERING_WORLD", function()
         C_Timer.After(3, function()
-            if mod.active and Bags.db().replaceBlizzard then Bags.Window.Prepare() end
+            if not mod.active then return end
+            -- not at once: the amounts may arrive after the loading screen
+            Bags.Currency.Record()
+            if Bags.db().replaceBlizzard then Bags.Window.Prepare() end
         end)
         Bags.Marks.Quiet(5)
         Bags.Slots.Warm()
@@ -396,6 +403,7 @@ function mod:OnEnable()
     end
     Bags.Marks.Scan()
     Bags.Gold.Record()
+    Bags.Currency.Record()
 
     -- The windows' boxes in our edit mode. Built now, hidden, so they exist
     -- before the edit mode takes its snapshot (Window.AttachMover).

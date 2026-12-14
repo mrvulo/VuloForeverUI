@@ -172,9 +172,9 @@ local function bagsPage()
         toggle("sortFromBottom", L["Sort from the bottom"],
             L["Fills the bags from the last slot upwards, with vendor junk at the top instead."]),
         toggle("goldTracking", L["Gold tracking and history"],
-            L["The money line lists every character on the account and what this session has gained or lost."]),
+            L["Hover the gold, the honor or a currency in the bag header to see what every character on the account has of it; the gold also shows what this session has gained or lost."]),
         { type = "button", label = L["Clear the character list"], width = 240,
-          tooltip = L["Removes every character but this one from the gold list, for example characters on realms that no longer exist."],
+          tooltip = L["Removes every character but this one from the gold, honor and currency lists, for example characters on realms that no longer exist."],
           onClick = function() StaticPopup_Show("VFUI_GOLD_FORGET") end },
 
         toggle("showPinned", L["Show pinned items"],
@@ -222,6 +222,8 @@ local function bagsPage()
 
         toggle("showFreeSlots", L["Show the free slots"]),
         toggle("showMoney", L["Show your money"]),
+        toggle("showHonor", L["Show your honor"],
+            L["Your honor points in the bag header, as soon as one of your characters has any."]),
 
         toggle("showCount", L["Show the stack count"]),
         { type = "button", label = L["Open the bags"], onClick = function()

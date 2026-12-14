@@ -215,6 +215,7 @@ Modules\Bags\Items.lua
 Modules\Bags\ShadowGear.lua
 Modules\Bags\Marks.lua
 Modules\Bags\Gold.lua
+Modules\Bags\Currency.lua
 Modules\Bags\Categories.lua
 Modules\Bags\Search.lua
 Modules\Bags\Context.lua

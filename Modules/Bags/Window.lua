@@ -130,17 +130,7 @@ local function build(win)
     info:SetJustifyH("RIGHT")
     f.info = info
 
-    -- The money line answers for itself. It is a frame over the text rather
-    -- than a button in the row: the number IS the thing being asked about.
-    local moneyHit = CreateFrame("Frame", nil, f)
-    moneyHit:SetAllPoints(info)
-    moneyHit:EnableMouse(true)
-    moneyHit:SetScript("OnEnter", function(self)
-        if not Bags.db().goldTracking then return end
-        ns.UI:ShowTooltip(self, { title = L["Gold"], accent = true, lines = Bags.Gold.Lines() })
-    end)
-    moneyHit:SetScript("OnLeave", function() ns.UI:HideTooltip() end)
-    f.moneyHit = moneyHit
+    f.infoHits = {}   -- one hover area per amount in that line (setHeader)
 
     -- The house close button rather than a font string with a multiplication
     -- sign in it: that glyph only exists if the chosen font happens to carry
@@ -528,10 +518,12 @@ local function autoColumns(count)
     return math.max(6, math.min(20, cols))
 end
 
--- The money, the free slots and whichever currencies the player asked for.
+-- The money, the free slots, honor and whichever currencies the player asked
+-- for, left to right. Each part is { text, gold = true | currency = id }; the
+-- ones that name an amount answer a hover (setHeader).
 -- The free slots are the ones anything fits into; room in profession bags is
 -- told apart, in their colour, because it is no room for loot.
-local function headerText(win, bagIDs, db)
+local function headerParts(win, bagIDs, db)
     local parts = {}
     if db.showFreeSlots then
         local free, total, specialFree, specialTotal = Bags.CountSlots(bagIDs)
@@ -549,7 +541,7 @@ local function headerText(win, bagIDs, db)
             end
             text = text .. "  |cff" .. hex .. ("%d/%d"):format(specialFree, specialTotal) .. "|r"
         end
-        parts[#parts + 1] = text
+        parts[#parts + 1] = { text = text }
     end
 
     -- What the client's currency window marks "show on backpack" first, in
@@ -559,8 +551,14 @@ local function headerText(win, bagIDs, db)
         if id and seen[id] then return end
         if id then seen[id] = true end
         if quantity == nil then return end
+        iconID = Bags.Currency.Icon(id, iconID)
         local icon = iconID and ("|T" .. iconID .. ":12|t") or ""
-        parts[#parts + 1] = icon .. tostring(quantity)
+        parts[#parts + 1] = { text = icon .. tostring(quantity), currency = id }
+    end
+    if db.showHonor and Bags.Currency.HonorWanted() then
+        local honor = Bags.Currency.HONOR
+        local cur = Bags.Currency.Info(honor)
+        if cur then currency(honor, cur.quantity, cur.iconFileID) end
     end
     if db.backpackCurrencies ~= false and C_CurrencyInfo and C_CurrencyInfo.GetBackpackCurrencyInfo then
         for i = 1, 20 do
@@ -570,18 +568,69 @@ local function headerText(win, bagIDs, db)
         end
     end
     local list = db.currencies
-    if type(list) == "table" and C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo then
-        for id in pairs(list) do
-            local num = tonumber(id)
-            local ok, cur = pcall(C_CurrencyInfo.GetCurrencyInfo, num)
-            if ok and type(cur) == "table" then currency(num, cur.quantity, cur.iconFileID) end
+    if type(list) == "table" then
+        -- in a fixed order: pairs() may turn it around between two draws
+        local ids = {}
+        for id in pairs(list) do ids[#ids + 1] = tonumber(id) end
+        table.sort(ids)
+        for _, id in ipairs(ids) do
+            local cur = Bags.Currency.Info(id)
+            if cur then currency(id, cur.quantity, cur.iconFileID) end
         end
     end
 
     if db.showMoney and win.key == "bags" then
-        parts[#parts + 1] = Bags.Gold.Text(GetMoney())
+        parts[#parts + 1] = { text = Bags.Gold.Text(GetMoney()), gold = true }
     end
-    return table.concat(parts, "   ")
+    return parts
+end
+
+local function showHitTooltip(hit)
+    local title, lines
+    if hit.currency then
+        title, lines = Bags.Currency.Tooltip(hit.currency)
+    else
+        title, lines = L["Gold"], Bags.Gold.Lines()
+    end
+    if title then ns.UI:ShowTooltip(hit, { title = title, accent = true, lines = lines }) end
+end
+
+-- Writes the line and lays a hover area over each amount in it: the number IS
+-- the thing being asked about, so each one answers for itself. The line stays
+-- one font string; where a part sits is measured with it, from the right edge
+-- it hangs on.
+local function setHeader(win, parts, db)
+    local f, info = win.frame, win.frame.info
+    local used, line = 0, ""
+    for i = #parts, 1, -1 do
+        local part = parts[i]
+        line = line == "" and part.text or (part.text .. "   " .. line)
+        if db.goldTracking and (part.gold or part.currency) then
+            info:SetText(part.text)
+            local width = info:GetStringWidth() or 0
+            info:SetText(line)
+            local after = (info:GetStringWidth() or 0) - width
+            used = used + 1
+            local hit = f.infoHits[used]
+            if not hit then
+                hit = CreateFrame("Frame", nil, f)
+                hit:EnableMouse(true)
+                hit:SetScript("OnEnter", showHitTooltip)
+                hit:SetScript("OnLeave", function() ns.UI:HideTooltip() end)
+                f.infoHits[used] = hit
+            end
+            hit.currency = part.currency
+            hit:ClearAllPoints()
+            hit:SetPoint("TOPRIGHT", info, "TOPRIGHT", 2 - after, 3)
+            hit:SetPoint("BOTTOMRIGHT", info, "BOTTOMRIGHT", 2 - after, -3)
+            hit:SetWidth(width + 4)
+            hit:Show()
+            -- an amount that changes under the mouse changes in the tooltip
+            if GameTooltip:IsOwned(hit) then showHitTooltip(hit) end
+        end
+    end
+    info:SetText(line)
+    for i = used + 1, #f.infoHits do f.infoHits[i]:Hide() end
 end
 
 -- The heading of a physical block: the whole bag set, or one bag by the name
@@ -838,7 +887,7 @@ function Window.Layout(win)
     -- The texts of the header first: the window is never narrower than they
     -- are, so the header cannot run into itself with few columns.
     ns.UI.FontFor("bags", f.info, 11, nil)
-    f.info:SetText(headerText(win, bagIDs, db))
+    setHeader(win, headerParts(win, bagIDs, db), db)
     ns.UI.FontFor("bags", f.title, 13, nil)
     f.title:SetText(Bags.Title(win.key))
     width = math.max(width, Window.MinWidth(win, db))
@@ -851,8 +900,6 @@ function Window.Layout(win)
     f.search.hint:SetText(L["Search"])
     f.search.hint:SetShown(not f.search:HasFocus() and (f.search:GetText() or "") == "")
     f.search:SetShown(db.search ~= false)
-
-    f.moneyHit:SetShown(db.goldTracking and db.showMoney and win.key == "bags")
 
     Window.LayoutTools(win)
 

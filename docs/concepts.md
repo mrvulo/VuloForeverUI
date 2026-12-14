@@ -123,6 +123,14 @@ These apply to every visible change, in every module.
   (any reported family, and the reagent bag slot always) as a second number
   in the special bag's colour. Never fold a reagent bag into the ordinary
   count.
+- **Amounts in the header** (F-112): free slots, honor, backpack currencies,
+  picked currencies, gold -- one font string, with one hover area per amount
+  (`setHeader` in `Window.lua`), so every amount answers for itself: how much
+  each character of the account has. Never one area over the whole line again.
+  Stored per character in the gold list's entry (`global.bagsGold[name]
+  .currencies`, `Currency.lua`), zeros not kept. Honor is currency 1792; its
+  icon is 0 in the client's table, the faction icons come from
+  `Constants.CurrencyConsts`. It shows once any character has some.
 - **Quest starters** carry the client's own yellow "!" (`IconQuestTexture`,
   `TEXTURE_ITEM_QUEST_BANG`), sized to the slot; gone once the quest is taken
   (`QUEST_ACCEPTED` repaints). Setting `markQuestStarter`.

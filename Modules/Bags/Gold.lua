@@ -31,6 +31,21 @@ local function me()
     return name .. " - " .. ns.RealmName()
 end
 
+-- The list and this character's name in it.
+function Gold.Store()
+    return global(), me()
+end
+
+-- This character's own entry, made when it is not there yet. The currencies
+-- live in it too (Currency.lua).
+function Gold.Entry()
+    local t, key = global(), me()
+    if not (t and key) then return nil end
+    local entry = t[key]
+    if type(entry) ~= "table" then entry = {}; t[key] = entry end
+    return entry
+end
+
 -- Money as the client writes it, with the coin icons. GetMoneyString does not
 -- exist on this client (checked against the 1.60.1 API list); the currency
 -- namespace carries the same job.
@@ -64,10 +79,8 @@ function Gold.Record()
     if not startMoney then startMoney = money end
     lastMoney = money
 
-    local t, key = global(), me()
-    if not (t and key) then return end
-    local entry = t[key]
-    if type(entry) ~= "table" then entry = {}; t[key] = entry end
+    local entry = Gold.Entry()
+    if not entry then return end
     entry.money = money
     entry.at = time()
 end
@@ -132,7 +145,7 @@ end
 
 ns.OnLocaleReady(function()
 StaticPopupDialogs["VFUI_GOLD_FORGET"] = {
-    text = L["Clear the gold list? Only this character stays; the others come back when they next log in."],
+    text = L["Clear the character list? Only this character stays; the others come back when they next log in."],
     button1 = L["Reset"],
     button2 = CANCEL,
     OnAccept = function() Gold.ForgetOthers() end,
