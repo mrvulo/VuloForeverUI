@@ -581,6 +581,9 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 ### F-55 Bannbare Buffs am feindlichen Ziel leuchten
 - **Angenommen** du spielst einen Charakter, der einem Feind Buffs nehmen kann — Magie (Priester mit Magiebannung, Schamane mit Reinigen, Hexenmeister mit lebendem Teufelsjäger, Krieger mit Schildschlag und angelegtem Schild) oder Wutanfälle (Jäger mit Einlullendem Schuss und angelegter Distanzwaffe), Stil Standard oder Classic, und „Bannbare Buffs leuchten“ ist an.
 - **Wenn** du einen Feind anvisierst (Monster, Tier oder gegnerischer Spieler im PvP), **dann** stehen unter dem Zielrahmen (unter den Debuffs) weiter alle seine Buffs; die Buffs, die du mit diesem Charakter bannen kannst, stehen vorn, sind größer als die übrigen und tragen einen umlaufenden Schein in der Farbe ihrer Art: Magie blau, Wutanfall rot. Alle anderen leuchten nicht.
+- **Wenn** am Feind Debuffs dazukommen oder auslaufen (auch im Kampf), **dann** rutscht die Buff-Reihe mit und steht immer direkt unter der letzten Debuff-Zeile, ohne sie zu überdecken; ohne Debuffs rückt sie an deren Stelle.
+- **Angenommen** im Bearbeitungsmodus sind die Buffs des Ziels oben, **dann** steht die Reihe über den Debuffs und wächst nach oben.
+- **Wenn** das Ziel des Ziels zu sehen ist, **dann** ragt die Reihe nicht hinein.
 - **Wenn** du in einer Gruppe bist, **dann** leuchtet nichts, was nur ein Mitspieler bannen könnte.
 - **Wenn** du unter Unit Frames → Buffs am Ziel die Farbe „Magie“ oder „Wutanfall“ änderst, **dann** leuchten die Buffs sofort in der neuen Farbe (im Kampf gleich danach).
 - **Wenn** du unter Buffs am Ziel den Regler „Größe“ ziehst, **dann** ändern sich außerhalb des Kampfes sofort nur die leuchtenden Buffs; mehrere leuchtende überlappen sich nicht.

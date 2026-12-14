@@ -20,6 +20,10 @@
 --     that flow as one row: those THIS character can take off, lit, then the
 --     two halves of everything else, plain. NP.AuraStyle.DispelFilter says
 --     how the engine tells them apart; we never look at an aura.
+--   * The pinning needs a holder born with DisableUntrustedLayoutScripts-
+--     Template. Blizzard's container is sized by secrets and refuses to be
+--     the anchor of any frame without that opt-in (ForbiddenAspectTemplates
+--     .xml); a plain holder fell back to a fixed spot, across the debuffs.
 --   * A character takes off one kind only, magic or enrage, so the light's
 --     colour is a property of the group and nothing has to be read for it.
 --
@@ -62,6 +66,7 @@ local refused              -- the client refused our container
 local blizzOff             -- Blizzard's buff group is capped at 0
 local mod
 local unitOf = {}          -- container -> token it was last given
+local cornerOf             -- the corner our container hangs on
 
 local function F(key, fallback)
     local t = AuraUtil and AuraUtil.AuraFilters
@@ -200,14 +205,7 @@ local function newContainer()
     if not group("purge", 1, MAX_GLOW, true, token, mine) then return nil end
     if not group("others", 2, MAX_REST, false, token, others) then return nil end
     if not group("rest", 3, MAX_REST, false, neg .. token) then return nil end
-    local dir = AnchorUtil and AnchorUtil.FlowDirection
     if c.SetFlowLayoutPadding then pcall(c.SetFlowLayoutPadding, c, 0, 0, 0, 0) end
-    if dir and c.SetFlowLayoutGrowthDirection then
-        pcall(c.SetFlowLayoutGrowthDirection, c, dir.Right, dir.Down)
-    end
-    if c.SetFlowLayoutAnchorPoint then pcall(c.SetFlowLayoutAnchorPoint, c, "TOPLEFT") end
-    if c.SetFlowLayoutMaximumLineSize then pcall(c.SetFlowLayoutMaximumLineSize, c, LINE) end
-    c:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
     unitOf[c] = "none"
     return c
 end
@@ -221,23 +219,52 @@ local function build()
         return nil
     end
     glowKind = styleNP().DispelKind()
-    holder = CreateFrame("Frame", nil, UIParent)
+    holder = CreateFrame("Frame", nil, UIParent, "DisableUntrustedLayoutScriptsTemplate")
     holder:SetSize(1, 1)
     glowC = newContainer()
     if not glowC then refused = true end
     return glowC
 end
 
--- Under Blizzard's container: it holds the debuffs and grows down from the
--- frame, so our row follows it as Blizzard's own buff row did. Our holder
--- sits under UIParent and copies the frame's scale by hand.
+-- Which way the row grows, and how wide it may get. Edit Mode's "buffs on top"
+-- turns Blizzard's container round, so ours turns with it. Beside a shown
+-- target of target Blizzard narrows its first two lines; how many of those the
+-- debuffs use up is secret, so ours is narrow on every line then.
+local function arrange(tf, up)
+    local c, corner = glowC, up and "BOTTOMLEFT" or "TOPLEFT"
+    local dir = AnchorUtil and AnchorUtil.FlowDirection
+    if dir and c.SetFlowLayoutGrowthDirection then
+        pcall(c.SetFlowLayoutGrowthDirection, c, dir.Right, up and dir.Up or dir.Down)
+    end
+    if c.SetFlowLayoutAnchorPoint then pcall(c.SetFlowLayoutAnchorPoint, c, corner) end
+    local tot = not up and tf.IsTargetOfTargetShown and tf:IsTargetOfTargetShown()
+    if c.SetFlowLayoutMaximumLineSize then
+        pcall(c.SetFlowLayoutMaximumLineSize, c, tot and tf.TOT_AURA_ROW_WIDTH or LINE)
+    end
+    if cornerOf ~= corner then
+        cornerOf = corner
+        c:ClearAllPoints()
+        c:SetPoint(corner, holder, corner, 0, 0)
+    end
+end
+
+-- Against the far edge of Blizzard's container: it holds the debuffs and
+-- grows away from the frame line by line, so our row moves with it as
+-- Blizzard's own buff row did. Our holder sits under UIParent and copies the
+-- frame's scale by hand. The distance leaves room for the light, which
+-- reaches a fifth of a lit icon past its edge.
 local function place()
     local bc, tf = blizzContainer(), _G.TargetFrame
-    if not (holder and bc and tf) then return end
+    if not (holder and glowC and bc and tf) then return end
+    local up = tf.buffsOnTop == true
+    arrange(tf, up)
     holder:SetScale(tf:GetEffectiveScale() / UIParent:GetEffectiveScale())
     holder:ClearAllPoints()
-    if not pcall(holder.SetPoint, holder, "TOPLEFT", bc, "BOTTOMLEFT", 0, -GAP) then
-        holder:SetPoint("TOPLEFT", tf, "BOTTOMLEFT", 25, 0)
+    local gap = math.max(GAP, math.ceil(litSize() * 0.2))
+    local from, to = "TOPLEFT", "BOTTOMLEFT"
+    if up then from, to = to, from else gap = -gap end
+    if not pcall(holder.SetPoint, holder, from, bc, to, 0, gap) then
+        holder:SetPoint(from, tf, to, 25, 0)
     end
     holder:Show()
 end
@@ -316,6 +343,7 @@ function DG.Resize()
         for _, button in ipairs(litButtons) do pcall(button.SetSize, button, size, size) end
         for tex in pairs(lights) do pcall(tex.SetSize, tex, size * GLOW_SCALE, size * GLOW_SCALE) end
         pcall(glowC.SetAuraGroupLayout, glowC, "purge", layoutFor(1, true))
+        if blizzOff then place() end
     end)
 end
 
@@ -337,11 +365,15 @@ function DG.Enable(m)
                 if mod then DG.Refresh() end
             end)
         end
-        -- Blizzard puts its buff cap back on every reconfigure.
+        -- Blizzard puts its buff cap back on every reconfigure; the target of
+        -- target coming or going and "buffs on top" arrive here too.
         local tf = _G.TargetFrame
         if tf and tf.ConfigureAuraContainer then
             hooksecurefunc(tf, "ConfigureAuraContainer", function()
-                if blizzOff and mod then setBlizzard(true) end
+                if blizzOff and mod then
+                    setBlizzard(true)
+                    place()
+                end
             end)
         end
         -- Edit Mode may move or rescale the target frame.

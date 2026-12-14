@@ -353,6 +353,15 @@ These apply to every visible change, in every module.
   lit, then the two halves of everything else, plain. Not in Modern (no
   target auras there). If the client refuses the cap, our row stays hidden
   and Blizzard's stays as it is.
+  **Directly under the debuffs, always** (the player's call, 2026-12-14):
+  the row moves with every debuff line, what can be taken off first. The
+  holder must be created with `DisableUntrustedLayoutScriptsTemplate`: an
+  aura container refuses to be the anchor of a frame without it. Until then
+  the SetPoint failed silently and the row sat on a fixed spot across the
+  debuffs. With Edit Mode's "buffs on top" it grows upward above them; beside
+  a shown target of target the row is as narrow as Blizzard's. Open: the
+  client's target cast bar hangs on Blizzard's container and knows nothing of
+  our row, so the two can overlap during an enemy cast.
   **What counts** (`NP.AuraStyle`, 2026-12-13): `RAID_PLAYER_DISPELLABLE`
   means "SOMEONE in your raid can take it off", so alone it lit other
   people's dispels in a group. Magic = `HELPFUL|DISPELLABLE` with
