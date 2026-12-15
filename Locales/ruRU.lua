@@ -1446,6 +1446,7 @@ ns:RegisterLocale("ruRU", {
 
     -- Core/Init.lua
     ["v%s loaded. /vfui to open."] = "v%s загружен. /vfui — открыть.",
+    ["Based on VuloForeverUI by Vulo: %s"] = "Основано на VuloForeverUI от Vulo: %s",
     ["VuloForeverUI — commands:"] = "VuloForeverUI — команды:",
     ["jump to that module's page"] = "перейти на страницу этого модуля",
     ["search the settings for a word"] = "искать слово в настройках",

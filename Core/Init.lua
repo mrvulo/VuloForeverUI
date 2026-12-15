@@ -29,6 +29,11 @@ initFrame:SetScript("OnEvent", function(_, event, addonName)
         if ns.RestoreFreeMovers then ns:RestoreFreeMovers() end
         if ns.RestoreProfileKeybinds then ns:RestoreProfileKeybinds() end
         ns:Print(L["v%s loaded. /vfui to open."], ns.VERSION)
+        -- Running from a folder of another name is a copy; MIT asks for the
+        -- credit to travel with it, so the login line says where it is from.
+        if ns.NAME ~= ns.ORIGIN then
+            ns:Print(L["Based on VuloForeverUI by Vulo: %s"], ns.ORIGIN_URL)
+        end
         -- Migrations run at ADDON_LOADED, where anything printed can scroll away
         -- before the player is even in the world. They leave their report here.
         for _, n in ipairs(ns.migrationNotes or {}) do

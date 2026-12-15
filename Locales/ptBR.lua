@@ -1435,6 +1435,7 @@ ns:RegisterLocale("ptBR", {
     ["|cffff5555Event handler error (%s):|r %s"] = "|cffff5555Erro no tratador de evento (%s):|r %s",
     -- Core/Init.lua
     ["v%s loaded. /vfui to open."] = "v%s carregado. /vfui para abrir.",
+    ["Based on VuloForeverUI by Vulo: %s"] = "Baseado no VuloForeverUI de Vulo: %s",
     ["VuloForeverUI — commands:"] = "VuloForeverUI — comandos:",
     ["jump to that module's page"] = "ir para a página desse módulo",
     ["search the settings for a word"] = "pesquisar uma palavra nas configurações",

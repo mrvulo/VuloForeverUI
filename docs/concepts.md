@@ -996,6 +996,20 @@ scaled together as one mover (`classes_priest`).
   call the chat itself makes. Each line carries its chat colour as a `|c`
   wrap (the colour is an AddMessage argument, not part of the text).
 
+## Origin (`Core/Init.lua`, `tools/findcopy.js`)
+
+- The player's call (2026-12-15): the code stays MIT, so copying is allowed;
+  what we add is only recognition, nothing that breaks a copy. The players
+  of a copy did nothing wrong, and the stores forbid code that sabotages.
+- In game: loaded under a folder other than `VuloForeverUI`, the login line
+  is followed by one "Based on VuloForeverUI by Vulo" with the GitHub link.
+  That is the attribution MIT asks for anyway. A copier can delete it.
+- The real check is `tools/findcopy.js <folder|zip>`: it compares every Lua
+  file of the other addon with ours by token runs, once as written and once
+  with names, strings and comments taken out (renaming survives), and counts
+  our long comment lines found verbatim. Libraries (`Libs/`, known lib
+  names) are skipped on both sides.
+
 ## Locales
 
 - Keys are English text. deDE is the reference; check.js covers literal

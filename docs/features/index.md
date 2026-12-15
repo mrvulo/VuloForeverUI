@@ -117,6 +117,7 @@ jemand ohne den Code prüfen kann.
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
 | F-109 | Rote Fehlermeldungen ausblenden: nur Abklingzeit/Ressourcen/Reichweite oder alle | Komfort | gebaut | – |
 | F-112 | Ehre in der Taschen-Kopfzeile; Überfahren von Ehre, Währung oder Gold zeigt den Stand aller Charaktere | Taschen | gebaut | – |
+| F-113 | Herkunftshinweis im Chat, wenn der Code unter einem anderen Ordnernamen läuft; Vergleichswerkzeug für fremde Addons | Kern | gebaut | – |
 | F-111 | Kampfuhr zählt genau die eigene Zeit im Kampf, auch über ein Neuladen hinweg | Schadensmesser | gebaut | – |
 | F-110 | Upgrade-Pfeil bewertet Ausrüstung für Schattenpriester; Zauberstäbe am Distanzplatz verglichen | Taschen | gebaut | – |
 | F-106 | Goldprüfung: Verbrauchsgüter und Ruhestein in der Spielspur, Kleingedrucktes unter den Kacheln, eigene Charaktere | Komfort | gebaut | – |
@@ -860,6 +861,11 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** du über die Ehre oder eine Währung fährst, **dann** zeigt der Tooltip ihren Namen, jeden Charakter, der etwas davon hat (meiste zuerst, du selbst in Gold), und bei mehreren „Gesamt“. Über dem Gold steht wie bisher die Goldliste, über den freien Plätzen nichts.
 - **Wenn** „Goldverfolgung und Verlauf“ aus ist, **dann** kommt keiner dieser Tooltips.
 - Bekannte Grenze: Das Spiel nennt nur die Währungen des eingeloggten Charakters. Ein Charakter erscheint, sobald er einmal mit dieser Version eingeloggt war, mit dem Stand seines letzten Logins.
+
+### F-113 Herkunft erkennen
+- **Angenommen** das Addon liegt wie üblich im Ordner `VuloForeverUI`, **wenn** du dich einloggst, **dann** steht im Chat nur die gewohnte Zeile „geladen“, kein Herkunftshinweis.
+- **Angenommen** du kopierst den Ordner unter einem anderen Namen (Ordner und `.toc` umbenannt, das Original aus), **wenn** du dich einloggst, **dann** steht im Chat einmal „Basiert auf VuloForeverUI von Vulo“ mit dem GitHub-Link.
+- **Wenn** du auf dem N100 `node tools/findcopy.js <Ordner oder Zip>` aufrufst, **dann** nennt es je fremder Datei die ähnlichste eigene Datei und einen Anteil, auch wenn Kommentare gelöscht und Namen geändert wurden, und am Ende ein Urteil.
 
 ## Offen
 

@@ -1446,6 +1446,7 @@ local T = {
 
     -- Core/Init.lua
     ["v%s loaded. /vfui to open."] = "v%s cargado. /vfui para abrir.",
+    ["Based on VuloForeverUI by Vulo: %s"] = "Basado en VuloForeverUI de Vulo: %s",
     ["VuloForeverUI — commands:"] = "VuloForeverUI — comandos:",
     ["jump to that module's page"] = "saltar a la página de ese módulo",
     ["search the settings for a word"] = "buscar una palabra en los ajustes",

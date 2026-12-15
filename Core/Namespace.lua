@@ -4,6 +4,8 @@ local addonName, ns = ...
 _G.VuloForeverUI = ns
 
 ns.NAME    = addonName
+ns.ORIGIN  = "VuloForeverUI"
+ns.ORIGIN_URL = "https://github.com/mrvulo/VuloForeverUI"
 ns.VERSION = C_AddOns.GetAddOnMetadata(addonName, "Version") or "?"
 ns.PREFIX  = "|cff9b6cffVuloForeverUI|r"
 
