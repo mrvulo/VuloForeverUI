@@ -831,6 +831,7 @@ function Panel.InstallMover()
         key    = "chat",
         label  = L["Chat"],
         noFade = true,          -- the chat has its own fade (Fade.lua)
+        noFreeMove = true,      -- a stand-in, hidden outside the editor
         db     = moveDB,
         module = "chat",
         width  = 200,

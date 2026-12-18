@@ -114,9 +114,9 @@ function ns:NudgeGroupFollowers(leader, dx, dy)
     if #ns._selection <= 1 or not ns:IsSelected(leader) then return end
     for _, m in ipairs(ns._selection) do
         if m ~= leader and m.opts and m.opts.db then
-            m.opts.db.x = (m.opts.db.x or 0) + dx
-            m.opts.db.y = (m.opts.db.y or 0) + dy
-            ns:ApplyMover(m)
+            -- a real move, so a docked window keeps it (its link is measured
+            -- anew) instead of being put back by its link
+            ns:MoverSetCenter(m, (m.opts.db.x or 0) + dx, (m.opts.db.y or 0) + dy)
         end
     end
 end

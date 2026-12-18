@@ -117,6 +117,12 @@ local function applyTemplate(t)
     if ns.db and ns.db.global then ns.db.global.setupTemplate = t.key end
 end
 
+-- The chosen scale; the client's own setting stops at 0.64 (GlobalSettings.lua).
+local function getScale()
+    local g = ns.db and ns.db.global
+    return (g and tonumber(g.uiScale)) or tonumber(C_CVar.GetCVar("uiScale")) or 1
+end
+
 local function finish()
     applyTemplate(templateByKey(chosen))
 end
@@ -213,11 +219,6 @@ local OUTLINE_VALUES
 local function buildStep2(page)
     OUTLINE_VALUES = OUTLINE_VALUES or ns.OutlineValues()
     local function fonts() return (ns.db and ns.db.global and ns.db.global.fonts) or {} end
-    local function getScale()
-        local v = (C_CVar and C_CVar.GetCVar and C_CVar.GetCVar("uiScale")) or (GetCVar and GetCVar("uiScale"))
-        return tonumber(v) or 1
-    end
-
     local intro = page:CreateFontString(nil, "OVERLAY")
     UI.Font(intro, 12)
     intro:SetPoint("TOPLEFT", page, "TOPLEFT", 0, 0)
@@ -298,7 +299,7 @@ end
 local function fillSummary()
     local t = templateByKey(chosen)
     local f = (ns.db and ns.db.global and ns.db.global.fonts) or {}
-    local scale = (C_CVar and C_CVar.GetCVar and C_CVar.GetCVar("uiScale")) or (GetCVar and GetCVar("uiScale"))
+    local scale = getScale()
     local a = ns.COLORS.accent
     local col = string.format("|cff%02x%02x%02x",
         math.floor(a.r * 255 + 0.5), math.floor(a.g * 255 + 0.5), math.floor(a.b * 255 + 0.5))

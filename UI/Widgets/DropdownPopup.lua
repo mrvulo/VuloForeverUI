@@ -544,7 +544,9 @@ local function openPopup(button, config)
             end
             item:SetScript("OnClick", function()
                 config.set(button, opt.value)
-                if button._setText then button._setText(L[opt.text]) end
+                -- Read back, not written: a setter may have rebuilt the page,
+                -- and this pooled button then serves another row already.
+                if button._refresh then button._refresh() end
                 closeActivePopup()
             end)
         end

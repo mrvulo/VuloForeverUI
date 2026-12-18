@@ -186,8 +186,15 @@ end
 
 function ns:MoverSetScale(mover, s)
     if not (mover and mover.opts and mover.opts.db) then return end
-    mover.opts.db.scale = s
-    applyPos(mover)
+    local db = mover.opts.db
+    -- x and y are in the frame's own units: at another scale the same numbers
+    -- are another place, and the window wandered while the slider moved.
+    local old = db.scale or (mover.target and mover.target:GetScale())
+    if old and old > 0 and s and s > 0 then
+        db.x, db.y = (db.x or 0) * old / s, (db.y or 0) * old / s
+    end
+    db.scale = s
+    ns:ApplyMover(mover)
 end
 
 function ns:MoverSetAnchor(mover, point)

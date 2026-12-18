@@ -99,8 +99,11 @@ function Classic.Restore()
     local pn = _G.MainActionBar and _G.MainActionBar.ActionBarPageNumber
     if pn and P.pageWasShown == false then pcall(pn.Hide, pn) end
     P.pageWasShown = nil
-    for frame in pairs(original) do
+    for frame, o in pairs(original) do
         restoreFrame(frame)
+        -- Back where it was: the next band looks again. Kept, the snapshot put
+        -- a bar moved in the client's Edit Mode back to its place from before.
+        if o.points then original[frame] = nil end
     end
     -- Not asking the client to lay its bars out again: UpdateGridLayout only
     -- runs when its cached settings changed, which they did not, and when it

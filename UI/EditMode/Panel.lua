@@ -594,12 +594,15 @@ local function layoutPanel(m)
         panel.heightCap:Hide(); panel.heightDrop:Hide()
     end
 
-    panel.freeCap:Show(); panel.freeToggle:Show()
-    panel.freeCap:ClearAllPoints()
-    panel.freeCap:SetPoint("LEFT", panel, "TOPLEFT", 18, y - 13)
-    panel.freeToggle:ClearAllPoints()
-    panel.freeToggle:SetPoint("RIGHT", panel, "TOPRIGHT", -18, y - 13)
-    y = y - 34
+    local canFree = not (m and m.opts and m.opts.noFreeMove)
+    panel.freeCap:SetShown(canFree); panel.freeToggle:SetShown(canFree)
+    if canFree then
+        panel.freeCap:ClearAllPoints()
+        panel.freeCap:SetPoint("LEFT", panel, "TOPLEFT", 18, y - 13)
+        panel.freeToggle:ClearAllPoints()
+        panel.freeToggle:SetPoint("RIGHT", panel, "TOPRIGHT", -18, y - 13)
+        y = y - 34
+    end
 
     if m and ns:MoverCanFade(m) then
         panel.fadeCap:Show(); panel.hoverCap:Show(); panel.hoverToggle:Show()

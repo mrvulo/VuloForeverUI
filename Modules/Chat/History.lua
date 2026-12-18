@@ -158,6 +158,8 @@ function History.Write(cf)
     local d = Chat.Data(cf)
     if not d.smf then return end
 
+    -- Room for them above what the client keeps, or they pushed each other out.
+    d.smf:SetMaxLines(Chat.MAX_LINES + #old.lines + 2)
     local count = 0
     d.smf:AddMessage(("|cff777777%s|r"):format(L["--- previous session ---"]), 0.5, 0.5, 0.5)
     for _, entry in ipairs(old.lines) do

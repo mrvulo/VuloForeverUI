@@ -242,12 +242,6 @@ function mod:GetOptions()
               onClick = function()
                   for _, k in ipairs(exportableModules()) do exportSel[k] = false end
                   exportSel.__layout, exportSel.__look = false, false
-                  -- Only where its checkbox exists: latching it false on a
-                  -- client without dual talents would silently turn every
-                  -- later full export into a partial one.
-                  if ns.HasTalentGroups and ns:HasTalentGroups() then
-                      exportSel.__overrides = false
-                  end
                   refreshUI()
               end },
         },
@@ -281,12 +275,6 @@ function mod:GetOptions()
         tooltip = L["Interface layout (window positions and links)"],
         get = function() return selGet("__layout") end,
         set = function(_, v) selSet("__layout", v); refreshUI() end })
-    if ns.HasTalentGroups and ns:HasTalentGroups() then
-        table.insert(items, { type = "checkbox",
-            label = L["Talent Overrides"],
-            get = function() return selGet("__overrides") end,
-            set = function(_, v) selSet("__overrides", v); refreshUI() end })
-    end
     table.insert(items, { type = "checkbox",
         label = L["Fonts & colors (account-wide)"],
         tooltip = L["Also carries your account-wide font and color settings; they apply immediately when the string is imported."],
@@ -306,17 +294,12 @@ function mod:GetOptions()
                   for _, k in ipairs(keys) do
                       if selGet(k) then selected[k] = true; n = n + 1 else all = false end
                   end
-                  -- Where the overrides checkbox does not exist, its value
-                  -- must count as "not subset", or the export turns partial.
-                  local hasOv = ns.HasTalentGroups and ns:HasTalentGroups() and true or false
-                  local ovSel = hasOv and selGet("__overrides")
                   local opts = {
                       modules   = (not all) and selected or nil,
                       layout    = selGet("__layout"),
-                      overrides = (not hasOv) and true or ovSel,
                       look      = selGet("__look"),
                   }
-                  if n == 0 and not (opts.layout or ovSel or opts.look) then
+                  if n == 0 and not (opts.layout or opts.look) then
                       ns:Print(L["Nothing selected to export."])
                       return
                   end
@@ -545,144 +528,6 @@ function mod:GetOptions()
             values = values,
             get = function() return ns:GetClassAssignment(classKey) or "" end,
             set = function(_, v) ns:AssignClassToProfile(classKey, v) end,
-        })
-    end
-
-    -- Per-talent-group values for individual settings, so a second build does
-    -- not need a duplicate profile. Engine in Core/TalentOverrides.lua.
-    -- Gated on the API existing, NOT on a group count: the client offers no way
-    -- to ask how many talent groups a character has.
-    if ns.HasTalentGroups and ns:HasTalentGroups() then
-        local active = ns:ActiveTalentGroup()
-
-        table.insert(items, { type = "spacer", height = 10 })
-        table.insert(items, { type = "header", text = L["Talent Overrides"] })
-        table.insert(items, { type = "desc", text = L["Overrides apply on their own when you switch talent groups. This client has no specialisations, so the dual talent system is the axis."] })
-        table.insert(items, { type = "desc", text = "|cff888888" .. ns:TalentGroupText(active) .. "|r" })
-
-        local groups = ns:OverrideGroups()
-        local any = false
-        for id, g in pairs(groups) do
-            any = true
-            table.insert(items, { type = "spacer", height = 6 })
-            table.insert(items, {
-                type  = "desc",
-                text  = "|cffffffff" .. g.name .. "|r  |cff666666"
-                        .. string.format(L["%d settings overridden"], ns:CountOverrides(id)) .. "|r",
-            })
-            table.insert(items, {
-                type    = "checkbox",
-                label   = L["Owns the current talent group"],
-                -- noOverride: the override machinery must never record its own
-                -- controls, or turning one on would store it as a value.
-                noOverride = true,
-                get = function() return (g.members and g.members[active]) and true or false end,
-                set = function(_, v)
-                    ns:AssignTalentGroup(active, v and id or nil)
-                    if ns.UI and ns.UI.RebuildCurrentPage then ns.UI:RebuildCurrentPage() end
-                end,
-            })
-
-            -- Second axis. A group may name a build, a situation, or both; both
-            -- means it only applies when both are true, and then it wins over a
-            -- group that names just one. See ns:MatchingOverrideGroups.
-            local sitValues = { { value = "", text = L["Everywhere"] } }
-            for _, k in ipairs(ns.OVERRIDE_SITUATIONS or {}) do
-                sitValues[#sitValues + 1] = { value = k, text = ns:SituationLabel(k) }
-            end
-            table.insert(items, {
-                type    = "dropdown",
-                label   = L["Situation"],
-                width   = 240,
-                tooltip = L["Applies only in this situation. Combined with a talent group, both have to be true - and that group then overrides one that names only the talent group."],
-                noOverride = true,
-                values  = sitValues,
-                get = function() return ns:OverrideGroupSituation(id) or "" end,
-                set = function(_, v)
-                    ns:SetOverrideGroupSituation(id, v)
-                    ns:ApplyOverrides()
-                    if ns.UI and ns.UI.RebuildCurrentPage then ns.UI:RebuildCurrentPage() end
-                end,
-            })
-
-            local iconValues = { { value = 0, text = L["No icon"] } }
-            for n = 1, 8 do
-                iconValues[n + 1] = {
-                    value = n,
-                    text  = ns:OverrideIconMarkup(n) .. ns:OverrideIconLabel(n),
-                }
-            end
-            table.insert(items, {
-                type    = "dropdown",
-                label   = L["Icon"],
-                width   = 240,
-                tooltip = L["Shown in front of the group name in the menu and on the header button."],
-                noOverride = true,
-                values  = iconValues,
-                get = function() return ns:OverrideGroupIcon(id) or 0 end,
-                set = function(_, v)
-                    ns:SetOverrideGroupIcon(id, v)
-                    if ns.UI and ns.UI.RefreshOverrideButton then ns.UI:RefreshOverrideButton() end
-                    if ns.UI and ns.UI.RebuildCurrentPage then ns.UI:RebuildCurrentPage() end
-                end,
-            })
-            -- The overrides themselves, one row each, inside a section so a
-            -- group with forty of them does not bury the rest of the page.
-            -- Sections start closed, so this costs one line until you open it.
-            local list = ns:OverrideList(id)
-            if #list > 0 then
-                local rows = {}
-                for _, e in ipairs(list) do
-                    local oid = e.id
-                    rows[#rows + 1] = {
-                        type  = "checkbox",
-                        -- One per row: the label is a path, not a setting name,
-                        -- and this page runs the two-column grid.
-                        fullWidth = true,
-                        label = e.text .. "  |cff888888" .. ns:OverrideValueText(e.value) .. "|r",
-                        tooltip = L["Switch off to drop this one override. The setting then follows the profile again."],
-                        -- Without this the machinery would record its own rows
-                        -- as overrides the moment you touched one.
-                        noOverride = true,
-                        get = function() return true end,
-                        set = function(_, v)
-                            if v then return end   -- only unticking means anything
-                            ns:RemoveOverride(id, oid)
-                            if ns.UI and ns.UI.RebuildCurrentPage then ns.UI:RebuildCurrentPage() end
-                        end,
-                    }
-                end
-                table.insert(items, {
-                    type  = "section",
-                    -- Group name in the title, so two groups get two collapse
-                    -- states instead of sharing one.
-                    title = string.format(L["Overridden settings: %s"], g.name),
-                    items = rows,
-                })
-            end
-
-            table.insert(items, { type = "group", layout = "row", noCard = true, items = {
-                { type = "button", label = L["Forget all overrides for this talent group"],
-                  onClick = function()
-                      ns:ClearOverrides(id)
-                      if ns.UI and ns.UI.RebuildCurrentPage then ns.UI:RebuildCurrentPage() end
-                  end },
-                { type = "button", label = L["Delete this group"],
-                  onClick = function()
-                      ns:DeleteOverrideGroup(id)
-                      if ns.UI and ns.UI.RebuildCurrentPage then ns.UI:RebuildCurrentPage() end
-                  end },
-            } })
-        end
-
-        if not any then
-            table.insert(items, { type = "desc", text = "|cff888888" .. L["No groups yet."] .. "|r" })
-        end
-
-        table.insert(items, {
-            type  = "button",
-            label = L["New group..."],
-            onClick = function() StaticPopup_Show("VFUI_OVERRIDE_GROUP_NEW") end,
         })
     end
 

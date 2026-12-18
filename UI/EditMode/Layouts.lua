@@ -120,8 +120,9 @@ StaticPopupDialogs["VFUI_LAYOUT_EXPORT"] = {
 StaticPopupDialogs["VFUI_LAYOUT_DELETE"] = {
     text = L["Delete layout '%s'?"],
     button1 = YES, button2 = NO,
-    OnAccept = function()
-        if selectedLayout then layoutStore()[selectedLayout] = nil; rebuildLayoutList() end
+    -- the one the question named: the choice may have changed meanwhile
+    OnAccept = function(_, name)
+        if name then layoutStore()[name] = nil; rebuildLayoutList() end
     end,
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
 }
@@ -193,7 +194,7 @@ local function buildLayoutsPanel()
     local delBtn = UI:CreateButton(p, {
         label = L["Delete"], width = 110,
         onClick = function()
-            if selectedLayout then StaticPopup_Show("VFUI_LAYOUT_DELETE", selectedLayout)
+            if selectedLayout then StaticPopup_Show("VFUI_LAYOUT_DELETE", selectedLayout, nil, selectedLayout)
             else ns:Print(L["No layout selected."]) end
         end,
     })

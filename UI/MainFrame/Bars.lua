@@ -162,6 +162,13 @@ function MF.BuildBottomBar(f)
             local mod = (tabMod and tabMod.parentTab == UI.currentModule and tabMod)
                 or ns.modules[UI.currentModule]
             if not mod then return end
+            -- A place the player gave a window has no default to go back to
+            -- (chatPos, questPos, ...): it goes, or the reset left it standing.
+            for k, v in pairs(mod.db) do
+                if (mod.defaults or {})[k] == nil and type(v) == "table" and type(v.x) == "number" then
+                    mod.db[k] = nil
+                end
+            end
             for k, v in pairs(mod.defaults or {}) do
                 if type(v) == "table" then
                     mod.db[k] = ns:DeepCopy(v)
@@ -175,6 +182,9 @@ function MF.BuildBottomBar(f)
             UI:BuildOptionsPage(UI.currentModule, UI.currentTab)
             UI:RefreshSidebarStates()
             ns:Print(L["Module '%s' reset."], L[mod.name])
+            -- Its windows still hold the tables from before: a move made now
+            -- would be written into those and lost.
+            StaticPopup_Show("VFUI_PROFILE_RELOAD")
         end,
     })
     resetBtn:SetPoint("LEFT", bottomBar, "LEFT", 10, 0)

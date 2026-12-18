@@ -41,9 +41,8 @@ local BASE = 36
 -- again once a restore has put it back, so Standard costs nothing per event.
 local original = setmetatable({}, { __mode = "k" })
 -- Frames and textures of OURS on a button outlive any one look, so they live
--- apart from the snapshot: the Modern border and the Standard slot ground.
+-- apart from the snapshot: the Modern border.
 local edgesOf = setmetatable({}, { __mode = "k" })
-local grounds = setmetatable({}, { __mode = "k" })
 -- Modern's own icon ground, and which look a button last wore: a change of
 -- look goes through a full restore first, so nothing of the old one lingers.
 local groundsModern = setmetatable({}, { __mode = "k" })
@@ -652,37 +651,6 @@ local function restore(button)
     -- client's own answer.
 end
 
--- ---------------------------------------------------------------- ground --
---
--- The Standard slot ground, drawn by us. The client's own slot art does not
--- hold on this client: which of its two slot textures shows is re-decided per
--- bar on every redraw, and an empty slot ends up showing the bar's wood
--- through the ring. So Standard wears its own copy of the client's slot atlas,
--- on a frame one level under the button -- the icon still draws over it, and
--- nothing on the secure button itself is written.
-local SLOT_ATLAS = "UI-HUD-ActionBar-IconFrame-Slot"
-
-local function slotGround(button, show)
-    if not show then
-        if grounds[button] then grounds[button]:Hide() end
-        return
-    end
-    if not grounds[button] then
-        -- A child of a secure button is created out of combat only; the
-        -- regen pass comes back for it.
-        if InCombatLockdown() then return end
-        local f = CreateFrame("Frame", nil, button)
-        f:SetAllPoints(button)
-        f:SetFrameLevel(math.max(0, button:GetFrameLevel() - 1))
-        f:EnableMouse(false)
-        local tex = f:CreateTexture(nil, "BACKGROUND", nil, -1)
-        tex:SetAtlas(SLOT_ATLAS)
-        tex:SetAllPoints(f)
-        grounds[button] = f
-    end
-    grounds[button]:Show()
-end
-
 -- ---------------------------------------------------------------- bar art --
 --
 -- Action bar 1's own art, in pieces: the frame around the bar, the thin
@@ -744,10 +712,8 @@ function Skin.ApplyAll()
         if lookOf[button] and lookOf[button] ~= look then restore(button) end
         lookOf[button] = look
         if db.skin and db.style == "classic" then
-            slotGround(button, false)
             skinClassic(button)
         elseif db.skin and db.style == "modern" then
-            slotGround(button, false)
             skinModern(button)
         else
             -- Standard is the client's art, untouched -- action bar 1 included.
@@ -755,7 +721,6 @@ function Skin.ApplyAll()
             -- square where this client draws its own winged slot emblem; the
             -- client decides that art itself (restore asks it to, above).
             restore(button)
-            slotGround(button, false)
         end
     end
 
@@ -795,6 +760,5 @@ function Skin.RestoreAll()
     for _, button in ipairs(AB.Buttons(true)) do
         restore(button)
         lookOf[button] = nil
-        slotGround(button, false)
     end
 end

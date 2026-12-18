@@ -295,6 +295,8 @@ local function new(frame, opts)
         db     = I.moveDB,
         module = opts.module,
         fadeTarget = frame,     -- the box is a stand-in; the real frame is what fades
+        fadeKey = opts.key,     -- and moveDB lives for the session only
+        noFreeMove = true,      -- the stand-in is hidden outside the editor
         width  = 200, height = 40,
         applyPos = function()
             if ns._inMoverReset then

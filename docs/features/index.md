@@ -872,6 +872,24 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 
 ## Offen
 
+- 2026-12-18 (Prüfung des ganzen Addons): rund 50 Fehler behoben, nur am Code geprüft, im Spiel
+  NICHT bestätigt. Zuerst zu prüfen:
+  - **Leisten-Setups:** **wenn** du ein Setup neu speicherst und lädst, **dann** bleiben Makros liegen,
+    die gerade einen Zauber zeigen, und Leisten 6 bis 8 kommen mit. Vor dem 2026-12-18 gespeicherte
+    Setups haben diese Makros verloren: neu speichern.
+  - **Taschen:** **wenn** du sie selbst öffnest und dann einen Händler ansprichst und schließt, **dann**
+    bleiben sie offen; hat der Händler sie geöffnet, gehen sie mit ihm zu.
+  - **Cooldown Manager:** **wenn** eine Zeile einen Bereit-Ton hat, **dann** klingt er nur am Ende des
+    eigenen Cooldowns, nicht nach jedem globalen; Schmuckstücke zeigen eine Zahl.
+  - **Standard-Einheitenfenster:** **wenn** du von Spieler zu Spieler wechselst, **dann** behält der
+    Lebensbalken die Klassenfarbe; bei Kreaturen ist er grün.
+  - **Chat:** **wenn** du nach einem Neuladen ganz nach oben rollst, **dann** erreichst du alle
+    Zeilen der letzten Sitzung.
+  - **Sammel-Symbol, Angeln, Namensplaketten:** **wenn** du auf einen Charakter ohne die Funktion
+    wechselst, **dann** gelten dort deine eigenen Spieleinstellungen.
+- Offen gelassen: Cooldown Manager „Nur Zahlen“ mit aktiver Phase zeichnet zwei Zahlen
+  übereinander; Deckkraft der Balken in den modernen Einheitenfenstern (Regler auf 30 % prüfen).
+
 - 2026-12-13 (Auren, Waffenverzauberung): Nach Tod oder `/reload` stand am Öl-Symbol keine Zeit
   mehr (Bild des Spielers). Ursache nach Code: Nannte der Client beim ersten Lesen keine Restzeit,
   wurde nie wieder nachgelesen. Jetzt wird gelesen, solange das Symbol da ist, und das Ende ist je

@@ -301,17 +301,8 @@ function UI:BuildOptionsPage(key, tabId)
     end
     if type(items) ~= "table" then items = {} end
 
-    -- One interception point for every widget type: the item table is what the
-    -- widgets read `set` from, so wrapping it here covers checkbox, slider,
-    -- dropdown and editbox at once. The items are freshly built by GetOptions on
-    -- every page build, so the wrapper never stacks.
-    -- The profile page is excluded outright: which profile is active, and the
-    -- switch that starts the recording itself, must never become
-    -- per-talent-group values. Without it the recording switch records itself
-    -- the moment it is turned on, and the talent switch then replays it.
-    --
-    -- CORRECTED: the guard was `key ~= "profiles"` and never fired. That page is
-    -- not reached under its own name -- the tab is "profile", the module is
+    -- The profile page is left out of the change marks below. It is not reached
+    -- under its own name -- the tab is "profile", the module is
     -- "profiles", and BuildOptionsPage gets the CONTAINER. Measured in game
     -- while the page was open: key: globalsettings, tab: profile. The same
     -- one-letter trap cost two wrong diagnoses on optionsGrid (6576bff); it is
@@ -319,49 +310,9 @@ function UI:BuildOptionsPage(key, tabId)
     -- it from: ns.modules["profile"] does not exist.
     local isProfilePage = (key == "profiles") or (tabId == "profile")
 
-    if ns.NoteOverrideWrite then
-        local function wrap(list)
-            for _, it in ipairs(list) do
-                if type(it) == "table" then
-                    if it.items then wrap(it.items) end
-                    -- subOptions too: a row behind a gear is an ordinary
-                    -- setting that happens to be folded away. Without this it
-                    -- silently records nothing and never shows the accent bar --
-                    -- which was already true for the six on the cooldown page
-                    -- and the ones on the trinket page, long before the
-                    -- nameplates were folded up.
-                    if it.subOptions then wrap(it.subOptions) end
-                    -- Colours used to be excluded here. They are three values
-                    -- through a setter that takes no self, which is why they
-                    -- were skipped -- but skipping meant changing one while
-                    -- editing a group did nothing and said nothing. Both shapes
-                    -- are handled now; ns:NoteOverrideWrite needs the type to
-                    -- know it may keep the table (as a copy).
-                    if type(it.set) == "function" and type(it.get) == "function"
-                       and it.label
-                       and not it.noOverride and not isProfilePage then
-                        local id       = ns:OverrideId(key, tabId, it.label)
-                        local setter   = it.set
-                        local getter   = it.get
-                        local itemType = it.type
-                        it._vcOverrideId = id
-                        it.set = function(...)
-                            setter(...)
-                            -- read back rather than read the arguments: what the
-                            -- module chose to store is the value that matters
-                            ns:NoteOverrideWrite(id, getter, itemType)
-                        end
-                    end
-                end
-            end
-        end
-        wrap(items)
-    end
-
     -- Which rows differ from their defaults, and the change log every setter
     -- reports into. Neither on the profile page: which profile is active is
-    -- not a setting with a default, and the switch that records overrides
-    -- must not be listed as a change of the profile.
+    -- not a setting with a default.
     local changedN = markChanged(items, isProfilePage)
     wrapRecent(items, key, tabId, isProfilePage)
 

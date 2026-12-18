@@ -541,6 +541,7 @@ function ns:ImportProfilePayload(payload, opts)
         local fonts = payload.g.fonts
         if type(fonts) == "table" and type(g.fonts) == "table" then
             if type(fonts.font) == "string" then g.fonts.font = fonts.font end
+            if type(fonts.damageText) == "string" then g.fonts.damageText = fonts.damageText end
             if fonts.outline == "NONE" or fonts.outline == "OUTLINE"
                or fonts.outline == "THICKOUTLINE" then
                 g.fonts.outline = fonts.outline

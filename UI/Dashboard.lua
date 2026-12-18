@@ -73,21 +73,6 @@ local function statMemory()
     return string.format(L["%d KB"], math.floor(kb + 0.5))
 end
 
--- "moved" = the mover carries a stored offset, i.e. the frame is not where the
--- addon put it. Movers without a db of their own cannot be counted and are not.
-local function statWindows()
-    local movers = ns._movers
-    if not movers or #movers == 0 then return nil end
-    local moved = 0
-    for i = 1, #movers do
-        local db = movers[i] and movers[i].db
-        if db and ((tonumber(db.x) or 0) ~= 0 or (tonumber(db.y) or 0) ~= 0) then
-            moved = moved + 1
-        end
-    end
-    return string.format(L["%d of %d"], moved, #movers), L["moved"]
-end
-
 local function countModules()
     local total, active = 0, 0
     for _, key in ipairs(ns.moduleOrder) do
@@ -434,13 +419,11 @@ function UI:ShowDashboard()
     -- ---- measured cards -------------------------------------------------
     local active, total = countModules()
     local ftVal, ftSub  = statFrameTime()
-    local winVal, winSub = statWindows()
 
     local stats = {
         { id = "modules", label = L["Modules"],    value = string.format(L["%d of %d"], active, total), sub = L["active"] },
         { id = "frame",   label = L["Frame time"], value = ftVal,  sub = ftSub },
         { id = "memory",  label = L["Memory"],     value = statMemory() },
-        { id = "windows", label = L["Windows"],    value = winVal, sub = winSub },
     }
 
     local shown = {}

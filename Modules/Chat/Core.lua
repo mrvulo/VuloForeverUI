@@ -39,7 +39,7 @@ local L = ns.L
 local Chat = {}
 ns.Chat = Chat
 
-Chat.MAX_LINES = 128        -- what our own message frame keeps per window
+Chat.MAX_LINES = 128        -- what our own message frame keeps per window, restored lines on top
 
 local mod = ns:RegisterModule("chat", {
     name        = "Chat",

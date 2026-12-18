@@ -421,14 +421,34 @@ end
 
 -- ---------------------------------------------------------------- scroll --
 
--- One scroll authority: the client's frame. Ours only ever copies from it.
+-- One scroll authority: the client's frame. Ours only ever copies from it --
+-- except above the client's oldest line, where the lines of the last session
+-- stand that only we have: extraScroll is how far up into those.
+local function atTop(cf)
+    local ok, top = pcall(cf.AtTop, cf)
+    return ok and ns.CanRead(top) and top == true
+end
+
 local function mirrorScroll(cf)
     local d = Chat.Data(cf)
     if not d.smf then return end
     local ok, offset = pcall(cf.GetScrollOffset, cf)
     if ok and ns.CanRead(offset) and type(offset) == "number" then
-        pcall(d.smf.SetScrollOffset, d.smf, offset)
+        if not atTop(cf) then d.extraScroll = 0 end
+        pcall(d.smf.SetScrollOffset, d.smf, offset + (d.extraScroll or 0))
     end
+end
+
+-- The wheel, in either direction: true when it was spent on the restored lines.
+local function scrollExtra(cf, up, all)
+    local d = Chat.Data(cf)
+    local max, cur = d.extraLines or 0, d.extraScroll or 0
+    if not d.smf or max == 0 or not atTop(cf) then return false end
+    local want = up and (all and max or math.min(max, cur + 1)) or math.max(0, cur - 1)
+    if want == cur then return false end
+    d.extraScroll = want
+    mirrorScroll(cf)
+    return true
 end
 
 local SCROLL_METHODS = {
@@ -446,7 +466,10 @@ local function installScroll(cf)
         d.scrollHooked = true
         for _, method in ipairs(SCROLL_METHODS) do
             if type(cf[method]) == "function" then
-                hooksecurefunc(cf, method, function(self) mirrorScroll(self) end)
+                hooksecurefunc(cf, method, function(self)
+                    if method == "ScrollToBottom" then d.extraScroll = 0 end
+                    mirrorScroll(self)
+                end)
             end
         end
     end
@@ -463,9 +486,12 @@ local function installScroll(cf)
     cf:SetScript("OnMouseWheel", function(self, delta)
         if not Chat.mod.active then return end
         if delta > 0 then
-            if IsShiftKeyDown() then self:ScrollToTop() else self:ScrollUp() end
+            local all = IsShiftKeyDown()
+            if all then self:ScrollToTop() end
+            if not scrollExtra(self, true, all) and not all then self:ScrollUp() end
         else
-            if IsShiftKeyDown() then self:ScrollToBottom() else self:ScrollDown() end
+            if IsShiftKeyDown() then self:ScrollToBottom()
+            elseif not scrollExtra(self, false) then self:ScrollDown() end
         end
     end)
     cf:EnableMouseWheel(true)
@@ -522,6 +548,8 @@ function Engine.Rebuild(cf)
     local d = Chat.Data(cf)
     if not d.smf then return end
     d.smf:Clear()
+    d.smf:SetMaxLines(Chat.MAX_LINES)
+    d.extraScroll = 0
     -- The window's lines of the previous session first, above everything the
     -- client still holds (History.lua); it sets extraLines to what it wrote.
     d.extraLines = nil

@@ -467,37 +467,6 @@ placeItemList = function(parent, items, y)
     return y
 end
 
--- A row whose value is overridden for the ACTIVE talent group gets an accent bar
--- on its left edge. Applied here because every widget type comes through the one
--- funnel above, and cleared on every build rather than only set: widgets are
--- pooled, so a mark left behind would travel to an unrelated row on the next
--- page. Nothing about the row moves -- the bar sits in the padding.
-local function applyOverrideMark(w, item)
-    if not w or type(w.CreateTexture) ~= "function" then return end
-
-    local on = false
-    if item._vcOverrideId and ns.HasOverride and ns.ActiveTalentGroup then
-        on = ns:HasOverride(ns:ActiveTalentGroup(), item._vcOverrideId)
-    end
-
-    if not on then
-        if w._vcOvMark then w._vcOvMark:Hide() end
-        return
-    end
-
-    local mark = w._vcOvMark
-    if not mark then
-        mark = w:CreateTexture(nil, "OVERLAY")
-        mark:SetPoint("TOPLEFT",    w, "TOPLEFT",    -6, 1)
-        mark:SetPoint("BOTTOMLEFT", w, "BOTTOMLEFT", -6, -1)
-        mark:SetWidth(2)
-        w._vcOvMark = mark
-    end
-    local a = ns.COLORS.accent
-    mark:SetColorTexture(a.r, a.g, a.b, 0.95)
-    mark:Show()
-end
-
 -- A row whose `disabled` reads true is dimmed and stops taking clicks. The
 -- inline colour swatch has said that about itself from the start -- a swatch
 -- that cannot do anything says so rather than lying -- while a ROW could only
@@ -546,13 +515,12 @@ function UI.RefreshDisabledRows()
     end
 end
 
--- Rebinding the local: every call site below reads this upvalue, so the mark is
+-- Rebinding the local: every call site below reads this upvalue, so this is
 -- applied to all of them without touching the fifteen return points inside.
 -- Across the split files the upvalue is OB.createWidget, read at call time.
 local rawCreateWidget = OB.createWidget
 OB.createWidget = function(parent, item)
     local w, h, wide = rawCreateWidget(parent, item)
-    applyOverrideMark(w, item)
     applyDisabled(w, item)
     if w then conditional[w] = item.disabled and item or nil end
     return w, h, wide

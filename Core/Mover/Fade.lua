@@ -21,24 +21,34 @@ local fadeDriver, fadePolling
 
 local function fadeTarget(m) return m.opts.fadeTarget or m.target end
 
+-- The saved fade of a mover: in its own position table, or -- for a box that
+-- only stands in for a client frame and saves nothing itself (opts.fadeKey) --
+-- in the profile.
+local function fadeOf(m)
+    local key = m.opts.fadeKey
+    if not key then return m.opts.db and m.opts.db.fade end
+    local all = ns.db and ns.db.profile and ns.db.profile.boxFades
+    return all and all[key]
+end
+
 function ns:MoverCanFade(m)
     return m ~= nil and m.opts ~= nil and m.opts.db ~= nil and not m.opts.noFade
 end
 
 function ns:GetMoverFade(m, state)
-    local f = m and m.opts and m.opts.db and m.opts.db.fade
+    local f = m and m.opts and fadeOf(m)
     if state == "mouseover" then return not f or f.mouseover ~= false end
     return (f and f[state]) or 1
 end
 
 local function isFaded(m)
-    local f = m.opts.db and m.opts.db.fade
+    local f = fadeOf(m)
     return type(f) == "table" and ((f.combat or 1) < 1 or (f.ooc or 1) < 1)
 end
 
 local function wantAlpha(m)
     if moverShouldEdit(m) then return 1 end
-    local f = m.opts.db.fade
+    local f = fadeOf(m)
     if f.mouseover ~= false and fadeHover[m] then return 1 end
     if fadeInCombat then return f.combat or 1 end
     return f.ooc or 1
@@ -112,8 +122,17 @@ ns:ApplyMoverFades()
 
 function ns:SetMoverFade(m, state, value)
     if not ns:MoverCanFade(m) then return end
-    local db = m.opts.db
-    if type(db.fade) ~= "table" then db.fade = {} end
-    db.fade[state] = value
+    local f = fadeOf(m)
+    if type(f) ~= "table" then
+        f = {}
+        if m.opts.fadeKey then
+            local p = ns.db.profile
+            if type(p.boxFades) ~= "table" then p.boxFades = {} end
+            p.boxFades[m.opts.fadeKey] = f
+        else
+            m.opts.db.fade = f
+        end
+    end
+    f[state] = value
     ns:ApplyMoverFades()
 end
