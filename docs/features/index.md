@@ -650,6 +650,8 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** du Esc drückst, auf das X im Feld klickst, zum Reiter „Rückkauf“ wechselst oder den Händler schließt, **dann** ist das Feld leer und die Seiten des Händlers sind wieder da.
 - Kein Treffer: „Kein Gegenstand dieses Händlers passt.“ Rot sind wie in den Zellen Dinge, die du nicht benutzen kannst, und mit F-61 auch, was du schon hast.
 - Kauf und Verkauf laufen auch im Kampf ohne „Aktion blockiert“-Meldung.
+- **Wenn** die Trefferliste offen ist, **dann** scheint von den Zellen und Seitenknöpfen des Händlers nichts durch; leerst du das Feld, sind sie wieder voll zu sehen.
+- **Wenn** du mit der Maus von einem Treffer weggehst, **dann** wird der Mauszeiger wieder normal und behält nicht das Kauf- oder Lupensymbol.
 
 ### F-108 Schadensmesser: neues Fenster an freiem Platz
 - Angenommen mehrere Schadensmesser-Fenster stehen übereinander am rechten Bildschirmrand, **wenn** du über „+“ oder den Regler „Anzahl der Fenster“ eines dazunimmst, **dann** steht es mit kleinem Abstand über, unter, links oder rechts neben einem vorhandenen Fenster, ganz auf dem Bildschirm und über keinem anderen.

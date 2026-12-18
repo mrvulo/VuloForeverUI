@@ -20,9 +20,12 @@
 -- expensive or non-refundable items are the client's. None of it is
 -- protected, so it works in a fight too.
 --
--- TAINT: no client frame is hidden, moved or written on; the field and the
--- list are frames of our own, anchored to the client's. The client's update
--- is only post-hooked, never called.
+-- TAINT: no client frame is hidden or moved; the field and the list are
+-- frames of our own, anchored to the client's. The client's update is only
+-- post-hooked, never called. While the list is up, the cells and the page
+-- controls under it are faded to alpha 0 (the client never sets their alpha,
+-- so the old value comes back as it was) -- the list alone did not cover
+-- them, the cells showed through it in game (2026-12-18).
 local _, ns = ...
 local L = ns.L
 
@@ -37,6 +40,39 @@ local box, list         -- our search field and the list over the cells
 local rows = {}         -- pooled row buttons
 local hits = {}         -- merchant indices that match, in merchant order
 local offset = 0        -- first hit shown
+local faded = {}        -- client region -> its alpha before we faded it
+
+-- What lies under the list: the twelve cells and the page controls.
+local UNDER = { "MerchantPrevPageButton", "MerchantNextPageButton", "MerchantPageText" }
+for i = 1, 12 do UNDER[#UNDER + 1] = "MerchantItem" .. i end
+
+local function fadeUnder(on)
+    if on then
+        for _, name in ipairs(UNDER) do
+            local f = _G[name]
+            if f and faded[f] == nil then
+                faded[f] = f:GetAlpha()
+                f:SetAlpha(0)
+            end
+        end
+    else
+        for f, a in pairs(faded) do f:SetAlpha(a) end
+        wipe(faded)
+    end
+end
+
+-- Above every cell, whatever level the client's frames have reached since.
+local function raise()
+    local top = _G.MerchantFrame:GetFrameLevel()
+    for _, name in ipairs(UNDER) do
+        local f = _G[name]
+        if f and f.GetFrameLevel then top = math.max(top, f:GetFrameLevel()) end
+    end
+    if list:GetFrameLevel() <= top + 5 then
+        list:SetFrameLevel(math.min(9000, top + 10))
+        for _, row in ipairs(rows) do row:SetFrameLevel(list:GetFrameLevel() + 1) end
+    end
+end
 
 local function wanted()
     return Skins.mod.active and Skins.db().merchantSearch ~= false
@@ -183,9 +219,20 @@ local function makeRow(i)
     MerchantItemButton_OnLoad(row)
     row:SetScript("OnClick", onRowClick)
     row:SetScript("OnDragStart", function(self) MerchantItemButton_OnClick(self, "LeftButton") end)
-    row:SetScript("OnEnter", MerchantItemButton_OnEnter)
-    row:SetScript("OnLeave", function() GameTooltip:Hide(); ResetCursor() end)
+    -- As the client's cell: leaving clears the hover mark, or the window's
+    -- OnUpdate keeps drawing the buy cursor over everything after the row.
+    local function unhover(self)
+        if self.vfHover and MerchantFrame.itemHover == self:GetID() then MerchantFrame.itemHover = nil end
+        self.vfHover = nil
+    end
+    row:SetScript("OnEnter", function(self) self.vfHover = true; MerchantItemButton_OnEnter(self) end)
+    row:SetScript("OnLeave", function(self) GameTooltip:Hide(); ResetCursor(); unhover(self) end)
     row:SetScript("OnHide", function(self)
+        if self.vfHover then
+            if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+            ResetCursor()
+            unhover(self)
+        end
         if self.hasStackSplit == 1 and StackSplitFrame then StackSplitFrame:Hide() end
     end)
     return row
@@ -224,6 +271,7 @@ local function refresh()
     local words = wanted() and merchantShown() and query() or {}
     if #words == 0 then
         list:Hide()
+        fadeUnder(false)
         wipe(hits)
         return
     end
@@ -232,6 +280,8 @@ local function refresh()
         local info = C_MerchantFrame.GetItemInfo(index)
         if type(info) == "table" and matches(info.name, words) then hits[#hits + 1] = index end
     end
+    raise()
+    fadeUnder(true)
     list:Show()
     draw()
 end
@@ -317,7 +367,7 @@ local function build()
     list:Hide()
     local lbg = list:CreateTexture(nil, "BACKGROUND")
     lbg:SetAllPoints()
-    lbg:SetColorTexture(0.06, 0.06, 0.07, 0.97)
+    lbg:SetColorTexture(0.06, 0.06, 0.07, 1)
     ns.LayoutEdges(ns.MakeEdges(list, "BORDER"), list, 1, 0.3, 0.3, 0.33, 1, 0)
     list.header = list:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
     list.header:SetPoint("TOPLEFT", list, "TOPLEFT", 8, -6)
@@ -328,6 +378,7 @@ local function build()
         draw()
     end)
     list:SetScript("OnSizeChanged", function(self) if self:IsShown() then draw() end end)
+    list:SetScript("OnHide", function() fadeUnder(false) end)
 
     -- The client redraws its page on every change of stock, money, filter
     -- and tab; the list follows it. Closing the window empties the field.
@@ -354,6 +405,7 @@ function Search.Apply()
         box:ClearFocus()
         box:Hide()
         list:Hide()
+        fadeUnder(false)
         return
     end
     place(mf)

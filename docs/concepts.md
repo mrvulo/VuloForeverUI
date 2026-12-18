@@ -527,7 +527,12 @@ scaled together as one mover (`classes_priest`).
   call, 2026-12-06: own hit list, not dimming on the page). A field right of
   the portrait (short of the client's filter list when shown); while it holds
   text an opaque list lies over the ten cells and the page buttons, eats the
-  mouse and scrolls on the wheel. Rows carry the fields the client's merchant
+  mouse and scrolls on the wheel. The list alone did not hide them (the cells
+  showed through in game, 2026-12-18): while it is up the cells and page
+  controls are faded to alpha 0 and given back their old alpha after, and
+  the list re-raises itself above the highest cell level on every show.
+  A row's OnLeave/OnHide clears `MerchantFrame.itemHover` as the client's
+  cell does, or the window's OnUpdate keeps the buy cursor. Rows carry the fields the client's merchant
   update writes on its cells (`price`, `extendedCost`,
   `showNonrefundablePrompt`, `link`, `texture`, `name`, `hasItem`, ID = merchant
   index) and call the client's `MerchantItemButton_*` functions, so buying,
