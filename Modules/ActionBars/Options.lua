@@ -82,17 +82,10 @@ local function pColor(key, label, hasAlpha)
         end }
 end
 
-local function copyValue(v)
-    if type(v) ~= "table" then return v end
-    local t = {}
-    for k, x in pairs(v) do t[k] = x end
-    return t
-end
-
 local function applyToAll()
     local db, view = AB.db(), AB.Cfg(sel())
     local values = {}
-    for _, key in ipairs(AB.PER_BAR_KEYS) do values[key] = copyValue(view[key]) end
+    for _, key in ipairs(AB.PER_BAR_KEYS) do values[key] = ns:DeepCopy(view[key]) end
     for key, v in pairs(values) do db[key] = v end
     db.perBar = {}
     apply(); rebuild()

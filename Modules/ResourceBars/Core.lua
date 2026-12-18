@@ -216,7 +216,6 @@ local function presetFor(key)
     end
     return nil
 end
-RB.Preset = presetFor
 
 -- One bar's settings, created on demand and kept filled. Every read of a bar
 -- table in this module goes through here.

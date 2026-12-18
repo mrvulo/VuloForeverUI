@@ -109,10 +109,9 @@ end
 -- after review. This exists for NEW code, which should not hand-roll a tenth
 -- copy, and for the sites that turn out to be genuine one-shots.
 --
--- The framework offers three shapes; pick by what has to be true afterwards:
+-- The framework offers two shapes; pick by what has to be true afterwards:
 --   ns:RegisterEventOnce("PLAYER_REGEN_ENABLED", fn)  -- must survive the module
 --                                                        being switched off
---   ns:RunOutOfCombat(fn, ...)                        -- just do it when safe
 --   ns:RunOutOfCombatOnce(key, fn, ...)               -- ...and only once
 
 local pending = {}
@@ -143,17 +142,8 @@ end
 regen:RegisterEvent("PLAYER_REGEN_ENABLED")
 regen:SetScript("OnEvent", drain)
 
--- Runs fn(...) now when out of combat, otherwise once combat ends.
-function ns:RunOutOfCombat(fn, ...)
-    if type(fn) ~= "function" then return end
-    if not InCombatLockdown() then
-        fn(...)
-        return
-    end
-    pending[#pending + 1] = { fn = fn, n = select("#", ...), ... }
-end
-
--- Same, but at most one queued job per key: a layout that gets requested forty
+-- Runs fn(...) now when out of combat, otherwise once combat ends -- at most
+-- one queued job per key: a layout that gets requested forty
 -- times during a fight must not run forty times when it ends.
 function ns:RunOutOfCombatOnce(key, fn, ...)
     if type(fn) ~= "function" or key == nil then return end

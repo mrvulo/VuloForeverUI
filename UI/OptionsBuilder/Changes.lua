@@ -128,13 +128,6 @@ local function sameValue(a, b)
     return false
 end
 
-local function copyValue(v)
-    if type(v) ~= "table" then return v end
-    local c = {}
-    for k, x in pairs(v) do c[k] = x end
-    return c
-end
-
 -- Marks every compact row of the page: item._vcChanged and item._vcDefault on
 -- the row, item._vcChangedInside on whatever holds a changed row (a section, a
 -- group, a gear row). Returns how many rows changed.
@@ -157,7 +150,7 @@ local function markChanged(items, skip)
     withDefaultDbs(function()
         for _, it in ipairs(rows) do
             local ok, v = pcall(it.get)
-            if ok then it._vcDefault = copyValue(v); it._vcHasDefault = true end
+            if ok then it._vcDefault = ns:DeepCopy(v); it._vcHasDefault = true end
         end
     end)
     local n = 0

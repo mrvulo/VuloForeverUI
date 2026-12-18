@@ -486,11 +486,3 @@ function Loot.Disable()
     cycleGen = cycleGen + 1
 end
 
--- Debug aid: what the tooltip scan believes about the bags right now.
-function Loot.CacheStatus()
-    local yes, no = 0, 0
-    for _, v in pairs(openable) do
-        if v then yes = yes + 1 else no = no + 1 end
-    end
-    return cacheBuilt, yes, no
-end

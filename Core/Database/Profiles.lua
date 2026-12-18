@@ -164,7 +164,8 @@ function ns:GetMyClassKey() return getClassKey() end
 local PROFILE_BIND_PREFIX = "VFUIProfileBind_"
 local profileBindButtons = {}
 
-function ns:GetProfileKeybindValues()
+-- Dropdown values: none, F1 to F12, and each with Shift, Ctrl or Alt.
+function ns:FunctionKeyValues()
     local values = { { value = "", text = L["- none -"] } }
     for i = 1, 12 do
         values[#values + 1] = { value = "F" .. i, text = "F" .. i }

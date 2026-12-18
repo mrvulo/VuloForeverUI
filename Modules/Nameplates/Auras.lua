@@ -19,7 +19,6 @@ local Auras = {}
 NP.Auras = Auras
 
 local KINDS = { "debuffs", "buffs", "cc" }
-Auras.KINDS = KINDS
 
 -- The client's own filter tokens, read from its own table rather than spelled
 -- out here: AddAuraGroup asserts the string is valid, so one typo would cost

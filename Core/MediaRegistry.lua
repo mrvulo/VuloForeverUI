@@ -48,7 +48,6 @@ for i, e in ipairs(STATUSBARS) do
     BUNDLED_NAMES[i] = e[1]
     if LSM then LSM:Register("statusbar", e[1], TEX .. e[2]) end
 end
-ns.BUNDLED_STATUSBARS = BUNDLED_NAMES
 
 -- HashTable, not LSM:Fetch: Fetch honours a global texture override and would
 -- collapse every choice to one texture.
@@ -90,7 +89,6 @@ local BUNDLED_FONTS = { "Expressway" }
 if LSM then
     LSM:Register("font", "Expressway", BASE .. "Fonts\\Expressway.TTF")
 end
-ns.BUNDLED_FONTS = BUNDLED_FONTS
 
 -- Same shape and same reasoning as MediaStatusbar: HashTable rather than Fetch,
 -- so a global font override in another addon cannot collapse every choice.

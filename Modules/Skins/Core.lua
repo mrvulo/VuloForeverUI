@@ -456,7 +456,6 @@ local function shorten(text)
     end
     return (text:gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s%s+", " "))
 end
-Skins.ShortEnchant = shorten
 
 -- The permanent enchant line of a tooltip, shortened, or nil.
 function Skins.EnchantFrom(data)

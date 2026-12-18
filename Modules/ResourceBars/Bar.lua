@@ -20,7 +20,6 @@ local WHITE = RB.WHITE
 local function isTransient(key)
     return key ~= "power" and key ~= "mana" and key ~= "xp"
 end
-RB.IsTransient = isTransient
 
 -- ---------------------------------------------------------------- build --
 
@@ -123,7 +122,6 @@ local function parseTicks(str)
     end
     return out
 end
-RB.ParseTicks = parseTicks
 
 -- maxVal is needed only for absolute ticks, and it is the MAX, which stays
 -- readable on this client. An unreadable one simply draws no absolute marks.

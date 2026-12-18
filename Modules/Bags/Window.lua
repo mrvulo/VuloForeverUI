@@ -28,7 +28,6 @@ local TOOL = 20          -- edge length of a tool button
 local function isStandard()
     return Bags.db().style == "standard"
 end
-Window.IsStandard = isStandard
 
 -- Where the header rows start, and how far in from the left they begin.
 local function headTop() return isStandard() and 30 or PAD end

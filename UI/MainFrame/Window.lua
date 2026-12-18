@@ -39,7 +39,6 @@ function UI:MainFrameScale()
     if s > SCALE_MAX then return SCALE_MAX end
     return s
 end
-UI.MainFrameScaleRange = { SCALE_MIN, SCALE_MAX }
 
 local function fittedSize()
     local w, h = FRAME_WIDTH, FRAME_HEIGHT

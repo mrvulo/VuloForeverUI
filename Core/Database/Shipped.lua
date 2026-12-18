@@ -827,7 +827,6 @@ local SHIPPED = {
     },
 }
 
-ns.SHIPPED = SHIPPED
 
 -- shipped wins over the code default; tables are walked, never replaced
 local function overlay(dst, src)
@@ -841,7 +840,6 @@ local function overlay(dst, src)
     end
     return dst
 end
-ns.ShippedOverlay = overlay
 
 overlay(ns.defaults.global, SHIPPED.global or {})
 overlay(ns.defaults.profile, SHIPPED.profile or {})

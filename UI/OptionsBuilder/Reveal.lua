@@ -4,35 +4,7 @@ local UI = ns.UI
 local OB = UI._OB
 local COMPACT = OB.COMPACT
 
--- True if the module's options are on screen, directly or as its container's active tab.
-function UI:IsModuleActive(key)
-    if UI.currentModule == key then return true end
-    local m = ns.modules[key]
-    if not m then return false end
-    if m.parentTab and UI.currentModule == m.parentTab and UI.currentTab == key then
-        return true
-    end
-    -- A page member has no page of its own: it is rendered as a section of its
-    -- page, which is itself a tab of a container. Without this the answer was
-    -- always no, so those modules never redrew their own options and lists that
-    -- an Add or Remove button had just changed stayed stale.
-    if m._pageKey and (UI.currentTab == m._pageKey or UI.currentModule == m._pageKey) then
-        return true
-    end
-    return false
-end
-
 -- Scrolls the open page so the named section's heading sits at the top edge.
--- Open a gear row from OUTSIDE the page (a preview's click-to-navigate). The
--- suffix is the row's subKey (or its label, for rows without one) -- the same
--- tail rowKey builds, so a module needs no knowledge of the full recipe.
--- Only opens; a second click on a preview icon should not close settings the
--- user is looking at.
-function UI:ExpandRow(subKey)
-    UI.rowExpanded[(UI._currentBuildKey or "?") .. "/" .. (UI.currentTab or "")
-        .. "/r/" .. tostring(subKey)] = true
-end
-
 -- Consumer: the action-bar preview's click-to-navigate; the title must be the
 -- TRANSLATED section title, exactly as the page declared it.
 function UI:ScrollToSection(title)

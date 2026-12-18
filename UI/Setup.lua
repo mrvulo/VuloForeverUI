@@ -1,10 +1,10 @@
 -- VuloForeverUI / UI / Setup: the first-time setup, three steps in a modal.
 --
--- A new account sees it once, a second after the first login: pick a
--- starting template, set font and scale, reload. Nothing here switches a
+-- Opened by hand, through /vfui setup or a button under Global Settings (why
+-- it does not open by itself: Core/Init.lua). Pick a starting template, set
+-- font and scale, reload. Nothing here switches a
 -- module live -- the template is written into the profile and the reload at
 -- the end applies it, which is the one path every module survives.
--- Reachable again through /vfui setup and a button under Global Settings.
 local _, ns = ...
 local L = ns.L
 ns.UI = ns.UI or {}
@@ -117,13 +117,8 @@ local function applyTemplate(t)
     if ns.db and ns.db.global then ns.db.global.setupTemplate = t.key end
 end
 
-local function markDone()
-    if ns.db and ns.db.global then ns.db.global.setupDone = true end
-end
-
 local function finish()
     applyTemplate(templateByKey(chosen))
-    markDone()
 end
 
 -- ---------------------------------------------------------------------------
@@ -132,7 +127,6 @@ end
 local showStep
 
 local function close()
-    markDone()
     if host then host:Hide() end
 end
 
@@ -331,10 +325,9 @@ local function ensureShell()
     local dim = host:CreateTexture(nil, "BACKGROUND")
     dim:SetAllPoints(host)
     dim:SetColorTexture(0, 0, 0, 0.45)
-    -- ESC closes like "Later": the marker is set, the dialog does not return.
+    -- ESC closes like "Later".
     _G.UISpecialFrames = _G.UISpecialFrames or {}
     table.insert(_G.UISpecialFrames, "VFUI_SetupHost")
-    host:SetScript("OnHide", markDone)
 
     dlg = CreateFrame("Frame", nil, host)
     dlg:SetSize(DIALOG_W, DIALOG_H)

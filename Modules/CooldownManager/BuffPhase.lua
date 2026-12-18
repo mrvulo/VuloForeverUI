@@ -99,13 +99,6 @@ function BuffPhase.IdsFor(ids)
     return set
 end
 
-local function setKey(set)
-    local ids = {}
-    for id in pairs(set) do ids[#ids + 1] = id end
-    table.sort(ids)
-    return table.concat(ids, ",")
-end
-
 -- ---------------------------------------------------------------- button --
 
 -- What the client registers on the one button it makes. Fonts go on BEFORE
@@ -227,7 +220,7 @@ function BuffPhase.Style(icon, bar, entry, size, shape)
         tostring(o.swipe), o.swipeAlpha, tostring(o.countdown), o.countdownSize,
         o.countdownColor.r, o.countdownColor.g, o.countdownColor.b, tostring(o.count), o.countSize,
         o.countColor.r, o.countColor.g, o.countColor.b, ac.r, ac.g, ac.b, o.borderSize, o.inset,
-        tostring(o.glow), o.glowType, tostring(o.textOnly), setKey(set) }, ":")
+        tostring(o.glow), o.glowType, tostring(o.textOnly), ns.SetKey(set) }, ":")
     if icon.buffTimer then icon.buffTimer:Cancel(); icon.buffTimer = nil end
     if icon.buff and icon.buffKey == key then return end
     -- A container is a frame for good: dragging a slider would leave one per
@@ -265,4 +258,4 @@ build = function(icon, o, set, key)
 end
 
 function BuffPhase.Release(icon) release(icon) end
-BuffPhase.SetKey = function(set) return setKey(set) end
+BuffPhase.SetKey = function(set) return ns.SetKey(set) end

@@ -30,19 +30,7 @@ local BAR_GAP = 6          -- between the line of buttons and the timer bar
 
 local ROUND_FILL = "Interface\\AddOns\\VuloForeverUI\\Media\\textures\\round-fill"
 local ROUND_RING = "Interface\\AddOns\\VuloForeverUI\\Media\\textures\\round-ring"
-local ROUND_CUT  = 8          -- texels kept whole at each corner
 local ICON_MASK  = "Interface\\AddOns\\VuloForeverUI\\Media\\Masks\\csquare_mask.tga"
-
-local function cutTexture(f, path, layer, sub)
-    local t = f:CreateTexture(nil, layer, nil, sub)
-    t:SetTexture(path)
-    t:SetTextureSliceMargins(ROUND_CUT, ROUND_CUT, ROUND_CUT, ROUND_CUT)
-    t:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched)
-    if t.SetSnapToPixelGrid   then t:SetSnapToPixelGrid(false) end
-    if t.SetTexelSnappingBias then t:SetTexelSnappingBias(0) end
-    t:SetAllPoints(f)
-    return t
-end
 
 local function makeGround(f)
     local flat = f:CreateTexture(nil, "BACKGROUND")
@@ -50,8 +38,8 @@ local function makeGround(f)
     return {
         flat  = flat,
         edges = ns.MakeEdges(f, "BORDER"),
-        fill  = cutTexture(f, ROUND_FILL, "BACKGROUND", -7),
-        ring  = cutTexture(f, ROUND_RING, "BORDER", 7),
+        fill  = ns.SlicedTexture(f, ROUND_FILL, "BACKGROUND", -7),
+        ring  = ns.SlicedTexture(f, ROUND_RING, "BORDER", 7),
     }
 end
 
@@ -135,7 +123,6 @@ local function namesHeight(d)
     if not d.showNames then return 0 end
     return math.max(8, d.fontSize - 2) + 6
 end
-LR.NamesHeight = namesHeight
 
 -- Who chose what, in the order of the buttons: need, transmog, greed, pass,
 -- each choice once with its icon and then its players in class colour, the
@@ -277,7 +264,7 @@ local function makeRow()
     icon.count:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", -2, 2)
     -- a frame in the item's quality colour, like the bag slots
     icon.edges = ns.MakeEdges(icon, "OVERLAY")
-    icon.ring = cutTexture(icon, ROUND_RING, "OVERLAY", 7)
+    icon.ring = ns.SlicedTexture(icon, ROUND_RING, "OVERLAY", 7)
     icon.mask = icon:CreateMaskTexture()
     icon.mask:SetTexture(ICON_MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     icon.mask:SetAllPoints(icon.tex)

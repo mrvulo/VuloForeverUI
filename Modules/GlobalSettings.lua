@@ -320,11 +320,6 @@ local function applyCustomColors()
             if not own then own = {}; ns.CLASS_COLORS[tok] = own end
             local src = g.classColors[tok] or defaultClassColors[tok]
             own.r, own.g, own.b = src.r, src.g, src.b
-            -- colorStr is what our chat and name coloring read; it must follow.
-            own.colorStr = string.format("ff%02x%02x%02x",
-                math.floor(own.r * 255 + 0.5),
-                math.floor(own.g * 255 + 0.5),
-                math.floor(own.b * 255 + 0.5))
         end
     end
 

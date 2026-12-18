@@ -62,7 +62,6 @@ local DISPEL_KEYS = {
     { token = "Bleed",   key = "dispelBleed" },
     { token = "None",    key = "dispelNone" },
 }
-Style.DISPEL_KEYS = DISPEL_KEYS
 
 local function dispelColorMap(db)
     if not CreateColor then return nil end

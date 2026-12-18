@@ -305,6 +305,15 @@ function ns.CarriedBags()
     return out
 end
 
+-- The keys of a set as one sorted, comma-joined string: two sets with the same
+-- members give the same string.
+function ns.SetKey(set)
+    local keys = {}
+    for k in pairs(set) do keys[#keys + 1] = k end
+    table.sort(keys)
+    return table.concat(keys, ",")
+end
+
 function ns:DeepCopy(t)
     if type(t) ~= "table" then return t end
     local copy = {}

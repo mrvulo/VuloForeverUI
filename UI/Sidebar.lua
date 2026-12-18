@@ -31,8 +31,6 @@ MODULE_ICONS.qol              = ICON_DIR .. "miscqol.tga"
 MODULE_ICONS.resourcebars     = ICON_DIR .. "powerbar.tga"
 local MODULE_ICON_FALLBACK = ICON_DIR .. "_fallback.tga"
 
-ns.MODULE_ICONS = MODULE_ICONS
-ns.MODULE_ICON_FALLBACK = MODULE_ICON_FALLBACK
 function ns:GetModuleIcon(key)
     return MODULE_ICONS[key] or MODULE_ICON_FALLBACK
 end
@@ -355,7 +353,6 @@ local function createGroupHeader(parent, groupName)
         dv.r, dv.g, dv.b, 0.45,
         dv.r, dv.g, dv.b, 0.0)
 
-    h._group = groupName
     return h
 end
 

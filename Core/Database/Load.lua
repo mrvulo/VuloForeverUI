@@ -33,10 +33,6 @@ ns.defaults = {
         -- with long or non-ASCII names.
         profileKeybindButtonIds = {},
         nextProfileKeybindButtonId = 0,
-        -- The first-time setup (UI/Setup.lua). True by default so an existing
-        -- install never sees it; InitDB sets it false for a database that did
-        -- not exist before this login.
-        setupDone = true,
         -- Settings window bookkeeping, account-wide like recentPages: which
         -- pages a player keeps returning to is a habit, not profile data.
         -- pinnedModules: module keys in the order they were pinned (UI/Sidebar.lua).
@@ -281,8 +277,6 @@ function ns:InitDB()
 
     VuloForeverUIDB.global = ns:ApplyDefaults(VuloForeverUIDB.global, ns.defaults.global)
     if freshInstall then
-        ns._freshDatabase = true
-        VuloForeverUIDB.global.setupDone = false
         -- Said out loud, and kept: a database that arrives empty although the
         -- player had settings is the one failure that looks like nothing at
         -- all. The log survives in the file, so the next report can show how

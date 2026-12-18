@@ -131,7 +131,6 @@ local function refreshGrid()
     local y = cy + size; while y < h do hline(y, false); y = y + size end
     y = cy - size;       while y > 0 do hline(y, false); y = y - size end
 end
-ns.RefreshEditGrid = refreshGrid
 EM.refreshGrid = refreshGrid
 
 -- ---------------------------------------------------------------------------

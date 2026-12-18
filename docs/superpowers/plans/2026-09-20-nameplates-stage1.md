@@ -16,7 +16,7 @@
 - Never name another addon — code, comments, strings, commits, docs.
 - Locale keys are English text; never evaluate `L[...]` at file scope. Every new key gets a `Locales/deDE.lua` entry (no raw ASCII `"` inside German values).
 - Nothing is written onto a Blizzard frame; per-frame state goes in weak-keyed tables. Every call on a Blizzard frame is `pcall`ed; check `IsForbidden()` first.
-- CVar and hitbox writes: exists-check, `pcall`, out of combat (`ns:RunOutOfCombat`), only when the value differs.
+- CVar and hitbox writes: exists-check, `pcall`, out of combat (`ns:RunOutOfCombatOnce`), only when the value differs.
 - Lua's 200-locals-per-function cap is enforced by the checker: keep file-scope locals low, put shared state on `ns.NP`.
 - Every new file is added to `VuloForeverUI.toc` in load order; `cd tools && node check.js` must print `RESULT: OK` before each commit.
 - Before using an API not yet confirmed in the spec, look it up in the `forever` branch of the UI source.

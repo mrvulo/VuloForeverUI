@@ -15,7 +15,6 @@ ns.Auras = ns.Auras or {}
 local A = ns.Auras
 
 local KINDS = { "buffs", "debuffs" }
-A.KINDS = KINDS
 
 local bars = {}          -- kind -> { holder, container }
 A.Bars = bars
@@ -32,7 +31,6 @@ local function canBuild()
     return available
 end
 
-A.CanBuild = canBuild
 
 -- The client's own filter tokens, read from its own table rather than spelled
 -- out here: AddAuraGroup asserts the string is valid, so one typo would cost
@@ -289,7 +287,6 @@ local HOME_GAP = 10
 local CHAIN = { "buffs", "debuffs" }
 
 local holders = {}       -- key -> { holder, mover, pos }, one per block
-A.Holders = holders
 local homeOf = {}        -- key -> { x, y } of its home on the last pass
 local placing            -- set while the homes are laid, so their own moves are not "moved"
 local queueHomes         -- forward
@@ -345,7 +342,6 @@ local function placeHomes()
     end
     placing = false
 end
-A.PlaceHomes = placeHomes
 
 local homesQueued
 queueHomes = function()

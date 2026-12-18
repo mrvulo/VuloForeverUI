@@ -113,13 +113,11 @@ function DM.CreateWindow(idx)
     local hbg = header:CreateTexture(nil, "BACKGROUND")
     hbg:SetAllPoints(header)
     hbg:SetTexture(WHITE)
-    W.hdrBg = hbg
 
     local hline = header:CreateTexture(nil, "OVERLAY", nil, 7)
     hline:SetPoint("BOTTOMLEFT", header, "BOTTOMLEFT", 0, 0)
     hline:SetPoint("BOTTOMRIGHT", header, "BOTTOMRIGHT", 0, 0)
     hline:SetTexture(WHITE)
-    W.hdrLine = hline
 
     local title = header:CreateFontString(nil, "OVERLAY")
     title:SetJustifyH("LEFT")
@@ -128,7 +126,6 @@ function DM.CreateWindow(idx)
 
     local timer = header:CreateFontString(nil, "OVERLAY")
     timer:SetJustifyH("LEFT")
-    W.timerText = timer
 
     -- Header buttons, laid out right to left.
     W.buttons = {}

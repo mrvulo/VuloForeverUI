@@ -431,9 +431,6 @@ function UI:CreateMainFrame()
     UI.EnableScrollWheel(tabColScroll, tabColContent)
 
     f.tabColumn     = tabColumn
-    f.tabColWidth   = TABCOL_W
-    f.tabColContent = tabColContent
-    f.tabColScroll  = tabColScroll
 
     local content = CreateFrame("Frame", nil, f)
     content:SetPoint("TOPLEFT",     tabBar,  "BOTTOMLEFT",  0, -1)

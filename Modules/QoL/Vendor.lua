@@ -215,7 +215,6 @@ local function durabilitySettings()
         ns:ApplyMover(durFrame.mover)
     end
 end
-Vendor.RefreshDurability = durabilitySettings
 
 local function createDurability()
     if durFrame then return durFrame end
@@ -316,7 +315,6 @@ local function checkDurability()
         durFrame:Hide()
     end
 end
-Vendor.CheckDurability = checkDurability
 
 -- The durability and alert events arrive one per damaged slot, so the check is
 -- coalesced into a single pass on the next frame.

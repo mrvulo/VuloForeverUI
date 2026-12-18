@@ -35,15 +35,10 @@ local function restyle() DM.RestyleAll() end
 local function repaint() DM.RefreshAll() end
 local function visibility() DM.UpdateVisibilityAll() end
 
-local function keyValues()
-    local v = { { value = "", text = L["- none -"] } }
-    for i = 1, 12 do v[#v + 1] = { value = "F" .. i, text = "F" .. i } end
-    for _, m in ipairs({ "SHIFT", "CTRL", "ALT" }) do
-        for i = 1, 12 do
-            local k = m .. "-F" .. i
-            v[#v + 1] = { value = k, text = k }
-        end
-    end
+-- The bar textures, headed by "whatever the bars use".
+local function textureOrMatch()
+    local v = { { value = "match", text = L["Same as the bars"] } }
+    for _, e in ipairs(ns.MediaStatusbarValues()) do v[#v + 1] = e end
     return v
 end
 
@@ -91,10 +86,10 @@ local function generalOptions()
 
         { type = "spacer", height = 6 },
         { type = "header", text = L["Keys"] },
-        { type = "dropdown", label = L["Reset data"], width = 200, values = keyValues(),
+        { type = "dropdown", label = L["Reset data"], width = 200, values = ns:FunctionKeyValues(),
           get = function() return d().resetKey end,
           set = function(_, v) d().resetKey = v; DM.ApplyKeybinds() end },
-        { type = "dropdown", label = L["Show and hide the windows"], width = 200, values = keyValues(),
+        { type = "dropdown", label = L["Show and hide the windows"], width = 200, values = ns:FunctionKeyValues(),
           get = function() return d().toggleKey end,
           set = function(_, v) d().toggleKey = v; DM.ApplyKeybinds() end },
         toggle("toggleIncludeTimer", L["The key also hides the combat timer"]),
@@ -220,11 +215,7 @@ local function barsOptions()
         toggle("showHoverTooltip", L["Show the breakdown on mouseover"]),
         toggle("showSpellTooltips", L["Show the game's spell tooltip"]),
         toggle("showAllBreakdownSpells", L["Show fifteen rows instead of eight"]),
-        dropdown("breakdownBarTexture", L["Breakdown texture"], (function()
-            local v = { { value = "match", text = L["Same as the bars"] } }
-            for _, e in ipairs(ns.MediaStatusbarValues()) do v[#v + 1] = e end
-            return v
-        end)(), { after = repaint, width = 220 }),
+        dropdown("breakdownBarTexture", L["Breakdown texture"], textureOrMatch(), { after = repaint, width = 220 }),
         dropdown("breakdownAnchorPoint", L["Breakdown position"], {
             { value = "row",    text = L["Above the row"] },
             { value = "center", text = L["Center of the screen"] },
@@ -378,11 +369,7 @@ local function historyOptions()
         items[#items + 1] = shRows.toggle("hideTopBar", L["Hide the top bar"], { after = apply })
         items[#items + 1] = shRows.opacity("bgAlpha", L["Background opacity"], { after = apply })
         items[#items + 1] = shRows.color("bgColor", L["Background color"], { after = apply })
-        items[#items + 1] = shRows.dropdown("barTexture", L["Bar texture"], (function()
-            local v = { { value = "match", text = L["Same as the bars"] } }
-            for _, e in ipairs(ns.MediaStatusbarValues()) do v[#v + 1] = e end
-            return v
-        end)(), { after = apply, width = 220 })
+        items[#items + 1] = shRows.dropdown("barTexture", L["Bar texture"], textureOrMatch(), { after = apply, width = 220 })
         items[#items + 1] = shRows.toggle("barColorUseClass", L["Class color"], { after = apply })
         items[#items + 1] = shRows.toggle("barColorUseAccent", L["Accent color instead"], { after = apply })
         items[#items + 1] = shRows.color("barColor", L["Bar color"], { after = apply })

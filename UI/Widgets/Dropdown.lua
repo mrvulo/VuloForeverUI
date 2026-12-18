@@ -7,6 +7,14 @@ local W = UI._W
 local clean, labelClipped, configTip = W.clean, W.labelClipped, W.configTip
 local closeActivePopup, measureItem, openPopup = W.closeActivePopup, W.measureItem, W.openPopup
 
+-- container:SetLabelWidth(w): the label's column, nil for its natural width.
+local function setLabelWidth(self, w)
+    self._labelW = w and math.max(20, w) or nil
+    if self._label and self._label:IsShown() then
+        self._label:SetWidth(self._labelW or 0)
+    end
+end
+
 -- Segmented control: CreateSegmented(parent, config)
 --
 -- Same contract as a dropdown -- { label, values = {{value, text}, ...}, get,
@@ -143,12 +151,7 @@ function UI:CreateSegmented(parent, config)
     strip:SetScript("OnSizeChanged", function() segRelayout(container) end)
     container.Relayout = function(self) segRelayout(self) end
 
-    container.SetLabelWidth = function(self, w)
-        self._labelW = w and math.max(20, w) or nil
-        if self._label and self._label:IsShown() then
-            self._label:SetWidth(self._labelW or 0)
-        end
-    end
+    container.SetLabelWidth = setLabelWidth
     container.Refresh = segRefresh
 
     container._vcType  = "segmented"
@@ -228,12 +231,7 @@ function UI:CreateDropdown(parent, config)
     -- right edge, so a label at its natural width starts every dropdown on a
     -- page at a different x -- nine class rows above one another, each box a few
     -- pixels off the last. Given a column, they all start on one line.
-    container.SetLabelWidth = function(self, w)
-        self._labelW = w and math.max(20, w) or nil
-        if self._label and self._label:IsShown() then
-            self._label:SetWidth(self._labelW or 0)
-        end
-    end
+    container.SetLabelWidth = setLabelWidth
 
     -- same geometry StyleBackdrop draws; it keeps the four edges on the frame as
     -- _vcBorders, which is what the hover recolour below uses

@@ -104,7 +104,6 @@ local function openRowPopup(anchor, spec)
     if f:IsShown() and f._owner == anchor then closeRowPopup(); return end
     f:Hide()                     -- releases the previous panel's rows via OnHide
     f._owner = anchor
-    f._spec  = spec              -- kept for RefreshRowPopup
     -- A child of UIParent, not of the window it belongs to, so it does not
     -- inherit the window's scale. Taken here rather than at creation: the panel
     -- outlives any number of scale changes.
@@ -163,20 +162,7 @@ local function openRowPopup(anchor, spec)
     end
     f:Show()
 end
-UI.OpenRowPopup = openRowPopup
 
--- Redraw the open panel in place. A setter inside it that decides whether OTHER
--- rows in the same panel can do anything needs this: refreshing the PAGE leaves
--- the panel exactly as it was, and its rows would go on looking available until
--- it was closed and opened again. The owner is cleared first, or openRowPopup
--- would read the call as clicking the same gear twice and close the panel.
-function UI:RefreshRowPopup()
-    local f = OB.rowPopup
-    if not (f and f:IsShown() and f._owner and f._spec) then return end
-    local anchor, spec = f._owner, f._spec
-    f._owner = nil
-    openRowPopup(anchor, spec)
-end
 
 -- Where a row's inline icons chain leftward from. A dropdown hands back its
 -- box, which is what the eye follows; anything else falls back to its own right

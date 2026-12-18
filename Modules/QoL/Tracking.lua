@@ -49,13 +49,6 @@ local function note(text)
     if ns.Diag and ns.Diag.Note then ns.Diag.Note("tracking", text) end
 end
 
-local function keyList(set)
-    local t = {}
-    for k in pairs(set) do t[#t + 1] = k end
-    table.sort(t)
-    return table.concat(t, ",")
-end
-
 -- spell tracking by spell, the rest by filter, the name as a last resort
 local function keyOf(index)
     local f = C_Minimap.GetTrackingFilter(index)
@@ -97,7 +90,7 @@ local function snapshot()
     local _, active = readAll()
     if active then
         c.tracking = active
-        note("wish: " .. keyList(active))
+        note("wish: " .. ns.SetKey(active))
     end
 end
 
@@ -178,7 +171,7 @@ local function tryAll(list, how)
         C_Minimap.SetTracking(index, true)
     end
     restoring = false
-    note(how .. " try: " .. keyList(list))
+    note(how .. " try: " .. ns.SetKey(list))
     pendingVerify = true
     later(VERIFY)
 end
@@ -211,7 +204,7 @@ check = function()
     local list = missing()
     if pendingVerify then
         pendingVerify = false
-        note(list and ("still off: " .. keyList(list)) or "back on")
+        note(list and ("still off: " .. ns.SetKey(list)) or "back on")
     end
     if not list then arm(false); return end
     if not direct then

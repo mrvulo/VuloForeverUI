@@ -96,7 +96,6 @@ local function classOf(info)
     if type(classID) ~= "number" then return "misc" end
     return BY_CLASS[classID] or "misc"
 end
-Categories.ClassOf = classOf
 
 -- ---------------------------------------------------------------- bucket --
 

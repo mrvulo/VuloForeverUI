@@ -122,12 +122,6 @@ local function pred(name, ...)
     return f(...) or false
 end
 
--- False only on a build without secret restrictions at all -- there is no such
--- Forever build, but this is the honest answer to "can I skip the gates".
-function ns.HasSecretRestrictions()
-    return CS and CS.HasSecretRestrictions and CS.HasSecretRestrictions() or false
-end
-
 function ns.AurasRestricted()
     return pred("ShouldAurasBeSecret")
 end
@@ -138,43 +132,16 @@ function ns.SpellAuraRestricted(spellID)
     return pred("ShouldSpellAuraBeSecret", spellID)
 end
 
--- Per-index version, for loops that stop at the first secret aura instead of
--- refusing the whole list.
-function ns.UnitAuraIndexRestricted(unit, index, filter)
-    return pred("ShouldUnitAuraIndexBeSecret", unit, index, filter)
-end
-
 function ns.CooldownsRestricted()
     return pred("ShouldCooldownsBeSecret")
-end
-
-function ns.SpellCooldownRestricted(spell)
-    return pred("ShouldSpellCooldownBeSecret", spell)
 end
 
 function ns.UnitPowerRestricted(unit, powerType)
     return pred("ShouldUnitPowerBeSecret", unit, powerType)
 end
 
-function ns.UnitHealthMaxRestricted(unit)
-    return pred("ShouldUnitHealthMaxBeSecret", unit)
-end
-
-function ns.UnitIdentityRestricted(unit)
-    return pred("ShouldUnitIdentityBeSecret", unit)
-end
-
-function ns.UnitCastingRestricted(unit)
-    return pred("ShouldUnitSpellCastingBeSecret", unit)
-end
-
--- Threat comes in two predicates with different signatures (checked in the
--- client 2026-09-18): the numeric values need BOTH units, the state (the
--- UnitThreatSituation tier) takes the mob as optional.
-function ns.ThreatValuesRestricted(unit, mobUnit)
-    return pred("ShouldUnitThreatValuesBeSecret", unit, mobUnit)
-end
-
+-- The UnitThreatSituation tier; the mob is optional. The numeric threat values
+-- have a predicate of their own that needs BOTH units (client, 2026-09-18).
 function ns.ThreatStateRestricted(unit, mobUnit)
     return pred("ShouldUnitThreatStateBeSecret", unit, mobUnit)
 end

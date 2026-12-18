@@ -103,7 +103,6 @@ function Engine.Suppress(cf)
     -- A native window (the combat log) keeps the client's text: that text is
     -- the only copy there is.
     if cf.FontStringContainer and not d.native then
-        d.hadContainerAlpha = true
         cf.FontStringContainer:SetAlpha(0)
     end
     stripArt(cf, d)
@@ -431,7 +430,6 @@ local function mirrorScroll(cf)
         pcall(d.smf.SetScrollOffset, d.smf, offset)
     end
 end
-Engine.MirrorScroll = mirrorScroll
 
 local SCROLL_METHODS = {
     "ScrollUp", "ScrollDown", "PageUp", "PageDown", "ScrollToTop", "ScrollToBottom",

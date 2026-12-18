@@ -273,7 +273,6 @@ local function ensureRegions(frame)
     info:SetJustifyH("CENTER")
     frame.xpInfo = info
 end
-XP.EnsureRegions = ensureRegions
 
 -- A stretch of the bar that starts `from` and is `width` long, both in
 -- experience; clipped to the end of the bar.

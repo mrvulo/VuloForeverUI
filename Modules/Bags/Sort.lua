@@ -241,7 +241,6 @@ local ORDERS = {
         "invertedItemID", "invertedItemCount", "itemLink",
     },
 }
-Sort.ORDERS = ORDERS
 
 -- Sorts the list in place. The second return says a key was missing somewhere,
 -- so the result is only provisional and the pass has to be run again.

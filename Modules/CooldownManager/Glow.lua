@@ -224,7 +224,6 @@ end
 local BUILD = { pixel = buildPixel, shine = buildShine, proc = buildProc,
                 sparkle = buildSparkle, soft = buildSoft }
 
-Glow.TYPES = { "none", "pixel", "shine", "proc", "sparkle", "soft" }
 
 -- The choices for a glow dropdown or menu, in the player's language. Built
 -- per call (the language is only known from ADDON_LOADED). `inherit` puts

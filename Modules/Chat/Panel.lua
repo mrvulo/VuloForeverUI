@@ -625,20 +625,12 @@ local liveMoved            -- the window was moved by a drag not yet dropped
 local clientAnchor         -- the layout's anchor as it was when its editor opened
 local placedByUs           -- the window sits on a place of ours, not the layout's
 
-local function baseMethod(cf, base, name)
-    local fn = cf[base]
-    if type(fn) == "function" then return fn end
-    local mt = getmetatable(cf)
-    local idx = mt and mt.__index
-    return type(idx) == "table" and idx[name] or nil
-end
-
 local function placeChat(left, bottom)
     local cf = _G.ChatFrame1
     if not cf then return false end
     if InCombatLockdown() then pending = "place"; return false end
-    local clear = baseMethod(cf, "ClearAllPointsBase", "ClearAllPoints")
-    local setPoint = baseMethod(cf, "SetPointBase", "SetPoint")
+    local clear = ns.BaseMethod(cf, "ClearAllPointsBase", "ClearAllPoints")
+    local setPoint = ns.BaseMethod(cf, "SetPointBase", "SetPoint")
     if not (clear and setPoint) then return false end
     local s = ns:GetScaleRatio(cf)
     local ok = pcall(function()
@@ -664,8 +656,8 @@ local function handBack()
     local a, a2 = anchorInfo()
     if not (cf and a) then return false end
     if InCombatLockdown() then pending = "handback"; return false end
-    local clear = baseMethod(cf, "ClearAllPointsBase", "ClearAllPoints")
-    local setPoint = baseMethod(cf, "SetPointBase", "SetPoint")
+    local clear = ns.BaseMethod(cf, "ClearAllPointsBase", "ClearAllPoints")
+    local setPoint = ns.BaseMethod(cf, "SetPointBase", "SetPoint")
     if not (clear and setPoint) then return false end
     local scale = cf:GetScale() or 1
     if scale == 0 then scale = 1 end

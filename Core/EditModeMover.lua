@@ -52,7 +52,8 @@ local function sameAnchor(a, b)
         and math.abs((a.offsetY or 0) - (b.offsetY or 0)) < 0.5
 end
 
-local function baseMethod(f, base, name)
+-- The anchor method under the client's Edit Mode override, or nil.
+function ns.BaseMethod(f, base, name)
     local fn = f[base]
     if type(fn) == "function" then return fn end
     local mt = getmetatable(f)
@@ -86,8 +87,8 @@ local function new(frame, opts)
 
     local function place(left, bottom)
         if InCombatLockdown() then pending = "place"; return false end
-        local clear = baseMethod(frame, "ClearAllPointsBase", "ClearAllPoints")
-        local setPoint = baseMethod(frame, "SetPointBase", "SetPoint")
+        local clear = ns.BaseMethod(frame, "ClearAllPointsBase", "ClearAllPoints")
+        local setPoint = ns.BaseMethod(frame, "SetPointBase", "SetPoint")
         if not (clear and setPoint) then return false end
         local s = ns:GetScaleRatio(frame)
         local ok = pcall(function()
@@ -136,8 +137,8 @@ local function new(frame, opts)
         local a, a2 = anchorInfo()
         if not a then return handBackOwn() end
         if InCombatLockdown() then pending = "handback"; return false end
-        local clear = baseMethod(frame, "ClearAllPointsBase", "ClearAllPoints")
-        local setPoint = baseMethod(frame, "SetPointBase", "SetPoint")
+        local clear = ns.BaseMethod(frame, "ClearAllPointsBase", "ClearAllPoints")
+        local setPoint = ns.BaseMethod(frame, "SetPointBase", "SetPoint")
         if not (clear and setPoint) then return false end
         local scale = frame:GetScale() or 1
         if scale == 0 then scale = 1 end

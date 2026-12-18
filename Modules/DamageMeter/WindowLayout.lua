@@ -37,7 +37,6 @@ function P.AttachLayout(W, ui)
         W.FitTitle()
         W.CloseSource()
         W.HideHome()
-        W.styleKey = nil
         W.Refresh()
     end
 

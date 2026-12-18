@@ -106,7 +106,6 @@ function R.CastFor(cfg, list)
     end
     return known[1]
 end
-R.IsKnown = isKnown
 
 -- ---------------------------------------------------------------- config --
 

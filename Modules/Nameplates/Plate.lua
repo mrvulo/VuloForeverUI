@@ -27,7 +27,6 @@ local ICON_KEYS = {
     raidMarker = "raidMarkerPos", classification = "classificationSlot",
     debuffs = "debuffSlot", buffs = "buffSlot", cc = "ccSlot",
 }
-NP.ICON_KEYS = ICON_KEYS
 
 function NP.AssignTextSlot(slot, element)
     local db = NP.db()

@@ -493,7 +493,6 @@ local function groupInCombat()
     end
     return false
 end
-DM.GroupInCombat = groupInCombat
 
 -- The duration the bars are rendering: live while fighting, the pinned value
 -- afterwards, the session's own length for a past segment.
@@ -660,7 +659,6 @@ local function startTicker()
     ticker = ns:AddTicker(tickRate(), tick, nil, "damagemeter")
     timerTicker = ns:AddTicker(0.5, tickTimers, nil, "damagemeter timer")
 end
-DM.StartTicker, DM.StopTicker = startTicker, stopTicker
 
 function DM.RestartTicker()
     if not ticker then return end
@@ -864,7 +862,6 @@ function mod:OnEnable()
     self:RegisterEvent("DAMAGE_METER_CURRENT_SESSION_UPDATED", debouncedRefresh)
     self:RegisterEvent("DAMAGE_METER_RESET", function()
         DM.frozenDur = 0
-        DM.targetsCache = nil
         DM.RefreshAll()
     end)
 

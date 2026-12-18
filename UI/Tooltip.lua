@@ -19,12 +19,11 @@
 -- and filled again. That is why ShowTooltip takes the content instead of
 -- returning the tooltip -- it has to be able to build it twice.
 --
--- THE FOUR ENTRY POINTS
+-- THE THREE ENTRY POINTS
 --
 --   UI:ShowTooltip(owner, spec)   open, fill, show, keep on screen
 --   UI:HideTooltip()              close, guarded
 --   UI:AttachTooltip(frame, spec) the two scripts at once, for hover-only frames
---   UI:OpenTooltip(owner, anchor) SetOwner alone, for content a table cannot describe
 --
 -- SPEC -- a string is a title and nothing else. Everything else is a table:
 --
@@ -130,16 +129,6 @@ local function shouldFlip(tip, owner, anchor)
         return (edge ~= nil) and (edge * ts) < (left * us) and ownerX < middle
     end
     return false
-end
-
--- SetOwner, guarded, with no content. For tooltips whose body is built by a
--- loop or by an item link -- anything the spec table cannot express. Note that
--- these do NOT get the off-screen correction: it works by rebuilding the
--- tooltip on the other side, and only the caller knows how to do that here.
-function UI:OpenTooltip(owner, anchor)
-    if not (GameTooltip and owner) then return nil end
-    GameTooltip:SetOwner(owner, anchor or DEFAULT_ANCHOR)
-    return GameTooltip
 end
 
 function UI:ShowTooltip(owner, spec)

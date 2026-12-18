@@ -1044,7 +1044,6 @@ local function unitOn(mod, key)
     local db = mod.db[key]
     return db and db.enabled ~= false
 end
-UF.IsUnitOn = unitOn
 
 -- -------------------------------------------- first place: Blizzard's --
 

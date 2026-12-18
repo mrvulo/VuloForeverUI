@@ -65,13 +65,6 @@ local function idSet(entry, rid)
     return set
 end
 
-local function setKey(set)
-    local ids = {}
-    for id in pairs(set) do ids[#ids + 1] = id end
-    table.sort(ids)
-    return table.concat(ids, ",")
-end
-
 -- Seconds; 0 for an instant or when the client will not say.
 local function castSeconds(rid)
     if type(rid) ~= "number" or not (C_Spell and C_Spell.GetSpellInfo) then return 0 end
@@ -152,7 +145,7 @@ function AntiClip.Style(icon, bar, entry, size)
     local normal = bar.countdownColor or { r = 1, g = 1, b = 1 }
     local fontSize = bar.countdownSize or 12
     local key = table.concat({ size, fontSize, string.format("%.2f", threshold),
-        green.r, green.g, green.b, normal.r, normal.g, normal.b, setKey(set) }, ":")
+        green.r, green.g, green.b, normal.r, normal.g, normal.b, ns.SetKey(set) }, ":")
     if icon.clipTimer then icon.clipTimer:Cancel(); icon.clipTimer = nil end
     if icon.clip and icon.clipKey == key then return end
     -- A container is a frame for good: dragging the lead slider or a colour

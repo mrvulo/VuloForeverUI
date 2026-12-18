@@ -284,7 +284,6 @@ local function send(p)
     internal = false
     if not ok then return finish(p, false, "refused") end
     owning = true
-    p.deadline = GetTime() + TIMEOUT
     C_Timer.After(TIMEOUT, function() finish(p, false, "timeout") end)
     refresh()
 end
@@ -336,7 +335,6 @@ local function saveOwn()
     -- a client that reported nothing (still loading) is not a scan
     if (p.readable or 0) > 0 then save(p) end
 end
-TC.SaveOwn = saveOwn
 
 local ownSaved = false
 local function onEnterWorld()
@@ -434,7 +432,6 @@ local function analyse(p, offer)
     -- character has had little reason to eat or bandage
     if s.food and s.drinks and s.potions and s.bandages then
         local used = s.food + s.drinks + s.potions + s.bandages
-        a.consumed = used
         if level >= CONSUME_LEVEL and used < level then
             obs[#obs + 1] = { "warn", L["Almost nothing consumed: %d food, drinks, potions and bandages at level %d."]:format(used, level) }
         elseif level >= CONSUME_LEVEL then

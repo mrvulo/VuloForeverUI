@@ -122,7 +122,6 @@ local function alertSettings()
         ns:ApplyMover(alertFrame.mover)
     end
 end
-Display.RefreshAlert = alertSettings
 
 local function createAlert()
     if alertFrame then return alertFrame end
@@ -317,7 +316,6 @@ local function applyCombatEvents()
     end
     if feed or d.partyDeath then createAlert(); alertSettings() end
 end
-Display.ApplyCombatEvents = applyCombatEvents
 
 local function onCombatStart()
     if QoL.db().combatAlert.mode ~= "leave" then showAlert("enter") end
@@ -424,7 +422,6 @@ function applyCrosshair()
     end
     if show or crossEditing then crossFrame:Show() else crossFrame:Hide() end
 end
-Display.ApplyCrosshair = applyCrosshair
 
 -- ---------------------------------------------------------- map coords --
 
@@ -503,7 +500,6 @@ local function applyCoords()
     coordFrame.cursor:SetFont(QoL.Font(), db.mapCoordsSize, QoL.Outline())
     coordFrame:Show()
 end
-Display.ApplyCoords = applyCoords
 
 local function onAddOnLoaded(_, name)
     -- The world map is loaded on demand, so the coordinates wait for it.

@@ -19,6 +19,20 @@ local function isFlat(texture)
     return texture == nil or texture == "" or texture == "solid"
 end
 
+-- A texture over all of `f` cut into nine, so its corners keep their size when
+-- it stretches: for round-fill and round-ring in Media/textures.
+local SLICE = 8          -- texels kept whole at each corner (radius 6)
+function ns.SlicedTexture(f, path, layer, sub)
+    local t = f:CreateTexture(nil, layer, nil, sub)
+    t:SetTexture(path)
+    t:SetTextureSliceMargins(SLICE, SLICE, SLICE, SLICE)
+    t:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched)
+    if t.SetSnapToPixelGrid   then t:SetSnapToPixelGrid(false) end
+    if t.SetTexelSnappingBias then t:SetTexelSnappingBias(0) end
+    t:SetAllPoints(f)
+    return t
+end
+
 -- ---------------------------------------------------------------- paint --
 
 local function ensure(holder)

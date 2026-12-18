@@ -62,7 +62,6 @@ local looks = {
 
 local ROUND_FILL = "Interface\\AddOns\\VuloForeverUI\\Media\\textures\\round-fill"
 local ROUND_RING = "Interface\\AddOns\\VuloForeverUI\\Media\\textures\\round-ring"
-local ROUND_CUT  = 8          -- texels kept whole at each corner (radius 6)
 
 local skinned = setmetatable({}, { __mode = "k" })    -- frame -> look name
 local colorHooked = setmetatable({}, { __mode = "k" })
@@ -78,25 +77,14 @@ end
 
 local function look() return looks[db().style] or looks.standard end
 
-local function cutTexture(f, path, layer, sub)
-    local t = f:CreateTexture(nil, layer, nil, sub)
-    t:SetTexture(path)
-    t:SetTextureSliceMargins(ROUND_CUT, ROUND_CUT, ROUND_CUT, ROUND_CUT)
-    t:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched)
-    if t.SetSnapToPixelGrid   then t:SetSnapToPixelGrid(false) end
-    if t.SetTexelSnappingBias then t:SetTexelSnappingBias(0) end
-    t:SetAllPoints(f)
-    return t
-end
-
 -- The rounded card of one frame: made the first time the Cards look reaches
 -- it, shown or hidden as the look says.
 local function card(f, on)
     local c = cards[f]
     if not c then
         if not on then return end
-        c = { fill = cutTexture(f, ROUND_FILL, "BACKGROUND", -7),
-              ring = cutTexture(f, ROUND_RING, "BORDER", 7) }
+        c = { fill = ns.SlicedTexture(f, ROUND_FILL, "BACKGROUND", -7),
+              ring = ns.SlicedTexture(f, ROUND_RING, "BORDER", 7) }
         cards[f] = c
     end
     c.fill:SetShown(on)

@@ -270,7 +270,7 @@ local lastQueued = {}       -- inv -> item ID the queue equipped
 local held = {}             -- inv -> item ID the queue must leave alone
 local manual = {}           -- inv -> item ID the player put on: no swap-back while ready
 local pendingPick = {}      -- inv -> item ID picked in a fight, put on after it
-Trinkets.held, Trinkets.pendingPick = held, pendingPick
+Trinkets.pendingPick = pendingPick
 
 local function equip(id, inv)
     if InCombatLockdown() then return end

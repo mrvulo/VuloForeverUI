@@ -31,7 +31,6 @@ local BY_TYPE = {
     [(ST and ST.OffHand)  or 1] = "swingOff",
     [(ST and ST.Ranged)   or 2] = "swingRanged",
 }
-Swing.BY_TYPE = BY_TYPE
 
 local LABELS   -- built lazily: a locale key read at file scope bakes the language
 

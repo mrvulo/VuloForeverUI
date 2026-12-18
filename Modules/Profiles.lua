@@ -455,7 +455,7 @@ function mod:GetOptions()
     table.insert(items, {
         type = "dropdown", label = L["Profile keybind"], width = 220,
         tooltip = L["Switches to this profile outside combat and then asks to reload the UI. Override bindings are restored at login."],
-        values = ns:GetProfileKeybindValues(),
+        values = ns:FunctionKeyValues(),
         get = function() return ns:GetProfileKeybind(managedName()) or "" end,
         set = function(_, v)
             local ok, err = ns:SetProfileKeybind(managedName(), v)
