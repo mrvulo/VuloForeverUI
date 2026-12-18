@@ -33,6 +33,8 @@ jobs:
       - name: Post the changelog
         env:
           NAME: VuloForeverUI
+          # the addon's icon on CurseForge
+          ICON: https://media.forgecdn.net/avatars/thumbnails/2121/48/256/256/639276763069877582.png
           TAG: ${{ github.event.workflow_run.head_branch }}
           WEBHOOK: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK }}
           ROLE_ID: ${{ secrets.DISCORD_UPDATES_ROLE_ID }}
