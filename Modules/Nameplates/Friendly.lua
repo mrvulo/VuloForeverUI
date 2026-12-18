@@ -132,10 +132,8 @@ function Friendly.BarColor(plate)
             local c = (ns.CLASS_COLORS and ns.CLASS_COLORS[class]) or RAID_CLASS_COLORS[class]
             if c then return c.r, c.g, c.b, false end
         end
-        local uf = plate.blizz
-        local bar = uf and not uf:IsForbidden()
-            and (uf.healthBar or (uf.HealthBarsContainer and uf.HealthBarsContainer.healthBar))
-        if bar and not bar:IsForbidden() then
+        local bar = NP.BlizzardBar(plate)
+        if bar then
             local r, g, b = bar:GetStatusBarColor()
             if ns.Exists(r) then return r, g, b, true end   -- secret: never cached
         end

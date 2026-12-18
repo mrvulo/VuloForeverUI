@@ -447,13 +447,7 @@ function Extras.Update(plate)
     Extras.UpdateCombo(plate)
 end
 
--- Every plate at once: the player's combo points changed, or the quest log did.
-function Extras.UpdateAll(what)
-    for _, plate in pairs(NP.plates) do
-        if what == "combo" then
-            Extras.UpdateCombo(plate)
-        else
-            Extras.UpdateExecute(plate)
-        end
-    end
+-- Every plate at once: the player's combo points changed.
+function Extras.UpdateCombos()
+    for _, plate in pairs(NP.plates) do Extras.UpdateCombo(plate) end
 end

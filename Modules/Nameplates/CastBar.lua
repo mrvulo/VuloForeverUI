@@ -390,7 +390,7 @@ local function hide(plate)
     plate.cast:Hide()
     plate.castGlowPulse:Stop()
     wrapBorder(plate, false)
-    plate.texts.Top:SetAlpha(1)
+    for _, fs in pairs(plate.texts) do fs:SetAlpha(1) end
     if NP.Target then NP.Target.SetCastScale(plate, false) end
 end
 
@@ -462,7 +462,12 @@ function Cast.Start(plate, isChannel)
     wrapBorder(plate, true)
     -- after the bar is up: a refusal in here must not leave a cast without a bar
     xpcall(Cast.UpdateTarget, onError, plate, name)
-    if db.hideEnemyNameWhileCasting then plate.texts.Top:SetAlpha(0) end
+    -- the name, in whichever slot it sits
+    if db.hideEnemyNameWhileCasting then
+        for _, fs in pairs(plate.texts) do
+            if NP.NAME_FAMILY[fs.element] then fs:SetAlpha(0) end
+        end
+    end
     if NP.Target then NP.Target.SetCastScale(plate, true) end
     track(plate, true)
     xpcall(tickPlate, onError, plate)

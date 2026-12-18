@@ -222,32 +222,27 @@ function Cast.Refresh()
     start()
 end
 
--- The full ask. Only a cast event and the login pass may use it.
-function Cast.Update()
-    local frame = RB.frames[KEY]
-    if not frame then return end
-    start()
-end
-
 function Cast.RegisterEvents(mod)
     -- The cast on the bar, by its id. A second spell pressed mid-cast is
     -- refused with a FAILED of its own, and that one must not take the bar
-    -- of the cast still running. A channel has no id (nil), and nil only
-    -- matches the stop the client sends without one.
-    local shown
-    local function onStart(_, unit, guid)
+    -- of the cast still running. A channel has no id to compare, but an end of
+    -- its own: while one runs, only that counts, as on the client's bar.
+    local shown, channel
+    local function onStart(event, unit, guid)
         if unit and unit ~= "player" then return end
         shown = guid
+        channel = event == "UNIT_SPELLCAST_CHANNEL_START" or event == "UNIT_SPELLCAST_CHANNEL_UPDATE"
         start()
     end
-    local function onStop(_, unit, guid)
+    local function onStop(event, unit, guid)
         if unit and unit ~= "player" then return end
+        if channel and event ~= "UNIT_SPELLCAST_CHANNEL_STOP" then return end
         -- Both ids readable and different: the end of some other cast.
         if type(guid) ~= "nil" and type(shown) ~= "nil"
             and not ns.IsSecret(guid) and not ns.IsSecret(shown) and guid ~= shown then
             return
         end
-        shown = nil
+        shown, channel = nil, nil
         stop()
     end
 

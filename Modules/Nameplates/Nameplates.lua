@@ -574,11 +574,11 @@ function M:OnEnable()
     end)
     self:RegisterEvent("UNIT_POWER_UPDATE", function(_, unit, powerType)
         if unit == "player" and (powerType == nil or powerType == "COMBO_POINTS") then
-            NP.Extras.UpdateAll("combo")
+            NP.Extras.UpdateCombos()
         end
     end)
     self:RegisterEvent("UNIT_MAXPOWER", function(_, unit)
-        if unit == "player" then NP.Extras.UpdateAll("combo") end
+        if unit == "player" then NP.Extras.UpdateCombos() end
     end)
 
     -- combat edges: the out-of-combat dim, and the "only in combat" switch

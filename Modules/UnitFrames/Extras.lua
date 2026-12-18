@@ -54,6 +54,9 @@ local function recolor(statusbar, unit)
     if mod.db.style == "classic" then return end
     unit = unit or unitOfBar[statusbar]
     if not unit then return end
+    -- A mob has a class too (most are warriors); its bar stays the client's.
+    local isPlayer = UnitIsPlayer(unit)
+    if ns.CanRead(isPlayer) and not isPlayer then return end
     local r, g, b = UF.ClassColor(unit)
     if r then
         if not neutralised[statusbar] then
@@ -61,6 +64,21 @@ local function recolor(statusbar, unit)
             neutralised[statusbar] = true
         end
         statusbar:SetStatusBarColor(r, g, b)
+    end
+end
+
+-- The colour switched off: the client sets its colour on every health update,
+-- but its green art only when the frame is built, so that goes back from here.
+local function restoreBars()
+    for bar, atlas in pairs({
+        [playerHealthBar() or 0] = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-Health",
+        [targetHealthBar() or 0] = "UI-HUD-UnitFrame-Target-PortraitOn-Bar-Health",
+    }) do
+        if neutralised[bar] then
+            neutralised[bar] = nil
+            bar:GetStatusBarTexture():SetAtlas(atlas)
+            bar:SetStatusBarColor(0, 1, 0)
+        end
     end
 end
 
@@ -183,6 +201,14 @@ local function installHooks()
     hooksecurefunc("UnitFrameHealthBar_OnValueChanged", function(statusbar)
         if unitOfBar[statusbar] then recolor(statusbar) end
     end)
+    -- The target frame puts its green art back on every new target, after the
+    -- health update above has run.
+    if tb and type(_G.TargetFrame.CheckClassification) == "function" then
+        hooksecurefunc(_G.TargetFrame, "CheckClassification", function()
+            neutralised[tb] = nil
+            recolor(tb, "target")
+        end)
+    end
 end
 
 -- For the Classic style's overlay health bar: class colour for a player
@@ -198,6 +224,7 @@ function Extras.Enable(m)
     active = true
     ensureRegions()
     installHooks()
+    if not mod.db.classColor or mod.db.style == "classic" then restoreBars() end
     events:RegisterEvent("PLAYER_TARGET_CHANGED")
     events:RegisterEvent("PLAYER_ENTERING_WORLD")
     events:RegisterEvent("UNIT_THREAT_SITUATION_UPDATE")
@@ -213,6 +240,5 @@ function Extras.Disable()
     if threatFS then threatFS:SetText(""); threatGlow:Hide() end
     for _, icon in pairs(classIcons or {}) do icon:Hide() end
     for _, ring in pairs(classRings or {}) do ring:Hide() end
-    -- Blizzard repaints its own colour on the next health update; we do not
-    -- guess at it here.
+    restoreBars()
 end

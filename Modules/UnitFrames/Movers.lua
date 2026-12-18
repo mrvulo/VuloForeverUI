@@ -48,7 +48,9 @@ function UF.ApplyBlizzMovers(mod)
                     end,
                     setPos   = function(p)
                         if type(mod.db.blizzPos) ~= "table" then mod.db.blizzPos = {} end
-                        mod.db.blizzPos[d.key] = p
+                        -- false, not nil: the shipped profile has places of
+                        -- its own, and the next login would fill a gap with them
+                        mod.db.blizzPos[d.key] = p or false
                     end,
                 })
                 attached[d.key] = I

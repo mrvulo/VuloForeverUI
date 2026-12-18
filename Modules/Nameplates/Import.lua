@@ -133,5 +133,6 @@ function NP.ImportForeignString(text)
     -- a kind that gained or lost its slot, or a slot of another size, needs
     -- its aura container built anew
     if NP.Auras and NP.Auras.Rebuild then NP.Auras.Rebuild() end
+    if NP.mod.active then NP.Friendly.Refresh() end
     return taken
 end

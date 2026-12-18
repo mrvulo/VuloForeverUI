@@ -261,7 +261,7 @@ function Preview.Refresh(force)
     local cfg = db.modern
     local skin = UF.SkinFor(unit, cfg)
 
-    UF.ApplySkin(frame, skin, { unit = unit, cfg = cfg })
+    UF.ApplySkin(frame, skin)
     fill(skin)
 
     -- Real size: one frame pixel here is one frame pixel on screen, times the

@@ -69,12 +69,14 @@ end
 local function collect()
     wipe(list)
     local _, class = UnitClass("player")
+    local n = 0         -- among the known ones, hidden included: a colour stays with its spell
     for _, entry in ipairs((RB.DOTS or {})[class] or {}) do
         local id = knownId(entry)
+        if id then n = n + 1 end
         if id and not (db().hidden and db().hidden[entry.name]) then
             local set = {}
             for _, x in ipairs(entry.ids) do set[x] = true end
-            list[#list + 1] = { key = entry.name, ids = entry.ids, set = set, known = id }
+            list[#list + 1] = { key = entry.name, ids = entry.ids, set = set, known = id, index = n }
         end
     end
 end
@@ -288,7 +290,7 @@ function Dots.Layout()
             ns.UI.FontFor("resourcebars", r.pct, d.textSize, "OUTLINE")
             r.pct:ClearAllPoints()
             r.pct:SetPoint("LEFT", r.icon, "RIGHT", 4, 0)
-            setupRow(r, entry, w, h, Dots.Color(i, entry.key))
+            setupRow(r, entry, w, h, Dots.Color(entry.index, entry.key))
             r.top:SetFrameLevel((r.container and r.container:GetFrameLevel() or r:GetFrameLevel()) + 10)
             r:Show()
         elseif r then

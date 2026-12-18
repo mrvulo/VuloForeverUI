@@ -119,6 +119,7 @@ local function blizzardBar(plate)
     if not bar or bar:IsForbidden() then return nil end
     return bar
 end
+NP.BlizzardBar = blizzardBar
 
 -- ---------------------------------------------------------------------------
 -- Apply
@@ -222,7 +223,7 @@ function Colors.Apply(plate)
 end
 
 -- Name colour: the slot's own colour, or hostile/neutral by reaction.
-local NAME_FAMILY = { enemyName = true, levelName = true, nameLevel = true }
+local NAME_FAMILY = NP.NAME_FAMILY
 
 function Colors.Name(plate)
     local db = NP.db()

@@ -262,8 +262,8 @@ function UF.SetSkin(frame, skinName, opts)
     -- A registry entry may be a BUILDER: Modern turns the unit's settings into
     -- the same table shape the constant Classic skin has.
     if skin.build then skin = skin.build(opts and opts.cfg) end
-    frame.skin, frame.skinOpts = skin, opts
-    UF.ApplySkin(frame, skin, opts)
+    frame.skin = skin
+    UF.ApplySkin(frame, skin)
     -- the mover box should match the new size; ApplyMover re-reads it
     if frame.mover then
         frame.mover.opts.width, frame.mover.opts.height = skin.width, skin.height
@@ -339,7 +339,7 @@ local function healthColor(f)
     local skin = f.skin
     if not skin then return end
     if not skin.flat then
-        -- Classic: Blizzard's green, class colour is what the name carries
+        -- the flag carrier: Blizzard's green, class colour is what the name carries
         f.Health:SetStatusBarColor(0, 1, 0)
         return
     end
@@ -533,9 +533,6 @@ local TAG_TEXT = { elite = "Elite", rareelite = "Rare Elite", rare = "Rare", wor
 local function paintClassification(f)
     local cls = UnitClassification(f.unit)
     if type(cls) ~= "nil" and ns.CanRead(cls) then f.classification = cls end   -- else keep last
-    if f.skin and f.skin.art then
-        f.Art:SetTexture(UF.ClassificationArt(f.skin, f.classification, f.skinOpts))
-    end
     if f.Tag:IsShown() or (f.skin and f.skin.tag) then
         f.Tag:SetText(TAG_TEXT[f.classification] or "")
     end

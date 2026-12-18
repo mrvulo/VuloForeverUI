@@ -34,11 +34,13 @@ local function apply()
     if not RB.mod.active then return end
     RB.StyleAll()
     RB.Power.Rescan()
-    -- Not in combat: this one reaches for Blizzard's own cast bar, a protected
+    -- After the fight: this one reaches for Blizzard's own cast bar, a protected
     -- frame, and a slider being dragged calls apply() once per frame. Out of
     -- combat it is free; in combat it would be a blocked action per frame, and
     -- a blocked call on this client raises nothing that would warn us.
-    if not ns:InCombat() then RB.Cast.Apply() end
+    ns:RunOutOfCombatOnce("rb_cast", function()
+        if RB.mod.active then RB.Cast.Apply() end
+    end)
     RB.UpdateAll()
 end
 

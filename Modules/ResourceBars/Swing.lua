@@ -146,6 +146,20 @@ function Swing.ApplyRangeColor(key)
     frame.fill:SetStatusBarColor(ns.FoldColor(state.inRange, fc.r, fc.g, fc.b, oc.r, oc.g, oc.b))
 end
 
+-- The client only sends the range event for a swing type somebody asked about.
+-- The switch is one for everybody: the client's own swing timer uses it too and
+-- turns it off when it hides, so ours is asked again at every fight, and never
+-- turned off -- that would take the client's away.
+function Swing.WatchRange()
+    if not (C_SwingTimer and C_SwingTimer.EnableRangeCheck) then return end
+    for swingType, key in pairs(BY_TYPE) do
+        local bar = RB.Bar(key)
+        if bar and bar.enabled and bar.showRange then
+            pcall(C_SwingTimer.EnableRangeCheck, swingType, true)
+        end
+    end
+end
+
 -- ---------------------------------------------------------------- events --
 
 function Swing.UpdateAll()
@@ -175,6 +189,7 @@ function Swing.RegisterEvents(mod)
     mod:RegisterEvent("PLAYER_SWING_RANGE_UPDATE", function(_, swingType, isInRange, checksRange)
         Swing.SetRange(swingType, isInRange, checksRange)
     end)
+    mod:RegisterEvent("PLAYER_REGEN_DISABLED", Swing.WatchRange)
     -- Out of combat nothing swings, so the three bars go away together --
     -- which is also the fallback for a duration we could not read a length
     -- from and therefore could not schedule a hide for.

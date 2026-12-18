@@ -21,6 +21,7 @@ local TEXT_SLOTS = { "Top", "Right", "Left", "Center" }
 -- sat there to "none". Names evict names: a plate shows its name once.
 -- ---------------------------------------------------------------------------
 local NAME_FAMILY = { enemyName = true, levelName = true, nameLevel = true }
+NP.NAME_FAMILY = NAME_FAMILY
 -- Icons and aura rows share the six slots and the one rule: assigning an
 -- element to a slot sends whoever sat there to "none".
 local ICON_KEYS = {

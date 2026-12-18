@@ -248,6 +248,7 @@ end
 
 function RB.StyleAll()
     RB.Each(function(key) RB.StyleBar(key) end)
+    RB.Swing.WatchRange()
 end
 
 function RB.UpdateAll()

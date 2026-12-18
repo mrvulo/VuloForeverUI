@@ -4,37 +4,14 @@
 -- child once; a skin only says where each one sits, how big it is and which
 -- texture it shows. Anything with an `if` on a unit value does not belong here.
 --
--- Classic is a constant table. Modern is BUILT per unit from that unit's
--- settings -- same table shape, numbers out of the profile -- so the options
--- page only ever writes db and asks for a rebuild.
+-- Both are BUILT per unit from that unit's settings -- same table shape, numbers
+-- out of the profile -- so the options page only ever writes db and asks for a
+-- rebuild.
 local _, ns = ...
 ns.UF = ns.UF or {}
 local UF = ns.UF
 
 UF.Skins = {}
-
-local CLASSIC_ART = "Interface\\TargetingFrame\\UI-TargetingFrame"
--- The sheet draws the portrait ring on the RIGHT, which is the target frame's
--- side; the player frame reads it mirrored (left > right) to put the ring on
--- the left. Seen the wrong way round in the client on 2026-09-18.
-local COORDS_PLAYER = { 1.0, 0.09375, 0, 0.78125 }
-local COORDS_TARGET = { 0.09375, 1.0, 0, 0.78125 }
-
--- Flip a TOPLEFT/TOPRIGHT/BOTTOMLEFT/BOTTOMRIGHT entry to the other side and
--- negate x, so one table describes both the player and the target frame.
-local MIRROR = {
-    TOPLEFT = "TOPRIGHT", TOPRIGHT = "TOPLEFT",
-    BOTTOMLEFT = "BOTTOMRIGHT", BOTTOMRIGHT = "BOTTOMLEFT",
-    LEFT = "RIGHT", RIGHT = "LEFT",
-}
-local function mirrorEntry(e)
-    if not e then return nil end
-    return {
-        MIRROR[e[1]] or e[1], MIRROR[e[2]] or e[2], -(e[3] or 0), e[4] or 0, e[5], e[6],
-        justify = (e.justify == "LEFT" and "RIGHT") or (e.justify == "RIGHT" and "LEFT") or e.justify,
-        onBar = e.onBar, after = e.after, fontSize = e.fontSize,
-    }
-end
 
 local DEFAULT_BAR = "Interface\\TargetingFrame\\UI-StatusBar"
 
@@ -42,36 +19,6 @@ local function profileBarTexture()
     local name = ns.db and ns.db.global and ns.db.global.statusbar
     return ns.MediaStatusbar(name, DEFAULT_BAR)
 end
-
--- Layout numbers are Blizzard's Classic PlayerFrame (root 232x100); the target
--- frame is the same table mirrored. Entries: point, relPoint, x, y, w, h.
-UF.Skins.classic = {
-    width = 232, height = 100,
-    art = { file = CLASSIC_ART, coords = COORDS_PLAYER, coordsTarget = COORDS_TARGET },
-    flat = false,
-    barTexture = function() return DEFAULT_BAR end,
-    font = { "Fonts\\FRIZQT__.TTF", 10, "OUTLINE" },
-    fontNumbers = { "Fonts\\ARIALN.TTF", 12, "OUTLINE" },
-
-    portrait   = { "TOPLEFT", "TOPLEFT", 24, -16, 64, 64 },
-    background = { "TOPLEFT", "TOPLEFT", 89.5, -26, 119, 41 },
-    health     = { "TOPLEFT", "TOPLEFT", 90, -45, 119, 12 },
-    power      = { "TOPLEFT", "TOPLEFT", 90, -56, 119, 12 },
-    name       = { "CENTER", "CENTER", 34, 15, 100, 12 },
-    level      = { "CENTER", "BOTTOMLEFT", 35.25, 30, 30, 12 },
-    healthText = { "LEFT",  "LEFT",  2, 0, 60, 12, justify = "LEFT",  onBar = "health" },
-    healthPct  = { "RIGHT", "RIGHT", -2, 0, 40, 12, justify = "RIGHT", onBar = "health" },
-    powerText  = { "RIGHT", "RIGHT", -2, 0, 60, 12, justify = "RIGHT", onBar = "power" },
-    threatText = { "TOP", "TOP", 34, 2, 100, 12 },
-    classIcon  = { "BOTTOMLEFT", "BOTTOMLEFT", 26, 22, 18, 18 },
-    tag        = nil,
-    mirror = mirrorEntry,
-
-    -- Which unit value each text slot carries. Classic's assignment is fixed;
-    -- Modern lets the player choose per slot.
-    content = { Name = "name", HealthText = "curhp", HealthPct = "perhp", PowerText = "curpp" },
-    textClassColor = { Name = true },
-}
 
 -- ------------------------------------------------------- flag carrier --
 
@@ -89,8 +36,7 @@ function UF.CarrierSkin(cfg)
     local pct = cfg.carrierPct == true
     return {
         width = 112, height = 32,
-        art = { file = CARRIER_ART, fixed = true, coords = CARRIER_COORDS,
-                coordsTarget = CARRIER_COORDS, x = 0, y = -2, w = 102, h = 32 },
+        art = { file = CARRIER_ART, coords = CARRIER_COORDS, x = 0, y = -2, w = 102, h = 32 },
         flat = false,
         barTexture = function() return DEFAULT_BAR end,
         font = { "Fonts\\FRIZQT__.TTF", 10, "", shadow = true },
@@ -113,7 +59,6 @@ function UF.CarrierSkin(cfg)
         artAbove = true,
         -- out of sight the client greys the bars, it does not fade the frame
         greyUnseen = true,
-        mirror = function(e) return e end,
 
         content = { Name = "name", HealthText = "none",
                     HealthPct = pct and "perhp" or "none", PowerText = "none" },
@@ -133,8 +78,6 @@ local MODERN_GAP = 2            -- breathing space between health and power
 local MODERN_PAD = 1            -- the panel edge the bars sit inside
 local MODERN_TEXT_INSET = 6
 local MODERN_TEXT_GAP = 6       -- between the left and the right text slot
-
-local function identity(e) return e end
 
 -- Defaults live in the module (Modules/UnitFrames/UnitFrames.lua); everything
 -- read here falls back to the same number, so a skin built from an empty table
@@ -240,7 +183,6 @@ function UF.ModernSkin(cfg)
         threatText = cfg.showThreat ~= false and { "BOTTOM", "TOP", 0, 3, 120, 14 } or nil,
         classIcon  = classIconE,
         tag        = tagE,
-        mirror     = identity,                  -- the portrait side is a setting
 
         content = {
             Name       = cfg.leftText   or "name",
@@ -284,22 +226,6 @@ function UF.SkinFor(key, cfg)
     return skin.build(cfg)
 end
 
--- Classic frame art by classification; Modern has no art and answers nil.
-local CLASSIC_BY_CLASSIFICATION = {
-    elite     = CLASSIC_ART .. "-Elite",
-    rareelite = CLASSIC_ART .. "-Rare-Elite",
-    rare      = CLASSIC_ART .. "-Rare",
-    worldboss = CLASSIC_ART .. "-Elite",
-}
-function UF.ClassificationArt(skin, classification, opts)
-    if not skin.art then return nil end
-    if skin.art.fixed then return skin.art.file end
-    if opts and opts.unit == "player" then
-        return opts.playerElite and CLASSIC_BY_CLASSIFICATION.elite or skin.art.file
-    end
-    return CLASSIC_BY_CLASSIFICATION[classification or ""] or skin.art.file
-end
-
 -- `after` names a sibling in the skin's own vocabulary; the frame keys it.
 local AFTER_REGION = { name = "Name", level = "Level" }
 
@@ -329,19 +255,10 @@ local function applyFont(fs, spec, e)
     fs:SetFont(path, (e and e.fontSize) or spec[2], spec[3] or "")
 end
 
--- opts: { unit = "player"|"target", playerElite = bool, cfg = <unit settings> }
-function UF.ApplySkin(frame, skin, opts)
-    opts = opts or {}
-    local isTarget = opts.unit == "target"
-    local function E(key)
-        local e = skin[key]
-        if isTarget then e = skin.mirror(e, opts.unit) end
-        return e
-    end
-
+function UF.ApplySkin(frame, skin)
     frame:SetSize(skin.width, skin.height)
 
-    -- The art under the bars (Classic) or over them (the carrier frame);
+    -- The art over the bars (the carrier frame) or under them;
     -- the texts go with it, so they stay readable on top.
     local above = skin.artAbove == true
     frame.Art:SetParent(above and frame.ArtHost or frame)
@@ -354,8 +271,8 @@ function UF.ApplySkin(frame, skin, opts)
 
     -- frame art vs flat panel
     if skin.art then
-        frame.Art:SetTexture(UF.ClassificationArt(skin, frame.classification, opts))
-        local c = isTarget and skin.art.coordsTarget or skin.art.coords
+        frame.Art:SetTexture(skin.art.file)
+        local c = skin.art.coords
         frame.Art:SetTexCoord(c[1], c[2], c[3], c[4])
         frame.Art:ClearAllPoints()
         frame.Art:SetPoint("TOPLEFT", frame, "TOPLEFT", skin.art.x or 0, skin.art.y or 0)
@@ -381,9 +298,9 @@ function UF.ApplySkin(frame, skin, opts)
     end
 
     local bars = { health = frame.Health, power = frame.Power }
-    place(frame.Background, E("background"), frame, bars)
-    place(frame.Health,     E("health"),     frame, bars)
-    place(frame.Power,      E("power"),      frame, bars)
+    place(frame.Background, skin.background, frame, bars)
+    place(frame.Health,     skin.health,     frame, bars)
+    place(frame.Power,      skin.power,      frame, bars)
     local tex = skin.barTexture()
     frame.Health:SetStatusBarTexture(tex)
     frame.Power:SetStatusBarTexture(tex)
@@ -399,8 +316,8 @@ function UF.ApplySkin(frame, skin, opts)
     local pt = frame.Power:GetStatusBarTexture()
     if pt then pt:SetAlpha(skin.powerAlpha or 1) end
 
-    -- portrait: Classic always, Modern by option
-    local portraitE = E("portrait")
+    -- portrait: by option
+    local portraitE = skin.portrait
     place(frame.Portrait, portraitE, frame, bars)
     if skin.flat and portraitE then
         frame.PortraitBG:ClearAllPoints()
@@ -413,11 +330,11 @@ function UF.ApplySkin(frame, skin, opts)
     end
 
     -- The left text is placed before whatever anchors behind it.
-    local nameE, levelE = E("name"), E("level")
+    local nameE, levelE = skin.name, skin.level
     place(frame.Name,       nameE,           frame, bars)
     place(frame.Level,      levelE,          frame, bars)
-    local centerE, rightE, powerE = E("healthText"), E("healthPct"), E("powerText")
-    local threatE, classIconE, tagE = E("threatText"), E("classIcon"), E("tag")
+    local centerE, rightE, powerE = skin.healthText, skin.healthPct, skin.powerText
+    local threatE, classIconE, tagE = skin.threatText, skin.classIcon, skin.tag
     place(frame.HealthText, centerE,    frame, bars)
     place(frame.HealthPct,  rightE,     frame, bars)
     place(frame.PowerText,  powerE,     frame, bars)

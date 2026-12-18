@@ -113,7 +113,12 @@ local function iconSlotRow(slot)
     local title = iconSlotLabel(slot)
     return { type = "dropdown", label = title, values = elements,
         get = function() return NP.IconInSlot(slot) end,
-        set = function(_, v) NP.AssignIconSlot(slot, v) end,
+        set = function(_, v)
+            NP.AssignIconSlot(slot, v)
+            -- a kind moving into a slot of another size, or out of "none",
+            -- needs containers of its own (as in auraKindRows)
+            NP.Auras.Rebuild()
+        end,
         inline = {
             resize(title, {
                 { type = "slider", label = L["Size"], min = 10, max = 50, step = 1,
