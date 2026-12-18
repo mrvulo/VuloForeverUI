@@ -398,13 +398,13 @@ local function getCVar(name)
     if ok then return v end
 end
 
--- The stacking bit of a bitfield CVar sits in the same table under a name of
--- its own; restoreCVars writes it back its own way.
-local STACKING = "stackEnemyBit"
+-- Of the stacking CVar only one bit is ours: kept as a boolean under the CVar's
+-- name, and restoreCVars writes it back its own way.
+local STACKING = "nameplateStackingTypes"
 local function held()
     local t = ns.HeldCVars("nameplates", M.db)
     if M.db.savedStacking ~= nil then
-        if t[STACKING] == nil then t[STACKING] = M.db.savedStacking end
+        if t:Get(STACKING) == nil then t:Set(STACKING, M.db.savedStacking) end
         M.db.savedStacking = nil
     end
     return t
@@ -414,7 +414,7 @@ local function setCVar(name, value)
     local cur = getCVar(name)
     if cur == nil or cur == value then return end
     local saved = held()
-    if saved[name] == nil then saved[name] = cur end
+    if saved:Get(name) == nil then saved:Set(name, cur) end
     pcall(C_CVar.SetCVar, name, value)
 end
 NP.SetCVar = setCVar
@@ -423,10 +423,10 @@ NP.SetCVar = setCVar
 -- the client's again. A CVar we never wrote is left alone.
 function NP.ReleaseCVar(name)
     local saved = held()
-    local was = saved[name]
+    local was = saved:Get(name)
     if was == nil then return end
     pcall(C_CVar.SetCVar, name, was)
-    saved[name] = nil
+    saved:Set(name, nil)
 end
 
 local function applyCVars()
@@ -436,9 +436,9 @@ local function applyCVars()
     if Enum.NamePlateStackType and getCVar("nameplateStackingTypes") ~= nil then
         local bit = Enum.NamePlateStackType.Enemy
         local saved = held()
-        if saved[STACKING] == nil and C_CVar.GetCVarBitfield then
+        if saved:Get(STACKING) == nil and C_CVar.GetCVarBitfield then
             local ok, was = pcall(C_CVar.GetCVarBitfield, "nameplateStackingTypes", bit)
-            if ok then saved[STACKING] = was and true or false end
+            if ok then saved:Set(STACKING, was and true or false) end
         end
         pcall(C_CVar.SetCVarBitfield, "nameplateStackingTypes", bit, M.db.stackingEnabled and true or false)
     end
@@ -447,14 +447,16 @@ end
 local function restoreCVars()
     if M.db.hideEnemyPlatesOOC then pcall(C_CVar.SetCVar, "nameplateShowEnemies", "1") end
     local saved = held()
-    if saved[STACKING] ~= nil and Enum.NamePlateStackType then
-        pcall(C_CVar.SetCVarBitfield, "nameplateStackingTypes", Enum.NamePlateStackType.Enemy, saved[STACKING])
+    for name, value in pairs(saved:All()) do
+        if name ~= STACKING then
+            pcall(C_CVar.SetCVar, name, value)
+        elseif Enum.NamePlateStackType then
+            pcall(C_CVar.SetCVarBitfield, STACKING, Enum.NamePlateStackType.Enemy, value)
+        end
     end
-    saved[STACKING] = nil
-    for name, value in pairs(saved) do pcall(C_CVar.SetCVar, name, value) end
-    wipe(saved)
+    saved:Clear()
 end
-ns.OwnsCVars("nameplates", "nameplates", restoreCVars)
+ns.OwnsCVars("nameplates", function() return M.active end, restoreCVars)
 
 function NP.ApplyCVars()
     ns:RunOutOfCombatOnce("np-cvars", applyCVars)

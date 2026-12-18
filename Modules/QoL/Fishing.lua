@@ -271,22 +271,22 @@ end
 
 local function restoreCVars()
     local keep = ns.HeldCVars("fishing", db())
-    if not next(keep) then return end
+    if not next(keep:All()) then return end
     if InCombatLockdown() then
         ns:RunOutOfCombatOnce("qol_fishing_cvars", restoreCVars)
         return
     end
-    for k, v in pairs(keep) do C_CVar.SetCVar(k, v) end
-    wipe(keep)
+    for k, v in pairs(keep:All()) do C_CVar.SetCVar(k, v) end
+    keep:Clear()
 end
-ns.OwnsCVars("fishing", "qol", restoreCVars)
+ns.OwnsCVars("fishing", function() return QoL.mod.active and db().enabled end, restoreCVars)
 
 local function setGroup(keep, list, only)
     for k, v in pairs(list) do
         if not only or k == only then
             local cur = C_CVar.GetCVar(k)
             if cur ~= nil then
-                if keep[k] == nil then keep[k] = cur end
+                if keep:Get(k) == nil then keep:Set(k, cur) end
                 C_CVar.SetCVar(k, v)
             end
         end

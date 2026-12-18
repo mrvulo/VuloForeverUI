@@ -11,7 +11,7 @@
 -- not readable either. What the client does offer is soft interact: its
 -- CVars pick the interactable object in front of you and mark it with an icon.
 -- This part only sets those CVars, and only while the character knows a
--- gathering profession. The player's own values are kept for the whole account
+-- gathering profession. The player's own values are kept
 -- (ns.HeldCVars "gathering") and come back when the switch goes off,
 -- the profession is unlearned or the module is disabled.
 --
@@ -76,8 +76,8 @@ function Prof.KnowsHerbalism() return knows(HERBALISM) end
 function Prof.KnowsMining() return knows(MINING) end
 
 local function giveBack(k, v, fk)
-    if fk[k] ~= nil then
-        fk[k] = v                                       -- fishing puts it back when it ends
+    if fk:Get(k) ~= nil then
+        fk:Set(k, v)                                      -- fishing puts it back when it ends
     elseif not same(C_CVar.GetCVar(k), v) then
         C_CVar.SetCVar(k, v)
     end
@@ -88,15 +88,15 @@ local function setOn()
     local fk = fishKeep()
     local w = wanted()
     -- a value no longer wanted (the sparkle switched off) goes back on its own
-    for k, v in pairs(keep) do
-        if w[k] == nil then giveBack(k, v, fk); keep[k] = nil end
+    for k, v in pairs(keep:All()) do
+        if w[k] == nil then giveBack(k, v, fk); keep:Set(k, nil) end
     end
     for k, v in pairs(w) do
         local cur = C_CVar.GetCVar(k)
         if cur ~= nil then
-            if keep[k] == nil then keep[k] = fk[k] or cur end
+            if keep:Get(k) == nil then keep:Set(k, fk:Get(k) or cur) end
             if not same(cur, v) then C_CVar.SetCVar(k, v) end
-            if fk[k] ~= nil then fk[k] = v end   -- fishing's end leaves ours
+            if fk:Get(k) ~= nil then fk:Set(k, v) end   -- fishing's end leaves ours
         end
     end
 end
@@ -104,10 +104,10 @@ end
 local function restore()
     local keep = held()
     local fk = fishKeep()
-    for k, v in pairs(keep) do giveBack(k, v, fk) end
-    wipe(keep)
+    for k, v in pairs(keep:All()) do giveBack(k, v, fk) end
+    keep:Clear()
 end
-ns.OwnsCVars("gathering", "qol", restore)
+ns.OwnsCVars("gathering", function() return QoL.mod.active end, restore)
 
 local registered
 

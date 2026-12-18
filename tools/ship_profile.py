@@ -45,6 +45,11 @@ SKIP = {
     ("modules", "bags", "sortRefused"),             # what the sort learned it may not move
     ("modules", "damagemeter", "bookmarks"),        # a list
     ("modules", "damagemeter", "classicSeeded"),    # one-time migration marker
+    # the player's own client values from before ns.HeldCVars; per-character ones stay there
+    ("modules", "nameplates", "savedCVars"),
+    ("modules", "nameplates", "savedStacking"),
+    ("modules", "qol", "fishing", "savedCVars"),
+    ("modules", "qol", "professions", "savedCVars"),
 }
 SKIP_KEYS = {"seeded", "_filled"}                    # state markers wherever they sit
 MODULES_OFF = ["cooldownmanager"]                    # every other module ships on

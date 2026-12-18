@@ -20,8 +20,7 @@ local TEXT_SLOTS = { "Top", "Right", "Left", "Center" }
 -- db.textSlots.Top.element = "enemyName"); putting something into a slot sends whoever
 -- sat there to "none". Names evict names: a plate shows its name once.
 -- ---------------------------------------------------------------------------
-local NAME_FAMILY = { enemyName = true, levelName = true, nameLevel = true }
-NP.NAME_FAMILY = NAME_FAMILY
+local NAME_FAMILY = NP.NAME_FAMILY
 -- Icons and aura rows share the six slots and the one rule: assigning an
 -- element to a slot sends whoever sat there to "none".
 local ICON_KEYS = {

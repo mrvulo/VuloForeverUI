@@ -194,6 +194,11 @@ function ns:MoverSetScale(mover, s)
         db.x, db.y = (db.x or 0) * old / s, (db.y or 0) * old / s
     end
     db.scale = s
+    -- before the place: a docked window's link is worked out at this scale
+    if mover.opts.scalable and mover.target then
+        mover.target:SetScale(s)
+        ns.RefreshPixels()
+    end
     ns:ApplyMover(mover)
 end
 

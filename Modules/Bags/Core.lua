@@ -541,7 +541,11 @@ function Bags.HookBlizzard()
     if type(_G.OpenAllBags) == "function" then
         hooksecurefunc("OpenAllBags", function(frame)
             request("open")
-            if queued and frame and not wasShown then openedBy = frame end
+            if not (queued and frame) then return end
+            -- With separate bags the client opens them one by one through its
+            -- toggles; a window asking for the bags never means "close".
+            wantToggle = nil
+            if not wasShown then openedBy = frame end
         end)
         installed = installed + 1
     end

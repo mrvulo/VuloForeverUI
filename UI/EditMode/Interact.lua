@@ -110,10 +110,24 @@ function ns:EndGroupDrag(sdx, sdy)
     end
 end
 
+-- Docked, directly or through others, to a window that moves with the group
+-- anyway: that one carries it along.
+local function carried(m)
+    local key, seen = m.key, {}
+    while key and not seen[key] do
+        seen[key] = true
+        local link = ns:GetMoverLink(key)
+        key = type(link) == "table" and link.to or nil
+        local parent = key and ns:GetMoverByKey(key)
+        if parent and ns:IsSelected(parent) then return true end
+    end
+    return false
+end
+
 function ns:NudgeGroupFollowers(leader, dx, dy)
     if #ns._selection <= 1 or not ns:IsSelected(leader) then return end
     for _, m in ipairs(ns._selection) do
-        if m ~= leader and m.opts and m.opts.db then
+        if m ~= leader and m.opts and m.opts.db and not carried(m) then
             -- a real move, so a docked window keeps it (its link is measured
             -- anew) instead of being put back by its link
             ns:MoverSetCenter(m, (m.opts.db.x or 0) + dx, (m.opts.db.y or 0) + dy)

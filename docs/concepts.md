@@ -79,7 +79,7 @@ These apply to every visible change, in every module.
 | Modules are enabled at `ADDON_LOADED`, where the character's state is not there yet: `GetMoney()` answers 0. Read the purse from `PLAYER_LOGIN` on (`ns.isInitialised`), and write a reference value at `PLAYER_ENTERING_WORLD`. | The day's balance showed the whole purse (session started on 0), and a character that logged in without moving a coin was listed with nothing (2026-11-16). | `Modules/QoL/Gold.lua` `money()`, `Bags.Gold.Record` |
 | After `PLAYER_LOGOUT` the profile tables have no defaults left (they are stripped for saving), but the client still fires events (`NAME_PLATE_UNIT_REMOVED`). Nothing of ours may run after that point. | A handler that read `db.borderColor` threw on every logout and reload (19 entries in the return channel, 2026-11-05..09). | `Core/Database/Storage.lua` silences the dispatcher before the strip |
 | A client function that takes one of OUR frames writes and reads plain fields on it (`count`, `hasStackSplit`, its ID). Never keep a widget under such a name, and before a pooled row gets another ID, close what still points at it (the amount popup). | Merchant search: every purchase crashed, then "Okay" could buy the item scrolled into the row, 2026-12-18. | — |
-| Client CVars are account-wide, our profiles belong to a class. The player's own value is kept with `ns.HeldCVars` (account table), never in the profile. | Gathering icon, fishing, nameplates: the next character kept OUR values as the player's, 2026-12-18. | — |
+| A client CVar belongs to the account or to the character, our profiles to a class. The player's own value is kept with `ns.HeldCVars` (it asks the client which of the two and stores it there), never in the profile. | Gathering icon, fishing, nameplates: the next character kept OUR values as the player's, 2026-12-18. | — |
 | `GetActionInfo` on a macro that shows a spell returns the SPELL's id (third return `"spell"`), not the macro's number. Use `ns.ActionContent(slot)`; the macro's name is `C_ActionBar.GetActionText(slot)`. | Bar setups saved such macros as empty and cleared the button on load, 2026-12-18. | — |
 | A position set to `nil` is filled again from the shipped profile at the next login. Where `Shipped.lua` has a place, "back to the client's" is stored as `false`. | "Reset this frame" on the player and target frame did not last, 2026-12-18. | — |
 | `PLAYER_LOGOUT` never reaches a handler of `ns:RegisterEvent`: the dispatcher is silenced first. Use `ns.OnLogout(fn)`. | Gold check did not save the own counters, 2026-12-18. | — |
@@ -757,7 +757,7 @@ scaled together as one mover (`classes_priest`).
   it at the next step: equip pole -> lure (target-slot 16) -> cast Fishing by
   name. While the Fishing channel runs, every bound key is overridden to
   INTERACTTARGET and soft interact is on for objects (the bobber). The
-  player's CVars are kept account-wide (`ns.HeldCVars`), restored out of combat,
+  player's CVars are kept with `ns.HeldCVars`, restored out of combat,
   also after a reload. PLAYER_REGEN_DISABLED clears every override. Double
   right-click: a second secure button with `useOnKeyDown = false` (the
   override is set on the second mouse-down, so only the release reaches it),
@@ -801,9 +801,9 @@ scaled together as one mover (`classes_priest`).
   objects, range from the slider; never SoftTargetInteractArc, which other
   addons manage, player's call 2026-12-12) while the character knows
   Mining (186) or Herbalism (182), re-checked on SKILL_LINES_CHANGED. The
-  player's values are kept in `ns.HeldCVars("gathering")`: in the ACCOUNT's
-  table, as for fishing and the nameplates, because CVars are account-wide and
-  profiles belong to a class (2026-12-18: the next character took our values
+  player's values are kept in `ns.HeldCVars("gathering")`: where
+  the client keeps the CVar itself (account or character), as for fishing and
+  the nameplates, never in the profile, which belongs to a class (2026-12-18: the next character took our values
   for the player's own). A character with the module off gives them back at
   login. Fishing sets some of
   the same CVars: whichever part holds a kept value, the other writes through

@@ -306,29 +306,77 @@ function ns.CarriedBags()
 end
 
 -- The player's own values of client CVars we write, kept to be handed back.
--- The client's CVars are account-wide while a profile belongs to a class, so
--- they are kept in the account's table: kept per profile, the next character
--- took OUR values for the player's, and one without the feature never gave
--- them back. `old` is the profile table that held them (savedCVars) before.
-function ns.HeldCVars(key, old)
-    local g = ns.db.global
-    if type(g.heldCVars) ~= "table" then g.heldCVars = {} end
-    local held = g.heldCVars
-    if old and type(old.savedCVars) == "table" then
-        if not held[key] and next(old.savedCVars) then held[key] = old.savedCVars end
-        old.savedCVars = nil
-    end
-    if type(held[key]) ~= "table" then held[key] = {} end
-    return held[key]
+-- A profile is the wrong place for them: it belongs to a class, the CVar to the
+-- account or to the character, and the next character took OUR values for the
+-- player's. So each value is kept where the client keeps the CVar itself: the
+-- account's table, or the character's for those the client stores per character.
+--
+-- local kept = ns.HeldCVars("fishing", db)     db = the profile table that held
+--     them before (savedCVars); what it still has is taken over
+-- kept:Get(name)  kept:Set(name, value|nil)  kept:All() -> a copy  kept:Clear()
+local function perCharacter(name)
+    local ok, _, _, _, character = pcall(C_CVar.GetCVarInfo, name)
+    return ok and character == true
 end
 
--- A module switched off on this character never runs, so what it left changed
--- on another one is handed back here, at login.
+local Held = {}
+Held.__index = Held
+
+function Held:Store(character)
+    local root = character and VuloForeverUICharDB or ns.db.global
+    if type(root.heldCVars) ~= "table" then root.heldCVars = {} end
+    if type(root.heldCVars[self.key]) ~= "table" then root.heldCVars[self.key] = {} end
+    return root.heldCVars[self.key]
+end
+function Held:Get(name) return self:Store(perCharacter(name))[name] end
+function Held:Set(name, value) self:Store(perCharacter(name))[name] = value end
+function Held:All()
+    local out = {}
+    for _, character in ipairs({ false, true }) do
+        for k, v in pairs(self:Store(character)) do out[k] = v end
+    end
+    return out
+end
+function Held:Clear()
+    wipe(self:Store(false))
+    wipe(self:Store(true))
+end
+
+-- The per-character values stay behind in the profile, for the other characters
+-- that share it; each takes them over once.
+function Held:TakeOver(old)
+    local saved = old and old.savedCVars
+    if type(saved) ~= "table" then return end
+    local c = VuloForeverUICharDB
+    if type(c.heldTaken) ~= "table" then c.heldTaken = {} end
+    for name, value in pairs(saved) do
+        local character = perCharacter(name)
+        if not (character and c.heldTaken[self.key]) and self:Get(name) == nil then self:Set(name, value) end
+        if not character then saved[name] = nil end
+    end
+    c.heldTaken[self.key] = true
+    if not next(saved) then old.savedCVars = nil end
+end
+
+local heldObjects = {}
+function ns.HeldCVars(key, old)
+    local o = heldObjects[key]
+    if not o then
+        o = setmetatable({ key = key }, Held)
+        heldObjects[key] = o
+    end
+    o:TakeOver(old)
+    return o
+end
+
+-- A part switched off on this character never runs, so what it left changed on
+-- another one is handed back here, at login. isOn() = the part looks after its
+-- values itself.
 local cvarOwners = {}
-function ns.OwnsCVars(key, module, restore) cvarOwners[key] = { module = module, restore = restore } end
+function ns.OwnsCVars(key, isOn, restore) cvarOwners[key] = { isOn = isOn, restore = restore } end
 function ns.RestoreOrphanCVars()
     for key, o in pairs(cvarOwners) do
-        if not ns:IsModuleEnabled(o.module) and next(ns.HeldCVars(key)) then
+        if not o.isOn() and next(ns.HeldCVars(key):All()) then
             ns:RunOutOfCombatOnce("orphan-cvars-" .. key, o.restore)
         end
     end

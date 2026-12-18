@@ -223,7 +223,8 @@ function Colors.Apply(plate)
 end
 
 -- Name colour: the slot's own colour, or hostile/neutral by reaction.
-local NAME_FAMILY = NP.NAME_FAMILY
+local NAME_FAMILY = { enemyName = true, levelName = true, nameLevel = true }
+NP.NAME_FAMILY = NAME_FAMILY
 
 function Colors.Name(plate)
     local db = NP.db()

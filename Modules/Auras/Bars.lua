@@ -301,7 +301,9 @@ local function moverChanged(key)
         -- no home measured yet: the first build is still putting it together
         local home = homeOf[key]
         if home and pos.x then
-            pos.moved = (math.abs(pos.x - home[1]) > 1 or math.abs((pos.y or 0) - home[2]) > 1) or nil
+            -- in screen units: at another scale the same place has other numbers
+            local s = ns:GetScaleRatio(h.holder)
+            pos.moved = (math.abs(pos.x * s - home[1]) > 1 or math.abs((pos.y or 0) * s - home[2]) > 1) or nil
         end
     end
     -- a block under this one may have to follow it
@@ -335,7 +337,8 @@ local function placeHomes()
             local cx, cy = ns:GetCenterOffsets(h.holder)
             if cx then
                 h.pos.x, h.pos.y = cx, cy
-                homeOf[key] = { cx, cy }
+                local s = ns:GetScaleRatio(h.holder)
+                homeOf[key] = { cx * s, cy * s }
             end
             ns:ApplyMover(h.mover)
         end
