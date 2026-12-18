@@ -1,41 +1,56 @@
-## 0.32.0
+## 0.32.1
 
-**New**
+A full check of the whole addon: about fifty bugs fixed.
 
-- **Bags** — honor in the bag header, with your faction's icon, as soon as one
-  of your characters has any. Can be turned off under Bags → Extras.
-- **Bags** — hover the honor or a currency in the bag header to see how much
-  each of your characters has, with the total. A character shows up once it
-  has logged in with this version.
-- **Bags** — the upgrade arrow rates gear for shadow priests: spell power,
-  shadow damage, hit, crit and more, weighted for your level. It does so by
-  itself while most of your talent points are in Shadow; the new list "Rate
-  gear for Shadow" sets it to always or off.
+**Please save your bar setups again before you load one.** Setups saved with an
+older version can be missing macros, and loading them clears those buttons.
 
 **Changed**
 
-- **Unit Frames** — the buffs you can dispel on an enemy target glow in the
-  color of their type, magic blue and enrage red, and are larger than the
-  rest. Size and colors under Unit Frames → Target buffs.
-- **Unit Frames** — only buffs your own character can take off glow, no longer
-  those someone else in your group could. Warriors with Shield Slam and a
-  shield are included. The "only dispellable" filter of the nameplates follows
-  the same rule.
-- **Damage Meter** — the combat clock counts exactly your own time in combat,
-  from entering to leaving it, and keeps counting after a reload.
+- **Bar Setups** — a setup now includes action bars 6 to 8. Older setups leave
+  those bars as they are.
+- **Bags** — bags you opened yourself stay open when you leave a merchant or a
+  mailbox. Bags the merchant opened still close with it.
+- **Cooldown Manager** — items and trinkets show their countdown, dim while on
+  cooldown and can glow when ready, like spells.
+- **Minimap** — "Middle click opens the menu" opens the addon's menu. Before,
+  it hid the game's micro menu.
 
 **Fixed**
 
-- **Unit Frames** — the buffs on an enemy target stay right below the debuffs
-  and move with them, instead of lying across them.
-- **Unit Frames** — Classic look: the combo points sit on the ring of the
-  target's portrait.
-- **Auras** — weapon oils and poisons keep their remaining time after dying
-  and after a reload.
-- **Bags** — the upgrade arrow compares wands and other ranged weapons with
-  your ranged slot instead of your main hand.
-- **Damage Meter** — values per second below 1 are rounded in combat too.
-- **Reminders** — Omen of Clarity is gone from the druid list: it is passive
-  in Forever, so the reminder never went away.
-- **Quality of Life** — the gathering icon no longer changes a game setting
-  that other addons manage, which led to conflict messages in chat.
+- **Bar Setups** — macros that show a spell are saved and stay on their
+  buttons when a setup is loaded.
+- **Skins** — merchant search: buying from the list works, the merchant's own
+  items no longer shine through it, and scrolling with the amount window open
+  can no longer buy the wrong item.
+- **Bags** — the "bags full" helper starts at your cheapest item again for
+  every loot, and "Merge duplicate items" no longer hides stacks when you look
+  at a single bag.
+- **Bags** — the list of enabled categories shows what is really switched on,
+  and resetting the bank position works at once.
+- **Quality of Life, Nameplates** — the gathering icon, fishing and the
+  nameplates give your own game settings back on characters that do not use
+  them.
+- **Quality of Life** — no combat message anymore when only the crosshair is
+  on, one junk item the merchant refuses no longer stops the rest, and
+  containers looted in a fight open after it.
+- **Cooldown Manager** — the ready sound follows the spell's own cooldown, not
+  the global one. Bars stay faded out of combat, icons keep their place in a
+  fight, and deleted bars are gone from Edit Mode.
+- **Damage Meter** — bar height and spacing apply at once, an overall window
+  shows the overall time after a fight, and resetting the data no longer
+  leaves a window on an empty fight.
+- **Unit Frames** — Standard look: the class color on the target's health bar
+  stays when you change targets.
+- **Unit Frames** — "Reset this frame" on the game's own frames lasts after
+  logging out.
+- **Nameplates** — hiding the name while casting works wherever the name sits,
+  and auras moved to another slot get the right size at once.
+- **Resource Bars** — the cast bar stays up while you channel and another
+  spell fails, the swing timers show when your target is out of reach, and
+  each DoT bar keeps its color.
+- **Classes** — priest: a shield on someone else no longer counts as yours.
+- **Chat** — you can scroll up through all restored lines of the last session.
+- **Edit Mode** — the opacity of the minimap, the quest tracker and the game's
+  unit frames is kept after a reload, and changing a window's scale no longer
+  moves it.
