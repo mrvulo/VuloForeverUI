@@ -1,0 +1,39 @@
+# Posts the version's notes from CHANGELOG.md to Discord once the Release
+# workflow of a v* tag has succeeded.
+#
+# Repository secrets:
+#   DISCORD_CHANGELOG_WEBHOOK   the channel's webhook URL (without it: skipped)
+#   DISCORD_UPDATES_ROLE_ID     id of a role to ping (optional)
+#
+# A release made with GITHUB_TOKEN starts no `release` workflow, hence
+# workflow_run.
+name: Discord Changelog
+
+on:
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
+  workflow_dispatch: {}    # posts the newest version of CHANGELOG.md
+
+permissions:
+  contents: read
+
+jobs:
+  discord:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       startsWith(github.event.workflow_run.head_branch, 'v'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Post the changelog
+        env:
+          NAME: VuloForeverUI
+          TAG: ${{ github.event.workflow_run.head_branch }}
+          WEBHOOK: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK }}
+          ROLE_ID: ${{ secrets.DISCORD_UPDATES_ROLE_ID }}
+        run: node .github/scripts/discord-changelog.cjs
