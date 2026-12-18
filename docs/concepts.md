@@ -534,8 +534,10 @@ scaled together as one mover (`classes_priest`).
   A row's OnLeave/OnHide clears `MerchantFrame.itemHover` as the client's
   cell does, or the window's OnUpdate keeps the buy cursor. Rows carry the fields the client's merchant
   update writes on its cells (`price`, `extendedCost`,
-  `showNonrefundablePrompt`, `link`, `texture`, `name`, `hasItem`, ID = merchant
-  index) and call the client's `MerchantItemButton_*` functions, so buying,
+  `showNonrefundablePrompt`, `link`, `texture`, `name`, `hasItem`, `count` =
+  stack size as a NUMBER, ID = merchant index; a FontString under `count`
+  crashed every purchase on Forever, where nearly every item is
+  non-refundable and goes through the client's confirmation, 2026-12-18) and call the client's `MerchantItemButton_*` functions, so buying,
   confirmations and links are the client's. `vfMerchantRow` lets StackSplit
   treat a row like a cell. Those client functions write `MerchantFrame.
   extendedCost`/`highPrice`/`itemHover` from our rows: nothing protected reads

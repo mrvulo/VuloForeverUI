@@ -14,7 +14,7 @@
 --
 -- A row buys exactly like a cell of the client: it carries the same fields
 -- (`price`, `extendedCost`, `showNonrefundablePrompt`, `link`, `texture`,
--- `name`, `hasItem`) and its ID is the merchant index, and its scripts call
+-- `name`, `hasItem`, `count` = stack size) and its ID is the merchant index, and its scripts call
 -- the client's own MerchantItemButton_* functions. Right-click buys, Shift
 -- opens the amount popup, a modified click links, and the confirmations for
 -- expensive or non-refundable items are the client's. None of it is
@@ -166,7 +166,8 @@ local function fillRow(row, index)
 
     row.icon:SetTexture(info.texture)
     row.icon:SetDesaturated(info.numAvailable == 0)
-    row.count:SetText((info.stackCount or 1) > 1 and info.stackCount or "")
+    row.count = info.stackCount or 1     -- a number, as SetItemButtonCount leaves it on a cell
+    row.stackText:SetText(row.count > 1 and row.count or "")
     row.label:SetText(info.name or "")
     row.label:SetTextColor(nameColour(index, info, link))
     row.cost:SetText(costText(index, info, canAfford))
@@ -200,8 +201,10 @@ local function makeRow(i)
     row.icon:SetSize(ROW_H - 4, ROW_H - 4)
     row.icon:SetPoint("LEFT", row, "LEFT", 2, 0)
     row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-    row.count = row:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
-    row.count:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", 0, 1)
+    -- Not `count`: the client's purchase confirmation reads `button.count` as
+    -- the stack size, a number (MerchantFrame_ConfirmExtendedItemCost).
+    row.stackText = row:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+    row.stackText:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", 0, 1)
 
     row.stock = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     row.stock:SetPoint("TOPRIGHT", row, "TOPRIGHT", -4, -3)

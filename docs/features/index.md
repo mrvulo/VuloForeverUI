@@ -651,6 +651,7 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Kein Treffer: „Kein Gegenstand dieses Händlers passt.“ Rot sind wie in den Zellen Dinge, die du nicht benutzen kannst, und mit F-61 auch, was du schon hast.
 - Kauf und Verkauf laufen auch im Kampf ohne „Aktion blockiert“-Meldung.
 - **Wenn** die Trefferliste offen ist, **dann** scheint von den Zellen und Seitenknöpfen des Händlers nichts durch; leerst du das Feld, sind sie wieder voll zu sehen.
+- **Wenn** du einen Treffer wie „Schmiedehammer“ rechtsklickst oder ihn mit Linksklick in die Tasche ziehst, **dann** wird er gekauft (ggf. nach derselben Rückfrage wie aus der Zelle), ohne Lua-Fehler.
 - **Wenn** du mit der Maus von einem Treffer weggehst, **dann** wird der Mauszeiger wieder normal und behält nicht das Kauf- oder Lupensymbol.
 
 ### F-108 Schadensmesser: neues Fenster an freiem Platz
