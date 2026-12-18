@@ -505,6 +505,11 @@ function DM.ViewDuration(W)
         if plain(d) and type(d) == "number" then return d end
         return GetTime() - DM.combatStart
     end
+    -- The pinned value is the last fight's; "overall" spans all of them.
+    if W.session == DM.S.Overall then
+        local d = C_DamageMeter and C_DamageMeter.GetSessionDurationSeconds and C_DamageMeter.GetSessionDurationSeconds(W.session)
+        if plain(d) and type(d) == "number" then return d end
+    end
     return DM.frozenDur
 end
 
@@ -634,6 +639,9 @@ local function combatEnded()
     DM.RefreshAll()
     -- the ticker path ends here too, after the regen handler already ran
     DM.UpdateVisibilityAll()
+    -- This fight is told. Left standing, a loading screen later on measured
+    -- the minutes since its start and showed them as its length.
+    DM.combatStart = 0
 end
 
 local function tick()
@@ -672,7 +680,16 @@ function DM.ResetData()
     if C_DamageMeter and C_DamageMeter.ResetAllCombatSessions then
         C_DamageMeter.ResetAllCombatSessions()
     end
+    DM.OnDataReset()
+end
+
+-- The past segments are gone: a window still on one would stay empty.
+function DM.OnDataReset()
     DM.frozenDur = 0
+    DM.ForEach(function(W)
+        W.sessionID = nil
+        W.CloseSource()
+    end)
     DM.RefreshAll()
 end
 
@@ -817,6 +834,7 @@ function mod:OnEnable()
         elseif groupInCombat() then
             DM.needsFinal = true
             DM.regenAt = GetTime()
+            if DM.combatStart == 0 then DM.combatStart = DM.regenAt end
             startTicker()
         else
             freeze()
@@ -860,10 +878,7 @@ function mod:OnEnable()
 
     self:RegisterEvent("DAMAGE_METER_COMBAT_SESSION_UPDATED", debouncedRefresh)
     self:RegisterEvent("DAMAGE_METER_CURRENT_SESSION_UPDATED", debouncedRefresh)
-    self:RegisterEvent("DAMAGE_METER_RESET", function()
-        DM.frozenDur = 0
-        DM.RefreshAll()
-    end)
+    self:RegisterEvent("DAMAGE_METER_RESET", DM.OnDataReset)
 
     self:RegisterEvent("ZONE_CHANGED_NEW_AREA", function() DM.UpdateVisibilityAll() end)
     self:RegisterEvent("GROUP_ROSTER_UPDATE", function() DM.UpdateVisibilityAll() end)

@@ -262,7 +262,8 @@ end
 
 -- ---------------------------------------------------------------- shared row --
 
-local function makeEntryRow(parent, onSpellTooltip)
+-- onClick: what a click on the row does; without it the row is hover only.
+local function makeEntryRow(parent, onClick)
     local bar = {}
     local row = CreateFrame("Button", nil, parent)
     row:SetHeight(18)
@@ -303,7 +304,10 @@ local function makeEntryRow(parent, onSpellTooltip)
         GameTooltip:Show()
     end)
     row:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    if onSpellTooltip then row:SetScript("OnClick", onSpellTooltip) end
+    if onClick then
+        row:RegisterForClicks("AnyUp")
+        row:SetScript("OnClick", onClick)
+    end
     return bar
 end
 
@@ -431,7 +435,10 @@ function DM.AttachBreakdown(W)
         for i = 1, math.max(n, #rows) do
             local bar = rows[i]
             if i <= n then
-                if not bar then bar = makeEntryRow(child); rows[i] = bar end
+                if not bar then
+                    bar = makeEntryRow(child, function() W.CloseSource() end)
+                    rows[i] = bar
+                end
                 bar.row:ClearAllPoints()
                 bar.row:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -((i - 1) * (h + 1)))
                 bar.row:SetPoint("TOPRIGHT", child, "TOPRIGHT", 0, -((i - 1) * (h + 1)))

@@ -225,7 +225,7 @@ end
 function Timer.UpdateVisibility()
     if not frame then return end
     local t = tdb()
-    if not t.enabled then frame:Hide(); stopDecimalTicker(); return end
+    if not (t.enabled and DM.mod.active) then frame:Hide(); stopDecimalTicker(); return end
     if previewing or DM.optionsOpen or ns:IsEditModeActive() then
         frame:Show(); Timer.Update(); return
     end

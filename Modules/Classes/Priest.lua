@@ -353,9 +353,24 @@ local function scan()
     end
 end
 
+-- Whom a shield is for is only said when the cast is sent; the success names
+-- the spell alone. A name the client will not give, or none, counts as you --
+-- and so does a hostile target, which a helpful spell never lands on.
+local function onSent(target, spellID)
+    local id = readNumber(spellID)
+    if not (id and PWS[id]) then return end
+    P.shieldOther = false
+    if not ns.CanRead(target) or type(target) ~= "string" or target == "" then return end
+    if target == UnitName("player") then return end
+    local hostile = UnitCanAttack("player", "target")
+    if ns.CanRead(hostile) and hostile then return end
+    P.shieldOther = true
+end
+
 local function onCast(spellID)
     local id = readNumber(spellID)
     if not id then return end
+    if PWS[id] and P.shieldOther then return end
     local now = GetTime()
     if INNER_FIRE[id] then
         P.fireCharges, P.fireEnds, P.fireCastAt = IF_CHARGES, now + IF_DURATION, now
@@ -475,11 +490,12 @@ end
 -- ---------------------------------------------------------------- module --
 
 local EVENTS = {
-    "UNIT_AURA", "UNIT_SPELLCAST_SUCCEEDED", "UNIT_COMBAT",
+    "UNIT_AURA", "UNIT_SPELLCAST_SENT", "UNIT_SPELLCAST_SUCCEEDED", "UNIT_COMBAT",
 }
 
 local function onEvent(_, event, unit, a1, a2, a3, a4)
     if event == "UNIT_AURA" then scan()
+    elseif event == "UNIT_SPELLCAST_SENT" then onSent(a1, a3)
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" then onCast(a2)
     elseif event == "UNIT_COMBAT" then onHit(a1, a2, a3, a4)
     elseif event == "PLAYER_REGEN_DISABLED" then P.mayBeUsed = true

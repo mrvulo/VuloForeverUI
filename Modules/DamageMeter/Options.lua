@@ -397,7 +397,7 @@ local hooked = false
 local function enterPreview()
     DM.optionsOpen = true
     DM.UpdateVisibilityAll()
-    if DM.db().timer.enabled then DM.Timer.ShowPreview() end
+    if DM.mod.active and DM.db().timer.enabled then DM.Timer.ShowPreview() end
     if not hooked then
         hooked = true
         hooksecurefunc(UI, "ShowModulePage", function(_, key)

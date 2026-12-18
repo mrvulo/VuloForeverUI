@@ -133,7 +133,8 @@ function P.AttachLayout(W, ui)
     -- The header buttons hide until the header is hovered, when asked to.
     function W.HoverIcons(over)
         if not DM.db().hdrMouseoverIcons then return end
-        for _, b in pairs(W.buttons) do b:SetShown(over) end
+        local noReset = DM.db().hideResetButton
+        for key, b in pairs(W.buttons) do b:SetShown(over and not (noReset and key == "reset")) end
         W.FitTitle()
     end
 

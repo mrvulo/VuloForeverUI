@@ -45,7 +45,12 @@ local function library()
     return g.vulslotProfiles
 end
 
-local MAX_SLOTS = 120
+-- Bars 1 to 5 and the stance pages are slots 1 to 120, bars 6 to 8 are 145 to
+-- 180. Between them lie the bars of vehicles and possession, not the player's.
+-- A setup says how far it reaches (`slots`); one from before bars 6 to 8 were
+-- saved says nothing and leaves them as they are.
+local MAX_SLOTS, OLD_MAX_SLOTS = 180, 120
+local function ownSlot(slot) return slot <= 120 or slot >= 145 end
 
 -- The client's caps; the macro UI's globals for them do not exist here.
 local function accountMacroCap() return 120 end
@@ -69,15 +74,24 @@ local function spellName(id)
     return info and info.name or nil
 end
 
+-- The name of the macro in a slot. GetActionInfo hands out the spell's id while
+-- the macro shows one, so its number cannot be looked up from there.
+local function macroNameIn(slot)
+    local name = C_ActionBar.GetActionText(slot)
+    return type(name) == "string" and name ~= "" and name or nil
+end
+
 local function snapshotActions()
     local out = {}
     for slot = 1, MAX_SLOTS do
         local t, id = GetActionInfo(slot)
+        if not ownSlot(slot) then t = nil end
         if t == "spell" and id then
             out[slot] = { type = "spell", id = id, name = spellName(id) }
-        elseif t == "macro" and id then
-            local name = GetMacroInfo(id)
-            if name then out[slot] = { type = "macro", name = name } end
+        elseif t == "macro" then
+            -- without a name there is nothing to find it by: left alone
+            local name = macroNameIn(slot)
+            out[slot] = name and { type = "macro", name = name } or { type = "other" }
         elseif t == "item" and id then
             out[slot] = { type = "item", id = id, name = C_Item.GetItemInfo(id) }
         elseif t then
@@ -137,6 +151,7 @@ local function sanitizeSetup(d)
     local out = { actions = {}, macros = {}, bindings = {} }
 
     if type(d.class) == "string" then out.class = d.class end
+    if d.slots == MAX_SLOTS then out.slots = MAX_SLOTS end
 
     if type(d.actions) == "table" then
         for slot, e in pairs(d.actions) do
@@ -201,6 +216,7 @@ local function saveProfile(name)
     local bindings = snapshotBindings()
     library()[name] = {
         class    = class,
+        slots    = MAX_SLOTS,
         actions  = actions,
         macros   = macros,
         bindings = bindings,
@@ -262,10 +278,7 @@ local function restoreSlot(slot, saved, counts)
     -- Skip when the slot already matches (no flicker, no churn)
     if saved.type == "spell" and curType == "spell" and curId == saved.id then return end
     if saved.type == "item"  and curType == "item"  and curId == saved.id then return end
-    if saved.type == "macro" and curType == "macro" and curId then
-        local curName = GetMacroInfo(curId)
-        if curName == saved.name then return end
-    end
+    if saved.type == "macro" and curType == "macro" and macroNameIn(slot) == saved.name then return end
 
     ClearCursor()
     if saved.type == "spell" then
@@ -360,8 +373,8 @@ local function doLoadProfile(name)
     end
 
     local counts = { placed = 0, cleared = 0, skipped = 0 }
-    for slot = 1, MAX_SLOTS do
-        restoreSlot(slot, p.actions and p.actions[slot], counts)
+    for slot = 1, p.slots or OLD_MAX_SLOTS do
+        if ownSlot(slot) then restoreSlot(slot, p.actions and p.actions[slot], counts) end
     end
 
     if p.bindings and #p.bindings > 0 then
@@ -387,7 +400,7 @@ local function doLoadProfile(name)
     end
 end
 
--- Loading is a write with no way back: 120 slots are set, and every slot the
+-- Loading is a write with no way back: every slot is set, and every slot the
 -- setup does not carry is CLEARED. So it is asked first.
 --
 -- The NAME is remembered, not the table: the list can be imported into or

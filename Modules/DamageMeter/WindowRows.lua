@@ -202,6 +202,7 @@ function P.AttachPaint(W, ui)
 
     function W.UpdateVisibility()
         local d = DM.db()
+        if not DM.mod.active then frame:Hide(); return end
         if ns:IsEditModeActive() or DM.optionsOpen then
             frame:SetAlpha(1); frame:Show(); return
         end
@@ -307,6 +308,7 @@ function DM.StyleRow(W, bar)
     local frame = W.frame
     local barH = ns:PixelSnap(d.barHeight or 18, frame)
     bar.row:SetHeight(barH)
+    bar.slot = nil          -- another height or spacing: W.Paint places it anew
     bar.icon:SetSize(barH, barH)
     bar.fill:SetStatusBarTexture(DM.BarTexture(d.barTexture))
     bar.fill:GetStatusBarTexture():SetAlpha(d.barFillAlpha or 1)

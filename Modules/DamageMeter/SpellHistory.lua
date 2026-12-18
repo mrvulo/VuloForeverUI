@@ -761,6 +761,11 @@ function SH.Refresh()
 end
 
 function SH.UpdateVisibility()
+    if not DM.mod.active then
+        if strip then strip:Hide() end
+        if barWin then barWin:Hide() end
+        return
+    end
     local d = db()
     if strip then
         local show = d.iconEnabled and (forced() or not shouldHide("icon"))
@@ -864,10 +869,13 @@ function SH.Clear()
 end
 
 -- Leaving combat credits every entry the time it spent in a fight, so nothing
--- fades out the instant the fight ends.
+-- fades out the instant the fight ends. That is the whole fight only for what
+-- was cast before it; a cast near its end spent no more time in it than it has
+-- existed.
 function SH.OnCombatEnd(seconds)
+    local now = GetTime()
     for _, e in ipairs(history) do
-        e.combatCredit = (e.combatCredit or 0) + seconds
+        e.combatCredit = (e.combatCredit or 0) + math.min(seconds, now - (e.stamp or 0))
     end
     updateFadeTicker()
 end
