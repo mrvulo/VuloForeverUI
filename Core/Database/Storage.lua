@@ -100,10 +100,15 @@ end
 -- down and says so (NAME_PLATE_UNIT_REMOVED), and a handler that then read
 -- db.borderColor threw on every logout and reload. So the dispatcher goes
 -- quiet first -- nothing of ours has anything left to do after this point.
+-- What still has to be saved runs before that, through ns.OnLogout(fn).
+local lastWords = {}
+function ns.OnLogout(fn) lastWords[#lastWords + 1] = fn end
+
 local logoutFrame = CreateFrame("Frame")
 logoutFrame:RegisterEvent("PLAYER_LOGOUT")
 logoutFrame:SetScript("OnEvent", function()
     if ns.eventFrame then ns.eventFrame:UnregisterAllEvents() end
+    for _, fn in ipairs(lastWords) do pcall(fn) end
     ns:ScrubSavedVariables()
     ns:StripProfileDefaults()
     if ns.UnbindTrinketStore then ns:UnbindTrinketStore() end

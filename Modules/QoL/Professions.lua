@@ -11,8 +11,8 @@
 -- not readable either. What the client does offer is soft interact: its
 -- CVars pick the interactable object in front of you and mark it with an icon.
 -- This part only sets those CVars, and only while the character knows a
--- gathering profession. The player's own values are kept in the saved
--- settings (professions.savedCVars) and come back when the switch goes off,
+-- gathering profession. The player's own values are kept for the whole account
+-- (ns.HeldCVars "gathering") and come back when the switch goes off,
 -- the profession is unlearned or the module is disabled.
 --
 -- Fishing (Fishing.lua) sets some of the same CVars while the line is out and
@@ -29,10 +29,8 @@ QoL.Professions = Prof
 local MINING, HERBALISM = 186, 182        -- skill line IDs
 
 local function db() return QoL.db().professions end
-local function fishKeep()
-    local f = QoL.db().fishing
-    return type(f) == "table" and type(f.savedCVars) == "table" and f.savedCVars or nil
-end
+local function held() return ns.HeldCVars("gathering", db()) end
+local function fishKeep() return ns.HeldCVars("fishing", QoL.db().fishing) end
 
 -- What the icon needs; the range is the player's. The sparkle (NodeSparkle.lua)
 -- adds the object nameplate, kept closed here and opened per herb or ore.
@@ -78,7 +76,7 @@ function Prof.KnowsHerbalism() return knows(HERBALISM) end
 function Prof.KnowsMining() return knows(MINING) end
 
 local function giveBack(k, v, fk)
-    if fk and fk[k] ~= nil then
+    if fk[k] ~= nil then
         fk[k] = v                                       -- fishing puts it back when it ends
     elseif not same(C_CVar.GetCVar(k), v) then
         C_CVar.SetCVar(k, v)
@@ -86,8 +84,7 @@ local function giveBack(k, v, fk)
 end
 
 local function setOn()
-    local keep = db().savedCVars
-    if type(keep) ~= "table" then keep = {}; db().savedCVars = keep end
+    local keep = held()
     local fk = fishKeep()
     local w = wanted()
     -- a value no longer wanted (the sparkle switched off) goes back on its own
@@ -97,20 +94,20 @@ local function setOn()
     for k, v in pairs(w) do
         local cur = C_CVar.GetCVar(k)
         if cur ~= nil then
-            if keep[k] == nil then keep[k] = (fk and fk[k]) or cur end
+            if keep[k] == nil then keep[k] = fk[k] or cur end
             if not same(cur, v) then C_CVar.SetCVar(k, v) end
-            if fk and fk[k] ~= nil then fk[k] = v end   -- fishing's end leaves ours
+            if fk[k] ~= nil then fk[k] = v end   -- fishing's end leaves ours
         end
     end
 end
 
 local function restore()
-    local keep = db().savedCVars
-    if type(keep) ~= "table" or not next(keep) then return end
+    local keep = held()
     local fk = fishKeep()
     for k, v in pairs(keep) do giveBack(k, v, fk) end
-    db().savedCVars = nil
+    wipe(keep)
 end
+ns.OwnsCVars("gathering", "qol", restore)
 
 local registered
 

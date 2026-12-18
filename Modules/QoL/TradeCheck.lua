@@ -1192,6 +1192,7 @@ local function updateWindow()
     fillObs(f.obs, p.done and not p.failed and a.obs or nil)
     -- the left side of an open comparison is this character
     if TC.RenderCompare then TC.RenderCompare() end
+    if TC.RenderHistory then TC.RenderHistory() end
 end
 
 -- ---------------------------------------------------------------- mail --
@@ -2061,8 +2062,11 @@ local EVENTS = {
     UI_INFO_MESSAGE = onInfo,
     MAIL_SHOW = onMailShow,
     PLAYER_ENTERING_WORLD = onEnterWorld,
-    PLAYER_LOGOUT = function() saveOwn() end,
 }
+
+-- Not an event of the table above: the dispatcher is silenced at logout
+-- before its handlers would hear of it (Core/Database/Storage.lua).
+ns.OnLogout(function() if registered then saveOwn() end end)
 
 function TC.Apply()
     local on = QoL.mod.active and (db().tradeCheck or db().mailCheck) and true or false

@@ -752,7 +752,7 @@ scaled together as one mover (`classes_priest`).
   it at the next step: equip pole -> lure (target-slot 16) -> cast Fishing by
   name. While the Fishing channel runs, every bound key is overridden to
   INTERACTTARGET and soft interact is on for objects (the bobber). The
-  player's CVars are kept in `fishing.savedCVars`, restored out of combat,
+  player's CVars are kept account-wide (`ns.HeldCVars`), restored out of combat,
   also after a reload. PLAYER_REGEN_DISABLED clears every override. Double
   right-click: a second secure button with `useOnKeyDown = false` (the
   override is set on the second mouse-down, so only the release reaches it),
@@ -761,7 +761,7 @@ scaled together as one mover (`classes_priest`).
   itself (a small window with an invisible focused edit box takes the next
   key, `SetBinding` + `SaveBindings`, only out of combat; the new key
   replaces the old ones). Auto loot and the sound CVars ride the same keep
-  as the bobber CVars (`fishing.savedCVars`), so they come back with them.
+  as the bobber CVars (`ns.HeldCVars("fishing")`), so they come back with them.
   The weapons the key takes off are kept per character
   (`VuloForeverUICharDB.fishing.weaponsBack`, survives a reload; profiles are
   often shared) and go back on mounting -- equipping is fine out of combat,
@@ -771,7 +771,6 @@ scaled together as one mover (`classes_priest`).
   (`...fishing.capNoticed`). The key capture skips what the client's own key
   bindings skip, puts the old keys back if binding fails, and is parented to
   the options window so closing it ends the capture.
-  `fishing.savedCVars` is SKIP in ship_profile.py.
 - **Wheel as fishing key** (F-80, 2026-11-25): one wheel turn is a burst of
   presses. While a wheel key is bound, PreClick ignores presses of the same
   edge within 0.6 s; while the line is out the button only takes "Recast";
@@ -797,7 +796,11 @@ scaled together as one mover (`classes_priest`).
   objects, range from the slider; never SoftTargetInteractArc, which other
   addons manage, player's call 2026-12-12) while the character knows
   Mining (186) or Herbalism (182), re-checked on SKILL_LINES_CHANGED. The
-  player's values are kept in `professions.savedCVars`. Fishing sets some of
+  player's values are kept in `ns.HeldCVars("gathering")`: in the ACCOUNT's
+  table, as for fishing and the nameplates, because CVars are account-wide and
+  profiles belong to a class (2026-12-18: the next character took our values
+  for the player's own). A character with the module off gives them back at
+  login. Fishing sets some of
   the same CVars: whichever part holds a kept value, the other writes through
   that keep, so neither restores the other's value as the player's own.
 - **Node sparkle** (`NodeSparkle.lua`, `professions.sparkle`, `sparkleColor`):
@@ -808,7 +811,7 @@ scaled together as one mover (`classes_priest`).
   opens `SoftTargetNameplateInteract` and draws on the plate; anything else
   closes it again, so a mailbox or NPC never gets a plate it did not have.
   One node at a time by nature. The two nameplate CVars ride on the gathering
-  icon's keep (`professions.savedCVars`); a value no longer wanted goes back
+  icon's keep; a value no longer wanted goes back
   on its own. Off with a controller connected (the client's gamepad interact
   target got blocked as addon code when we wrote these CVars). Our nameplate
   module never takes a game object's plate (`UnitIsGameObject`).

@@ -27,6 +27,7 @@ initFrame:SetScript("OnEvent", function(_, event, addonName)
         if ns.disabled then return end
         ns.isInitialised = true
         if ns.RestoreFreeMovers then ns:RestoreFreeMovers() end
+        ns.RestoreOrphanCVars()
         if ns.RestoreProfileKeybinds then ns:RestoreProfileKeybinds() end
         ns:Print(L["v%s loaded. /vfui to open."], ns.VERSION)
         -- Running from a folder of another name is a copy; MIT asks for the

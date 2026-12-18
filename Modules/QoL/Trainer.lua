@@ -55,7 +55,7 @@ end
 
 local function refresh()
     if not button then return end
-    if not db().trainAll or isPetTrainer() then button:Hide(); return end
+    if not (QoL.mod.active and db().trainAll) or isPetTrainer() then button:Hide(); return end
     local _, count = learnable()
     button:SetText(count > 0 and L["Train all (%d)"]:format(count) or L["Train all"])
     button:SetEnabled(count > 0 and not buying)

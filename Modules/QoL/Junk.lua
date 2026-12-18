@@ -177,11 +177,15 @@ end
 
 -- ------------------------------------------------------------------ sell --
 
+-- Slots the merchant would not take in one go, until the next visit.
+local refused = {}
+
 local function nextMarked()
     for _, bag in ipairs(carriedBags()) do
         for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
             local info = C_Container.GetContainerItemInfo(bag, slot)
-            if info and J.IsMarked(info.itemID) and not info.hasNoValue and not info.isLocked then
+            if info and J.IsMarked(info.itemID) and not info.hasNoValue and not info.isLocked
+                and not refused[bag * 1000 + slot] then
                 return bag, slot
             end
         end
@@ -207,7 +211,8 @@ local function atMerchant()
 end
 
 -- The same slot offered again and again is an item the merchant answers with
--- a question instead of a sale; it is left alone after a few tries.
+-- a question instead of a sale; after a few tries it is left alone and the
+-- rest goes on.
 local lastKey, tries = nil, 0
 
 local function sellStep()
@@ -218,7 +223,11 @@ local function sellStep()
     local key = bag * 1000 + slot
     if key == lastKey then
         tries = tries + 1
-        if tries >= 5 then return end
+        if tries >= 5 then
+            refused[key] = true
+            selling = C_Timer.NewTimer(SELL_STEP, sellStep)
+            return
+        end
     else
         lastKey, tries = key, 0
     end
@@ -229,6 +238,7 @@ end
 local function onMerchantShow()
     merchantOpen = true
     lastKey, tries = nil, 0
+    wipe(refused)
     stopSelling()
     if J.Count() > 0 then selling = C_Timer.NewTimer(1.5, sellStep) end
 end

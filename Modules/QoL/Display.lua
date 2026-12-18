@@ -317,11 +317,14 @@ local function applyCombatEvents()
     if feed or d.partyDeath then createAlert(); alertSettings() end
 end
 
+-- Both run for the crosshair alone too (Display.Apply), so each asks first.
 local function onCombatStart()
+    if not QoL.db().combatAlert.enabled then return end
     if QoL.db().combatAlert.mode ~= "leave" then showAlert("enter") end
 end
 
 local function onCombatEnd()
+    if not QoL.db().combatAlert.enabled then return end
     if QoL.db().combatAlert.mode ~= "enter" then showAlert("leave") end
 end
 

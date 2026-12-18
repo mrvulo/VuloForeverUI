@@ -108,8 +108,11 @@ end
 local function onQuickLootClosed()
     quickRun = quickRun + 1
     -- The size comes back in the window's own OnHide, after its fade-out has
-    -- run at the tiny size; this only ends the run.
+    -- run at the tiny size; this only ends the run. A window already hidden
+    -- has had its OnHide, with the run still on, and stayed tiny.
     hiding = false
+    local f = lootFrame()
+    if savedScale and f and not f:IsShown() then restore() end
 end
 
 -- ------------------------------------------------------ auto containers --
@@ -405,6 +408,7 @@ end
 local OPEN_EVENTS = {
     BAG_UPDATE = onBagUpdate,
     BAG_UPDATE_DELAYED = onBagUpdateDelayed,
+    PLAYER_REGEN_ENABLED = onBagUpdateDelayed,      -- what was picked up in the fight
     LOOT_OPENED = onLootOpened,
     LOOT_CLOSED = onLootClosed,
     MERCHANT_CLOSED = onMerchantClosed,

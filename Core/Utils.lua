@@ -305,6 +305,35 @@ function ns.CarriedBags()
     return out
 end
 
+-- The player's own values of client CVars we write, kept to be handed back.
+-- The client's CVars are account-wide while a profile belongs to a class, so
+-- they are kept in the account's table: kept per profile, the next character
+-- took OUR values for the player's, and one without the feature never gave
+-- them back. `old` is the profile table that held them (savedCVars) before.
+function ns.HeldCVars(key, old)
+    local g = ns.db.global
+    if type(g.heldCVars) ~= "table" then g.heldCVars = {} end
+    local held = g.heldCVars
+    if old and type(old.savedCVars) == "table" then
+        if not held[key] and next(old.savedCVars) then held[key] = old.savedCVars end
+        old.savedCVars = nil
+    end
+    if type(held[key]) ~= "table" then held[key] = {} end
+    return held[key]
+end
+
+-- A module switched off on this character never runs, so what it left changed
+-- on another one is handed back here, at login.
+local cvarOwners = {}
+function ns.OwnsCVars(key, module, restore) cvarOwners[key] = { module = module, restore = restore } end
+function ns.RestoreOrphanCVars()
+    for key, o in pairs(cvarOwners) do
+        if not ns:IsModuleEnabled(o.module) and next(ns.HeldCVars(key)) then
+            ns:RunOutOfCombatOnce("orphan-cvars-" .. key, o.restore)
+        end
+    end
+end
+
 -- The keys of a set as one sorted, comma-joined string: two sets with the same
 -- members give the same string.
 function ns.SetKey(set)

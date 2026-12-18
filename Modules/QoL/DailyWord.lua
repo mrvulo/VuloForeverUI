@@ -162,6 +162,7 @@ end
 local function paint()
     if not (window and window:IsShown()) then return end
     local g, answer = game(), answerOf(dayIndex())
+    window.day = g.day
     window.title:SetText(L["Daily Word #%d"]:format(g.day))
     local keys = {}
     for r = 1, TRIES do
@@ -335,7 +336,7 @@ local function build()
         f.next:SetText(L["Next word in %s"]:format(("%d:%02d:%02d"):format(
             math.floor(s / 3600), math.floor(s % 3600 / 60), math.floor(s % 60))))
         -- a new day while it is open
-        if game().day ~= dayIndex() then current = ""; paint() end
+        if f.day ~= dayIndex() then current = ""; paint() end
     end)
     f:SetScript("OnShow", function() input:SetFocus(); paint() end)
     f:SetScript("OnHide", function() input:ClearFocus() end)

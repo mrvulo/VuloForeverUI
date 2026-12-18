@@ -58,7 +58,7 @@ local LURES = {
 }
 
 -- What the bobber needs while the line is out. The player's own values are
--- kept in the saved settings (fishing.savedCVars), not in a local, so a
+-- kept in the saved settings (ns.HeldCVars "fishing"), not in a local, so a
 -- reload, a disconnect or a fight in the middle of fishing cannot leave them
 -- changed: whatever is kept there goes back at the next chance out of combat.
 -- SoftTargetInteract is a secure CVar -- never written in combat.
@@ -270,15 +270,16 @@ local function boundKeys()
 end
 
 local function restoreCVars()
-    local keep = db().savedCVars
-    if type(keep) ~= "table" or not next(keep) then return end
+    local keep = ns.HeldCVars("fishing", db())
+    if not next(keep) then return end
     if InCombatLockdown() then
         ns:RunOutOfCombatOnce("qol_fishing_cvars", restoreCVars)
         return
     end
     for k, v in pairs(keep) do C_CVar.SetCVar(k, v) end
-    db().savedCVars = nil
+    wipe(keep)
 end
+ns.OwnsCVars("fishing", "qol", restoreCVars)
 
 local function setGroup(keep, list, only)
     for k, v in pairs(list) do
@@ -294,8 +295,7 @@ end
 
 local function setCVars()
     if InCombatLockdown() then return end
-    local keep = db().savedCVars
-    if type(keep) ~= "table" then keep = {}; db().savedCVars = keep end
+    local keep = ns.HeldCVars("fishing", db())
     setGroup(keep, CVARS, not db().indicator and "SoftTargetInteract" or nil)
     if db().autoLoot then setGroup(keep, LOOT_CVARS) end
     if db().sound then setGroup(keep, SOUND_CVARS) end
