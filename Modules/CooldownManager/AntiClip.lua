@@ -75,19 +75,6 @@ local function castSeconds(rid)
     return ms / 1000
 end
 
-local function makeCurve(threshold, green, normal)
-    if not (C_CurveUtil and C_CurveUtil.CreateColorCurve and CreateColor) then return nil end
-    local ok, curve = pcall(C_CurveUtil.CreateColorCurve)
-    if not ok or not curve then return nil end
-    local g = CreateColor(green.r, green.g, green.b, 1)
-    local n = CreateColor(normal.r, normal.g, normal.b, 1)
-    curve:AddPoint(0, g)
-    curve:AddPoint(threshold, g)
-    curve:AddPoint(threshold + 0.01, n)
-    curve:AddPoint(86400, n)
-    return curve
-end
-
 -- What the client registers on the one button it makes: our font string as
 -- the duration text, coloured by the curve. The button takes no mouse, so the
 -- icon's own tooltip stays reachable.
@@ -173,7 +160,7 @@ build = function(icon, size, fontSize, threshold, green, normal, set, key)
     local grouped = pcall(c.AddAuraGroup, c, "clip", FILTER, {
         maxFrameCount = 1,
         candidateFilters = { includeSpellIDs = set },
-        initializeFrame = initializer(size, fontSize, makeCurve(threshold, green, normal)),
+        initializeFrame = initializer(size, fontSize, CM.StepColorCurve(threshold, green, normal)),
         layout = { elementWidth = size, elementHeight = size, elementSpacing = 0, lineSpacing = 0 },
     })
     if not grouped then c:Hide(); return end

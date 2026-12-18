@@ -334,6 +334,18 @@ function ns.RestoreOrphanCVars()
     end
 end
 
+-- What an action slot casts: kind, id. A macro answers with what it shows now
+-- -- the client then hands out the SPELL's id in place of the macro's number
+-- (third return "spell"), so GetMacroSpell(id) asked about the wrong macro.
+function ns.ActionContent(slot)
+    local ok, kind, id, sub = pcall(GetActionInfo, slot)
+    if not ok then return nil end
+    if kind ~= "macro" then return kind, id end
+    if sub == "spell" or sub == "item" then return sub, id end
+    local okm, sid = pcall(GetMacroSpell, id)
+    return "spell", okm and sid or nil
+end
+
 -- The keys of a set as one sorted, comma-joined string: two sets with the same
 -- members give the same string.
 function ns.SetKey(set)

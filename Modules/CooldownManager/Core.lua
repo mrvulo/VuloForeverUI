@@ -392,11 +392,22 @@ function CM.RemoveBar(key)
         if k == key then table.remove(db.barOrder, i); break end
     end
     db.bars[key] = nil
-    -- The frame is parked, not destroyed: its mover is registered for good
-    -- (ns._movers has no remove), so throwing the frame away would leave a
-    -- mover pointing at nothing that Edit Mode still writes into.
+    CM.DropFrame(key)
+    -- its glows on the action buttons and its overflow on other bars go too
+    CM.RestyleAll()
+end
+
+-- The frame of a bar that is gone: out of the edit mode, and what its icons
+-- hold of the client's is handed back. A frame cannot be destroyed, so it
+-- stays behind, hidden.
+function CM.DropFrame(key)
     local frame = CM.frames and CM.frames[key]
-    if frame then frame:Hide() end
+    if not frame then return end
+    CM.frames[key] = nil
+    frame:SetScript("OnUpdate", nil)
+    frame:Hide()
+    for _, icon in ipairs(frame.icons or {}) do CM.ReleaseIcon(icon) end
+    if frame.mover then ns:RemoveMover(frame.mover) end
 end
 
 -- ---------------------------------------------------------------- spells --
@@ -968,7 +979,7 @@ function CM.OnProfileChanged()
         if bar then
             if frame.mover then frame.mover.opts.db = bar end
         else
-            frame:Hide()
+            CM.DropFrame(key)
         end
     end
     for _, key in ipairs(db.barOrder) do CM.BuildBar(key) end

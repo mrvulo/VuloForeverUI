@@ -131,12 +131,7 @@ local onButton = {}   -- [action button] = { c = container, key = key }
 local function slotSpellName(button)
     local slot = button.action
     if type(slot) ~= "number" or not ns.CanRead(slot) then return nil end
-    local ok, kind, id = pcall(GetActionInfo, slot)
-    if not ok then return nil end
-    if kind == "macro" and GetMacroSpell then
-        local okm, sid = pcall(GetMacroSpell, id)
-        kind, id = "spell", (okm and sid) or nil
-    end
+    local kind, id = ns.ActionContent(slot)
     if kind ~= "spell" or type(id) ~= "number" or not ns.CanRead(id) then return nil end
     local name = C_Spell.GetSpellName(id)
     return type(name) == "string" and name or nil

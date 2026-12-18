@@ -39,19 +39,20 @@ local RANGES = {
 -- "SHIFT-BUTTON4" is longer than the icon it would sit on. The short forms
 -- below are the ones people read at a glance; anything unknown keeps its own
 -- text and is cut to four characters.
+-- In this order: BACKSPACE before the SPACE inside it.
 local SHORT = {
-    ["SHIFT%-"] = "s", ["CTRL%-"] = "c", ["ALT%-"] = "a",
-    ["BUTTON"] = "m", ["MOUSEWHEELUP"] = "mu", ["MOUSEWHEELDOWN"] = "md",
-    ["NUMPAD"] = "n", ["PAGEUP"] = "pu", ["PAGEDOWN"] = "pd",
-    ["SPACE"] = "sp", ["INSERT"] = "ins", ["HOME"] = "hm", ["DELETE"] = "del",
-    ["BACKSPACE"] = "bs", ["CAPSLOCK"] = "cl",
+    { "SHIFT%-", "s" }, { "CTRL%-", "c" }, { "ALT%-", "a" },
+    { "BUTTON", "m" }, { "MOUSEWHEELUP", "mu" }, { "MOUSEWHEELDOWN", "md" },
+    { "NUMPAD", "n" }, { "PAGEUP", "pu" }, { "PAGEDOWN", "pd" },
+    { "BACKSPACE", "bs" }, { "SPACE", "sp" }, { "INSERT", "ins" }, { "HOME", "hm" },
+    { "DELETE", "del" }, { "CAPSLOCK", "cl" },
 }
 
 function B.Abbreviate(key)
     if type(key) ~= "string" or key == "" then return "" end
     local out = key
-    for pattern, short in pairs(SHORT) do
-        out = out:gsub(pattern, short)
+    for _, e in ipairs(SHORT) do
+        out = out:gsub(e[1], e[2])
     end
     if #out > 5 then out = out:sub(1, 5) end
     return out
@@ -62,35 +63,37 @@ end
 local spells, items, byName = {}, {}, {}
 
 function B.Rebuild()
-    if ns:InCombat() then return end
+    if ns:InCombat() then
+        -- a reload in the middle of a fight starts with an empty map
+        ns:RunOutOfCombatOnce("cm_bindings", function()
+            if not CM.mod.active then return end
+            B.Rebuild()
+            CM.RequestRefresh()
+        end)
+        return
+    end
     wipe(spells)
     wipe(items)
     wipe(byName)
     if not (GetActionInfo and GetBindingKey) then return end
     for _, range in ipairs(RANGES) do
         for slot = range.first, range.last do
-            local ok, kind, id = pcall(GetActionInfo, slot)
-            if ok and type(id) == "number" then
-                -- A macro is a slot like any other; what matters is the spell
-                -- it currently casts, which is what the icon shows as well.
-                if kind == "macro" and GetMacroSpell then
-                    local okm, sid = pcall(GetMacroSpell, id)
-                    kind, id = "spell", (okm and sid) or nil
-                end
-                if type(id) == "number" then
-                    local command = range.command:format(slot - range.first + 1)
-                    local okb, binding = pcall(GetBindingKey, command)
-                    if okb and type(binding) == "string" and binding ~= "" then
-                        local text = B.Abbreviate(binding)
-                        if kind == "spell" and spells[id] == nil then
-                            spells[id] = text
-                            local name = C_Spell.GetSpellName(id)
-                            if type(name) == "string" and byName[name] == nil then
-                                byName[name] = text
-                            end
-                        elseif kind == "item" and items[id] == nil then
-                            items[id] = text
+            -- A macro is a slot like any other; what matters is the spell
+            -- it currently casts, which is what the icon shows as well.
+            local kind, id = ns.ActionContent(slot)
+            if type(id) == "number" then
+                local command = range.command:format(slot - range.first + 1)
+                local okb, binding = pcall(GetBindingKey, command)
+                if okb and type(binding) == "string" and binding ~= "" then
+                    local text = B.Abbreviate(binding)
+                    if kind == "spell" and spells[id] == nil then
+                        spells[id] = text
+                        local name = C_Spell.GetSpellName(id)
+                        if type(name) == "string" and byName[name] == nil then
+                            byName[name] = text
                         end
+                    elseif kind == "item" and items[id] == nil then
+                        items[id] = text
                     end
                 end
             end

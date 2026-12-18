@@ -150,6 +150,55 @@ CM.SoundPath = ns.MediaSoundPath
 
 -- ---------------------------------------------------------------- icons --
 
+-- The ready sound rings when the spell's OWN cooldown runs out. The visible
+-- swipe also turns for the global cooldown and for a running buff, and every
+-- cast made every ready spell ring; which of them ran is secret in a fight.
+-- So an unseen swipe of its own carries only the spell's cooldown, and only on
+-- rows that have a sound. nil = nothing runs.
+local function soundSwipe(icon, duration)
+    local file = icon.readySound
+    local cd = icon.soundSwipe
+    if type(file) ~= "string" or file == "" then
+        if cd then cd:Clear() end
+        return
+    end
+    if not cd then
+        cd = CreateFrame("Cooldown", nil, icon.button, "CooldownFrameTemplate")
+        cd:SetAllPoints(icon.button)
+        cd:SetAlpha(0)
+        cd:SetHideCountdownNumbers(true)
+        pcall(cd.SetScript, cd, "OnCooldownDone", function()
+            local sound = icon.readySound
+            if type(sound) == "string" and sound ~= "" then pcall(PlaySoundFile, sound, "SFX") end
+        end)
+        icon.soundSwipe = cd
+    end
+    if type(duration) ~= "nil" then
+        pcall(cd.SetCooldownFromDurationObject, cd, duration)
+    else
+        cd:Clear()
+    end
+end
+
+-- The border of one icon in another colour, whichever kind it wears.
+local function tintBorder(icon, bar, r, g, b, a)
+    if icon.shaped:IsShown() then
+        icon.shaped:SetVertexColor(r, g, b, a)
+    elseif icon.media:IsShown() then
+        if icon.media.SetBackdropBorderColor then icon.media:SetBackdropBorderColor(r, g, b, a) end
+    else
+        ns.LayoutEdges(icon.edges, icon.button, bar.borderSize or 0, r, g, b, a, tonumber(bar.borderInset) or 0)
+    end
+end
+
+-- What an icon holds of the client's: glows and aura containers.
+function CM.ReleaseIcon(icon)
+    CM.Glow.Clear(icon)
+    CM.AntiClip.Release(icon)
+    CM.BuffPhase.Release(icon)
+    CM.BuffGlow.Release(icon)
+end
+
 local function makeIcon(parent, index)
     local icon = {}
     -- The gate sits between the bar and the button and only ever carries an
@@ -196,19 +245,15 @@ local function makeIcon(parent, index)
     cd:SetDrawEdge(false)
     icon.cooldown = cd
 
-    -- The ready sound. The engine fires this when the swipe runs out, which is
-    -- the one moment "the spell is ready again" is knowable without a clock
-    -- and without reading anything.
+    -- The engine fires this when the swipe runs out, which is the one moment
+    -- "the spell is ready again" is knowable without a clock and without
+    -- reading anything. (The ready sound has a swipe of its own: soundSwipe.)
     -- pcall, because a script element a client does not know is a throw and
     -- not a nil: on a build without this one the icon simply stays silent.
     -- The client sends no event when a cooldown runs out, so this is also
     -- where dimming, the ready glow and "only while castable" are asked again
     -- (coalesced; the client's own viewer refreshes from the same script).
     pcall(cd.SetScript, cd, "OnCooldownDone", function()
-        local file = icon.readySound
-        if type(file) == "string" and file ~= "" then
-            pcall(PlaySoundFile, file, "SFX")
-        end
         if CM.mod.active then CM.RequestRefresh() end
     end)
 
@@ -513,6 +558,8 @@ function CM.StyleFrame(frame, bar, list, owned)
     frame.icons = frame.icons or {}
     local count = math.min(#list, CM.MAX_ICONS)
     frame.ownedCount = owned or count
+    -- For CM.Refresh in a fight; not the stand-ins of the open settings page.
+    frame.styledList, frame.styledOwned = not CM.optionsOpen and list or nil, owned
     local size = iconSizeFor(bar, count)
     frame.iconSize = size
     local w, h = barSize(bar, count, size)
@@ -623,13 +670,19 @@ function CM.StyleFrame(frame, bar, list, owned)
     end
     for i = count + 1, #frame.icons do
         frame.icons[i].button:Hide()
-        CM.Glow.Clear(frame.icons[i])
-        CM.AntiClip.Release(frame.icons[i])
-        CM.BuffPhase.Release(frame.icons[i])
-        CM.BuffGlow.Release(frame.icons[i])
+        CM.ReleaseIcon(frame.icons[i])
     end
 
     CM.PaintFrame(frame, bar, list, frame.ownedCount)
+end
+
+-- How strong the bar is right now: its opacity, or the faded one out of combat.
+-- While it is being set up it is shown as it looks in a fight.
+local function barAlpha(bar)
+    if bar.oocFade and not (ns:InCombat() or ns:IsEditModeActive() or CM.optionsOpen) then
+        return bar.oocAlpha or 0.4
+    end
+    return bar.opacity or 1
 end
 
 -- Everything the settings decide, for one of OUR bars: the layout above, plus
@@ -641,7 +694,7 @@ function CM.Restyle(key)
 
     local list, owned = CM.Display(bar, key)
     CM.StyleFrame(frame, bar, list, owned)
-    frame:SetAlpha(bar.opacity or 1)
+    frame:SetAlpha(barAlpha(bar))
 
     if frame.mover then
         -- Only ours to write while it still holds what we last wrote: a
@@ -770,14 +823,10 @@ local function activeAura(spellID)
     return aura, duration
 end
 
--- The cooldown of one row, spell or item, as a duration object when the client
--- offers one and as a plain start/duration pair when it does not.
--- Second return value: "the swipe is already set, leave it alone". An item on
--- a client without the duration object still has a start and a length, and a
--- caller that cleared the widget after we set it would wipe the swipe we had
--- just drawn.
-local function applyCooldown(icon, entry, ignoreGCD)
-    local cd = icon.cooldown
+-- The cooldown of one row, spell or item, as a duration object. The client has
+-- none for an item, only a start and a length; one is made from them, so an
+-- item row gets its number, its dimming and its ready glow like a spell.
+local function cooldownOf(icon, entry, ignoreGCD)
     -- A slot row answers with the item worn in it; from here on it IS an item.
     local rid, rkind = CM.Resolve(entry)
     -- A spell row answers with the rank the spellbook holds now.
@@ -786,14 +835,20 @@ local function applyCooldown(icon, entry, ignoreGCD)
         local getter = C_Item and C_Item.GetItemCooldown
         if getter then
             local ok, start, dur = pcall(getter, entry.id)
-            if ok and ns.CanRead(start) and type(start) == "number" then
-                pcall(cd.SetCooldown, cd, start, dur)
-                return nil, true
+            if ok and ns.CanRead(start) and ns.CanRead(dur)
+                and type(start) == "number" and type(dur) == "number" then
+                local made = icon.itemDuration
+                if not (made and made.start == start and made.dur == dur) then
+                    made = { start = start, dur = dur, object = C_DurationUtil.CreateDuration() }
+                    made.object:SetTimeFromStart(start, dur)
+                    icon.itemDuration = made
+                end
+                return made.object
             end
         end
-        return nil, false
+        return nil
     end
-    return C_Spell.GetSpellCooldownDuration and C_Spell.GetSpellCooldownDuration(entry.id, ignoreGCD and true or false), false
+    return C_Spell.GetSpellCooldownDuration(entry.id, ignoreGCD and true or false)
 end
 
 -- The texts in the corners. All three are plain data about our own character
@@ -887,8 +942,9 @@ local function paintIcon(bar, icon, entry)
     if CM.Val(bar, entry, "activePhase") and rkind == "spell" then aura, auraDuration = activeAura(rid) end
     local active = type(auraDuration) ~= "nil"
 
-    local duration, kept = auraDuration, false
-    if not active then duration, kept = applyCooldown(icon, entry, CM.Val(bar, entry, "ignoreGCD")) end
+    local duration = auraDuration
+    if not active then duration = cooldownOf(icon, entry, CM.Val(bar, entry, "ignoreGCD")) end
+    soundSwipe(icon, icon.readySound and cooldownOf(icon, entry, true) or nil)
     local isZero
     do
         local secs = entry.thresholdTime
@@ -915,7 +971,7 @@ local function paintIcon(bar, icon, entry)
             driveText(icon, duration)
         end
         isZero = duration.IsZero and duration:IsZero()
-    elseif not kept then
+    else
         pcall(icon.cooldown.Clear, icon.cooldown)
         if icon.binding then icon.binding:SetDuration(nil) else driveText(icon, nil) end
     end
@@ -959,14 +1015,15 @@ local function paintIcon(bar, icon, entry)
 
     -- The border takes the active colour while the buff runs, so the phase is
     -- readable at a glance and not only from the swipe direction.
-    if active and entry.activeColor and icon.borderColor then
+    -- And its own colour back afterwards.
+    local own = icon.borderColor
+    if active and entry.activeColor and own then
         local ac = entry.activeColor
-        if icon.shaped:IsShown() then
-            icon.shaped:SetVertexColor(ac.r, ac.g, ac.b, icon.borderColor.a)
-        else
-            ns.LayoutEdges(icon.edges, icon.button, bar.borderSize or 0,
-                ac.r, ac.g, ac.b, icon.borderColor.a, tonumber(bar.borderInset) or 0)
-        end
+        tintBorder(icon, bar, ac.r, ac.g, ac.b, own.a)
+        icon.borderTinted = true
+    elseif icon.borderTinted then
+        icon.borderTinted = nil
+        if own then tintBorder(icon, bar, own.r, own.g, own.b, own.a) end
     end
 
     -- Glows. The main slot answers, in this order, to the active phase, to a
@@ -1025,6 +1082,7 @@ local function paintIcon(bar, icon, entry)
         -- In combat this comes back as a SECRET TABLE, and reading a field of
         -- one throws -- type() says "table" either way, so the guard has to be
         -- the pcall, not the type check.
+        icon.charges:SetText("")        -- a spell without charges answers nothing
         local ok = pcall(function()
             local charges = C_Spell.GetSpellCharges(rid)
             if type(charges) ~= "table" then return end
@@ -1129,7 +1187,15 @@ function CM.Refresh(key)
     local frame = CM.frames[key]
     local bar = CM.Bar(key)
     if not frame or not bar then return end
-    local list, owned = CM.Display(bar, key)
+    local list, owned
+    -- In a fight the rows stay where the last restyle put them: the buff
+    -- containers hang on the icons, and a last healthstone used up would move
+    -- every row behind it under another row's buff.
+    if ns:InCombat() and frame.styledList and not CM.optionsOpen then
+        list, owned = frame.styledList, frame.styledOwned
+    else
+        list, owned = CM.Display(bar, key)
+    end
     CM.PaintFrame(frame, bar, list, owned)
 end
 
@@ -1190,7 +1256,7 @@ function CM.UpdateVisibility(key)
     if not CM.mod.active and not CM.optionsOpen then frame:Hide(); return end
     if ns:IsEditModeActive() or CM.optionsOpen then
         frame:Show()
-        frame:SetAlpha(bar.opacity or 1)
+        frame:SetAlpha(barAlpha(bar))
         return
     end
     if not bar.enabled then frame:Hide(); return end
@@ -1203,11 +1269,7 @@ function CM.UpdateVisibility(key)
     if shown then shown = CM.CondsPass(bar) end
     frame:SetShown(shown)
 
-    if shown then
-        local alpha = bar.opacity or 1
-        if bar.oocFade and not ns:InCombat() then alpha = bar.oocAlpha or 0.4 end
-        frame:SetAlpha(alpha)
-    end
+    if shown then frame:SetAlpha(barAlpha(bar)) end
 end
 
 -- The label used by the options and by Edit Mode for a bar that is attached to
