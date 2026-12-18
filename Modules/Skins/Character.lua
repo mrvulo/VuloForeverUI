@@ -93,19 +93,6 @@ end
 -- level, or in the player's own colour.
 local avg
 
-local function meanQualityColor()
-    local sum, n = 0, 0
-    for button in pairs(sideOf) do
-        local slot = button:GetID()
-        local q = not NO_LEVEL[slot] and GetInventoryItemID("player", slot) and GetInventoryItemQuality("player", slot)
-        if type(q) == "number" and q >= 0 then sum, n = sum + q, n + 1 end
-    end
-    if n == 0 then return 1, 1, 1 end
-    local r, g, b = C_Item.GetItemQualityColor(math.floor(sum / n + 0.5))
-    if r then return r, g, b end
-    return 1, 1, 1
-end
-
 local function paintAverage()
     local db = Skins.db()
     local on = Skins.mod.active and db.character and db.avgItemLevel
@@ -138,7 +125,7 @@ local function paintAverage()
     if db.avgItemLevelColor == "custom" and type(c) == "table" then
         avg:SetTextColor(c.r, c.g, c.b)
     else
-        avg:SetTextColor(meanQualityColor())
+        avg:SetTextColor(Skins.MeanQualityColor(sideOf, "player"))
     end
     avg:Show()
 end

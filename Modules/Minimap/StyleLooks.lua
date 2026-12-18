@@ -152,6 +152,20 @@ local function applyClutter()
     end
 end
 
+-- The module is off: everything the client's, whatever look was chosen.
+local function showClientPieces()
+    local cluster = MinimapCluster
+    setShown(Minimap.ZoomIn, true)
+    setShown(Minimap.ZoomOut, true)
+    if cluster then
+        for _, key in ipairs({ "Tracking", "IndicatorFrame", "DielFrame", "BorderTop", "ZoneTextButton" }) do
+            setShown(cluster[key], true)
+        end
+        cluster:SetScale(1)
+    end
+    setShown(_G.TimeManagerClockButton, true)
+end
+
 -- The queue eye is an Edit Mode system: its SetPoint, ClearAllPoints and
 -- SetScale are Lua overrides that write Edit Mode state. This hands out the
 -- engine method the mixin kept aside instead (see the queue eye further down).
@@ -564,14 +578,6 @@ local function applyModern()
     local r, g, b, a = borderRGB()
     ns.LayoutEdges(edges, Minimap, mod.db.borderSize, r, g, b, a)
 
-    if cluster.ZoneTextButton and mod.db.zoneMode ~= "none" then
-        cluster.ZoneTextButton:ClearAllPoints()
-        if mod.db.zoneMode == "top" then
-            cluster.ZoneTextButton:SetPoint("BOTTOM", Minimap, "TOP", 0, 4)
-        else
-            cluster.ZoneTextButton:SetPoint(mod.db.zonePosition, Minimap, mod.db.zonePosition, 0, -4)
-        end
-    end
     cluster:SetScale(mod.db.scale)
 end
 
@@ -615,6 +621,7 @@ end
 
 P.setShown      = setShown
 P.applyClutter  = applyClutter
+P.showClientPieces = showClientPieces
 P.applyZoneSize = applyZoneSize
 P.applyStandard = applyStandard
 P.skinCalendar  = skinCalendar

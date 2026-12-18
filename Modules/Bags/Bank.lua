@@ -77,8 +77,30 @@ end
 
 -- Module off or bank takeover off. The client's frame can only come back
 -- clean through a reload.
+-- Module off: its events are gone, but a retired client frame shows nothing at
+-- the banker, so until the reload these few keep our window serving it.
+local keeper
+local function keepServing()
+    if keeper or not retired then return end
+    keeper = CreateFrame("Frame")
+    for _, e in ipairs({ "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "BAG_UPDATE_DELAYED",
+                         "PLAYERBANKSLOTS_CHANGED", "BANK_TABS_CHANGED" }) do
+        keeper:RegisterEvent(e)
+    end
+    keeper:SetScript("OnEvent", function(_, event)
+        if Bags.mod.active then return end              -- the module has its own again
+        if event == "BANKFRAME_OPENED" then Bank.Open()
+        elseif event == "BANKFRAME_CLOSED" then Bank.Close()
+        else
+            Bank.Refresh()
+            if Bags.Window then Bags.Window.Refresh() end
+        end
+    end)
+end
+
 function Bank.RestoreBlizzard()
     pending = false
+    if not Bags.mod.active then keepServing() end
     -- once: every later option change runs through here too
     if retired and not Bank.askedReload then
         Bank.askedReload = true

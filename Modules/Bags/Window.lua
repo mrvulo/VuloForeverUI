@@ -662,15 +662,15 @@ function Window.Layout(win)
         items, empty, specials = Bags.Special.Split(win, items, empty)
         specialSlots = before - #items - #empty
     end
-    -- The physical views need every stack in its own slot, so they take the
-    -- list before any merging.
-    local rawItems = items
-    if db.mergeDuplicates then items = merge(items) end
-
     -- The view. A bank tab view ("bag:6") is a filter on the CONTAINER and is
     -- applied before the shelves are built, because it is a different question
     -- from which shelf something belongs on.
     local onlyBag = tostring(view):match("^bag:(%-?%d+)$")
+    -- One bag, and the physical views further down, show every stack in its
+    -- own slot: merged first, a stack of this bag could have gone into one of
+    -- another bag and be missing here.
+    local physical = (view == "allbags" or view == "perbag") and win.key == "bags"
+    if db.mergeDuplicates and not onlyBag and not physical then items = merge(items) end
     if onlyBag then
         onlyBag = tonumber(onlyBag)
         local kept, keptEmpty = {}, {}
@@ -724,10 +724,9 @@ function Window.Layout(win)
     -- slot side by side in bag and slot order, no shelves -- one block for all
     -- bags, or one block per bag. The categories above are still worked out,
     -- because the side bar lists them for switching back.
-    local physical = (view == "allbags" or view == "perbag") and win.key == "bags"
     if physical then
         local all = {}
-        for _, e in ipairs(rawItems) do all[#all + 1] = e end
+        for _, e in ipairs(items) do all[#all + 1] = e end
         for _, e in ipairs(empty) do all[#all + 1] = e end
         table.sort(all, function(a, b)
             if a.bag ~= b.bag then return a.bag < b.bag end
@@ -1144,6 +1143,11 @@ function Window.New(key, bagsFn)
 
     function win.Refresh()
         if win.frame and win.frame:IsShown() then Window.Layout(win) end
+    end
+
+    -- The saved place, put on the window again (after a reset).
+    function win.Place()
+        if win.frame then placeWindow(win) end
     end
 
     function win.Repaint()

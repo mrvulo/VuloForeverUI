@@ -471,7 +471,11 @@ function Bags.HookBlizzard()
     -- window was up when the first one arrived, and the next frame decides
     -- once: any toggle flips that remembered state; otherwise a close wins
     -- over nothing, and an open over a close (a vendor opening the bags).
-    local wasShown, wantToggle, wantOpen, wantClose, queued
+    --
+    -- A window that opened the bags (merchant, mail) closes them again, and only
+    -- if IT opened them: bags that were up before it came stay up. The client
+    -- keeps the same account, but of its own frames, which are never shown here.
+    local wasShown, wantToggle, wantOpen, wantClose, queued, openedBy
     local function resolve()
         queued = false
         local toggle, open, close = wantToggle, wantOpen, wantClose
@@ -486,6 +490,7 @@ function Bags.HookBlizzard()
         -- ours had just closed.
         Bags.HideBlizzard()
         if toggle then
+            openedBy = nil               -- the player's own from here on
             if wasShown then Bags.Window.Close() else Bags.Window.Open() end
         elseif open then
             Bags.Window.Open()
@@ -531,8 +536,27 @@ function Bags.HookBlizzard()
     end
     -- The plain Open functions are not a toggle and must not be read as one:
     -- a loot window or a vendor asks for the bags to be OPEN.
-    hookAll({ "OpenAllBags", "OpenBackpack" }, "open")
-    hookAll({ "CloseAllBags", "CloseBackpack" }, "close")
+    hookAll({ "OpenBackpack" }, "open")
+    hookAll({ "CloseBackpack" }, "close")
+    if type(_G.OpenAllBags) == "function" then
+        hooksecurefunc("OpenAllBags", function(frame)
+            request("open")
+            if queued and frame and not wasShown then openedBy = frame end
+        end)
+        installed = installed + 1
+    end
+    if type(_G.CloseAllBags) == "function" then
+        hooksecurefunc("CloseAllBags", function(frame)
+            if frame and frame ~= openedBy then
+                -- nor what the CloseBackpack inside this very call asked for
+                wantClose = nil
+                return
+            end
+            openedBy = nil
+            request("close")
+        end)
+        installed = installed + 1
+    end
 
     -- A container frame that shows itself anyway -- a bag opened from the
     -- keyring, a loot window pushing one open -- is closed again on the next

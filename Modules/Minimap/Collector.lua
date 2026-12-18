@@ -590,53 +590,9 @@ local function createOpener()
     return opener
 end
 
--- The rim follows the minimap's actual size; 5 px past the half width puts the
--- ring half over the map edge, level with the other buttons of this recipe.
-local RIM_OVERHANG = 5
-
-local function edgeRadius(extent)
-    return math.floor((extent or 140) / 2 + RIM_OVERHANG + 0.5)
-end
-
--- GetMinimapShape is the convention minimap addons use to announce a square or
--- corner-cut map. Per quadrant (1 = top-right, going counter-clockwise):
--- true = round there (follow the circle), false = square there (push out to
--- the corner, clamped to the box).
-local minimapShapes = {
-    ["ROUND"]                 = { true,  true,  true,  true  },
-    ["SQUARE"]                = { false, false, false, false },
-    ["CORNER-TOPLEFT"]        = { false, false, false, true  },
-    ["CORNER-TOPRIGHT"]       = { false, false, true,  false },
-    ["CORNER-BOTTOMLEFT"]     = { false, true,  false, false },
-    ["CORNER-BOTTOMRIGHT"]    = { true,  false, false, false },
-    ["SIDE-LEFT"]             = { false, true,  false, true  },
-    ["SIDE-RIGHT"]            = { true,  false, true,  false },
-    ["SIDE-TOP"]              = { false, false, true,  true  },
-    ["SIDE-BOTTOM"]           = { true,  true,  false, false },
-    ["TRICORNER-TOPLEFT"]     = { false, true,  true,  true  },
-    ["TRICORNER-TOPRIGHT"]    = { true,  false, true,  true  },
-    ["TRICORNER-BOTTOMLEFT"]  = { true,  true,  false, true  },
-    ["TRICORNER-BOTTOMRIGHT"] = { true,  true,  true,  false },
-}
-
 local function updatePosition()
     if not opener then return end
-    local angle = math.rad(mod.db.angle or 250)
-    local x, y, q = math.cos(angle), math.sin(angle), 1
-    if x < 0 then q = q + 1 end
-    if y > 0 then q = q + 2 end
-    local shape = (_G.GetMinimapShape and _G.GetMinimapShape()) or "ROUND"
-    local quads = minimapShapes[shape] or minimapShapes.ROUND
-    local w = edgeRadius(Minimap:GetWidth())
-    local h = edgeRadius(Minimap:GetHeight())
-    if quads[q] then
-        x, y = x * w, y * h
-    else
-        local diagW = math.sqrt(2 * w ^ 2) - 10
-        local diagH = math.sqrt(2 * h ^ 2) - 10
-        x = math.max(-w, math.min(x * diagW, w))
-        y = math.max(-h, math.min(y * diagH, h))
-    end
+    local x, y = ns.MinimapRimPoint(mod.db.angle or 250)
     -- The size it has on the standard map, whatever look the map wears; the
     -- offsets are in the opener's own units, so they take the scale out.
     local MM = ns.MM

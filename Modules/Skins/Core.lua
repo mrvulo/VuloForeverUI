@@ -448,6 +448,21 @@ local SHORT = {
 }
 SHORT.enGB = SHORT.enUS
 
+-- The rounded mean quality, as a colour, of what `unit` wears in the slots of
+-- `buttons` (slot button -> anything) that carry an item level.
+function Skins.MeanQualityColor(buttons, unit)
+    local sum, n = 0, 0
+    for button in pairs(buttons) do
+        local slot = button:GetID()
+        local q = not Skins.NO_LEVEL[slot] and GetInventoryItemID(unit, slot) and GetInventoryItemQuality(unit, slot)
+        if type(q) == "number" and q >= 0 then sum, n = sum + q, n + 1 end
+    end
+    if n == 0 then return 1, 1, 1 end
+    local r, g, b = C_Item.GetItemQualityColor(math.floor(sum / n + 0.5))
+    if r then return r, g, b end
+    return 1, 1, 1
+end
+
 local function shorten(text)
     local list = SHORT[GetLocale()]
     if not list then return text end

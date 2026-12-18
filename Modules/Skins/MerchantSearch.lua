@@ -162,6 +162,9 @@ local function fillRow(row, index)
     row.name, row.link, row.texture = info.name, link, info.texture
     row.showNonrefundablePrompt = not C_MerchantFrame.IsMerchantItemRefundable(index)
     row.hasItem = true
+    -- Scrolled on to another item while the amount popup is open for this row:
+    -- "Okay" buys by the row's ID, so the popup goes first.
+    if row.hasStackSplit == 1 and row:GetID() ~= index and StackSplitFrame then StackSplitFrame:Hide() end
     row:SetID(index)
 
     row.icon:SetTexture(info.texture)

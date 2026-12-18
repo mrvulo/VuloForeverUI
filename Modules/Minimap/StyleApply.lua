@@ -6,7 +6,7 @@ local mod = MM.mod
 local P = mod._style
 local setShown, applyClutter, applyZoneSize = P.setShown, P.applyClutter, P.applyZoneSize
 local applyStandard, applyClassic, applyModern = P.applyStandard, P.applyClassic, P.applyModern
-local skinCalendar, scaleQueue = P.skinCalendar, P.scaleQueue
+local skinCalendar, scaleQueue, showClientPieces = P.skinCalendar, P.scaleQueue, P.showClientPieces
 
 -- ---------------------------------------------------------------------------
 -- Applying, and doing it again when the client redoes its own skin
@@ -152,9 +152,10 @@ function mod:OnEnable()
         Minimap:HookScript("OnLeave", onLeave)
         Minimap:HookScript("OnMouseUp", function(_, button)
             if mod.active and button == "MiddleButton" and mod.db.middleClickMenu then
-                if _G.MainMenuMicroButton and _G.ToggleFrame then
-                    pcall(_G.ToggleFrame, _G.MicroMenuContainer)
-                end
+                -- our own menu: the client's micro menu is a strip that stands
+                -- on screen for good, and toggling it hid the strip
+                local m = ns.modules.minimap
+                if m and m.ShowDropdown then m:ShowDropdown(Minimap) end
             end
         end)
     end
@@ -208,7 +209,7 @@ function mod:OnDisable()
     if MinimapCluster then MinimapCluster:Show() end
     Minimap:SetScript("OnMouseWheel", blizzWheel)
     applyStandard()
-    applyClutter()
+    showClientPieces()
     scaleQueue(1)
     -- the collector's opener wore the classic map's size; give it back
     local m = ns.modules and ns.modules.minimapcollector

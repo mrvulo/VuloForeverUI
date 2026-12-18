@@ -62,19 +62,6 @@ end
 -- so the text is placed from the end of the words, not the end of the box.
 local avg
 
-local function meanQualityColor(u)
-    local sum, n = 0, 0
-    for b in pairs(sideOf) do
-        local slot = b:GetID()
-        local q = not Skins.NO_LEVEL[slot] and GetInventoryItemID(u, slot) and GetInventoryItemQuality(u, slot)
-        if type(q) == "number" and q >= 0 then sum, n = sum + q, n + 1 end
-    end
-    if n == 0 then return 1, 1, 1 end
-    local r, g, b = C_Item.GetItemQualityColor(math.floor(sum / n + 0.5))
-    if r then return r, g, b end
-    return 1, 1, 1
-end
-
 local function paintAverage()
     local db = Skins.db()
     local lvl, pdf = _G.InspectLevelText, _G.InspectPaperDollFrame
@@ -99,7 +86,7 @@ local function paintAverage()
     if db.avgItemLevelColor == "custom" and type(c) == "table" then
         avg:SetTextColor(c.r, c.g, c.b)
     else
-        avg:SetTextColor(meanQualityColor(u))
+        avg:SetTextColor(Skins.MeanQualityColor(sideOf, u))
     end
     avg:ClearAllPoints()
     avg:SetPoint("LEFT", lvl, "CENTER", (lvl:GetStringWidth() or 0) / 2 + 8, 0)

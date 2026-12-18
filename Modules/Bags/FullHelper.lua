@@ -69,6 +69,13 @@ local lootOpen = false
 local candidates, pick = {}, 1
 local waitLoot, settleTimer, lootTimer
 
+-- A new loot session starts at the cheapest again: an old pick carried over
+-- would offer the dear stack it was left on, one click from destroyed.
+local function forget()
+    wipe(candidates)
+    pick = 1
+end
+
 local function db() return Bags.db() end
 local function on() return Bags.mod.active and db().fullHelper ~= false end
 
@@ -317,6 +324,7 @@ local function onEvent(_, event, ...)
         if lootTimer then lootTimer:Cancel(); lootTimer = nil end
         if settleTimer then settleTimer:Cancel(); settleTimer = nil end
         hide()
+        forget()
     elseif event == "UI_ERROR_MESSAGE" then
         local _, message = ...
         if not (lootOpen and ns.CanRead(message) and message == ERR_INV_FULL) then return end
@@ -346,6 +354,7 @@ function FullHelper.Apply()
     end
     if not want then
         lootOpen, waitLoot = false, false
+        forget()
         if settleTimer then settleTimer:Cancel(); settleTimer = nil end
         if lootTimer then lootTimer:Cancel(); lootTimer = nil end
         hide()

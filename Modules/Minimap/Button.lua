@@ -133,16 +133,17 @@ local minimapShapes = {
     ["TRICORNER-BOTTOMRIGHT"] = { true,  true,  true,  false },
 }
 
-local function updatePosition()
-    if not button then return end
-    local angle = math.rad(mod.db.angle or 215)
+-- Where a button at `degrees` sits on the rim, from the map's centre; for this
+-- button and the collector's opener. `radius` replaces the map's own size.
+function ns.MinimapRimPoint(degrees, radius)
+    local angle = math.rad(degrees)
     local x, y, q = math.cos(angle), math.sin(angle), 1
     if x < 0 then q = q + 1 end
     if y > 0 then q = q + 2 end
     local shape = (_G.GetMinimapShape and _G.GetMinimapShape()) or "ROUND"
     local quads = minimapShapes[shape] or minimapShapes.ROUND
-    local w = mod.db.radius or edgeRadius(Minimap:GetWidth())
-    local h = mod.db.radius or edgeRadius(Minimap:GetHeight())
+    local w = radius or edgeRadius(Minimap:GetWidth())
+    local h = radius or edgeRadius(Minimap:GetHeight())
     if quads[q] then
         x, y = x * w, y * h
     else
@@ -151,6 +152,12 @@ local function updatePosition()
         x = math.max(-w, math.min(x * diagW, w))
         y = math.max(-h, math.min(y * diagH, h))
     end
+    return x, y
+end
+
+local function updatePosition()
+    if not button then return end
+    local x, y = ns.MinimapRimPoint(mod.db.angle or 215, mod.db.radius)
     button:ClearAllPoints()
     button:SetPoint("CENTER", Minimap, "CENTER", x, y)
 end

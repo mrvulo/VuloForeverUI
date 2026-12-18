@@ -76,8 +76,23 @@ local function categoryRow()
     for _, key in ipairs(Bags.Categories.OPTIONAL) do
         values[#values + 1] = { value = key, text = Bags.Categories.Label(key) }
     end
-    return multiRow(L["Enabled categories"], values, setStore("enabledCategories"),
+    local store = setStore("enabledCategories")
+    local row = multiRow(L["Enabled categories"], values, store,
         L["Categories switched off here are folded into 'Everything else'. Nothing is hidden."])
+    -- An empty list means ALL (Categories.Enabled), so the first one switched
+    -- off writes the others down, and "none at all" needs a mark of its own.
+    row.isChecked = Bags.Categories.Enabled
+    row.toggle = function(value)
+        local on = {}
+        for _, key in ipairs(Bags.Categories.OPTIONAL) do on[key] = Bags.Categories.Enabled(key) or nil end
+        on[value] = not on[value] or nil
+        local t = store()
+        wipe(t)
+        for key in pairs(on) do t[key] = true end
+        if not next(t) then t._none = true end
+        apply()
+    end
+    return row
 end
 
 -- The currencies this character actually has. Asked of the client rather than
@@ -305,7 +320,7 @@ local function bankPage()
             toggle("bank", L["Take over the bank as well"]),
             { type = "button", label = L["Reset the bank position"], onClick = function()
                 Bags.db().bankPos = nil
-                if Bags.Bank then Bags.Bank.Refresh() end
+                if Bags.Bank then Bags.Bank.Place() end
             end },
             { type = "desc", text = L["|cffaaaaaaThe bank window opens when you step up to a banker. The client's own bank frame is only hidden, never closed -- closing it would end the visit.|r"] },
         }),
