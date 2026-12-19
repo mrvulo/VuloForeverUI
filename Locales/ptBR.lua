@@ -1184,7 +1184,7 @@ ns:RegisterLocale("ptBR", {
     ["Show your honor"] = "Mostrar sua honra",
     ["Your honor points in the bag header, as soon as one of your characters has any."] = "Seus pontos de honra no cabeçalho das bolsas, assim que um dos seus personagens tiver algum.",
     ["Take over the bank as well"] = "Assumir também o banco",
-    ["|cffaaaaaaThe bank window opens when you step up to a banker. The client's own bank frame is only hidden, never closed -- closing it would end the visit.|r"] = "|cffaaaaaaA janela do banco abre quando você se aproxima de um banqueiro. A moldura do banco do próprio cliente apenas é ocultada, nunca fechada -- fechá-la encerraria a visita.|r",
+    ["|cffaaaaaaThe bank window opens when you step up to a banker. Closing it ends the visit, just like walking away.|r"] = "|cffaaaaaaA janela do banco abre quando você se aproxima de um banqueiro. Fechá-la encerra a visita, assim como se afastar.|r",
     ["Open the bags"] = "Abrir as bolsas",
     ["Colour the border by quality"] = "Colorir a borda por qualidade",
     ["Rounded slots"] = "Espaços arredondados",

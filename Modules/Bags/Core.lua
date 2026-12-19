@@ -364,8 +364,8 @@ function mod:OnEnable()
         if Bags.Bank and Bags.Bank.Serves() then Bags.Bank.Open() end
     end)
     self:RegisterEvent("BANKFRAME_CLOSED", function()
-        if Bags.Bank then Bags.Bank.Close() end
-    if Bags.BankView then Bags.BankView.Release() end
+        if Bags.Bank then Bags.Bank.VisitEnded() end
+        if Bags.BankView then Bags.BankView.Release() end
     end)
 
     -- The pool is grown while it is safe to grow it. A fight that starts with
@@ -426,6 +426,7 @@ function mod:OnDisable()
     ns.NextFrame(Bags.FullHelper.Apply)
     if Bags.Window then Bags.Window.Close() end
     if Bags.Bank then Bags.Bank.Close() end
+    if Bags.BankView then Bags.BankView.Release() end
     -- What we took from the client is given back; the retired bank frame
     -- only through a reload, which this asks for (Bank.lua).
     if Bags.Bank then Bags.Bank.RestoreBlizzard() end
@@ -657,7 +658,7 @@ local traced, anchorPasses, loadedAt = false, 0, GetTime()
 
 local function listTainted()
     local manager = _G.ContainerFrameSettingsManager
-    if type(manager) ~= "table" then return false end
+    if type(manager) ~= "table" then return nil end      -- nothing to ask
     local secure, by = issecurevariable(manager, "bagsShown")
     return not secure, by
 end
@@ -734,10 +735,9 @@ end
 
 function Bags.CheckTaint(where)
     if taintNoted or type(issecurevariable) ~= "function" then return end
-    local manager = _G.ContainerFrameSettingsManager
-    if type(manager) ~= "table" then return end
-    local secure, by = issecurevariable(manager, "bagsShown")
-    if secure then
+    local tainted, by = listTainted()
+    if tainted == nil then return end
+    if not tainted then
         -- Said once as well: without it a session with no note could be a
         -- clean one or one in which no bag was ever opened.
         if not cleanNoted then

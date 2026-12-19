@@ -1189,7 +1189,7 @@ ns:RegisterLocale("frFR", {
     ["Show your honor"] = "Afficher votre honneur",
     ["Your honor points in the bag header, as soon as one of your characters has any."] = "Vos points d'honneur dans l'en-tête des sacs, dès qu'un de vos personnages en possède.",
     ["Take over the bank as well"] = "Prendre aussi en charge la banque",
-    ["|cffaaaaaaThe bank window opens when you step up to a banker. The client's own bank frame is only hidden, never closed -- closing it would end the visit.|r"] = "|cffaaaaaaLa fenêtre de la banque s'ouvre quand vous vous approchez d'un banquier. Le cadre de banque du client est seulement masqué, jamais fermé : le fermer mettrait fin à la visite.|r",
+    ["|cffaaaaaaThe bank window opens when you step up to a banker. Closing it ends the visit, just like walking away.|r"] = "|cffaaaaaaLa fenêtre de la banque s'ouvre quand vous vous approchez d'un banquier. La fermer met fin à la visite, comme si vous vous éloigniez.|r",
     ["Open the bags"] = "Ouvrir les sacs",
     ["Colour the border by quality"] = "Colorer la bordure selon la qualité",
     ["Rounded slots"] = "Emplacements arrondis",

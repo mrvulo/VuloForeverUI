@@ -92,12 +92,7 @@ end
 -- The parameter is `mask`, not `bit`: naming it `bit` shadows the client's bit
 -- library inside this function, and the next line needs it.
 local function hasFlag(flags, mask)
-    if type(flags) ~= "number" then return false end
-    if type(bit) ~= "table" or type(bit.band) ~= "function" then
-        -- No bit library: fall back to arithmetic on a plain settings number.
-        return math.floor(flags / mask) % 2 == 1
-    end
-    return bit.band(flags, mask) ~= 0
+    return type(flags) == "number" and bit.band(flags, mask) ~= 0
 end
 
 local function writeTab(tab, name, flags)
@@ -267,7 +262,7 @@ function Sidebar.Layout(win, keys)
     local on = db[settingKey(win)] and true or false
 
     -- level with the first row of slots, wherever the window's look puts it
-    local top = -Bags.WindowFactory.ContentTop(db)
+    local top = -Bags.WindowFactory.ContentTop()
     local a = arrow(win)
     -- open: pointing right, towards the slots; folded: pointing left
     a.tex:SetTexture(ARROW_TEX)

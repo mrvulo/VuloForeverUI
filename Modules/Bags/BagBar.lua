@@ -117,13 +117,26 @@ local function freeSlot(bag)
     end
 end
 
--- An item on the cursor dropped onto a bag button: a bag goes into that bag
--- slot, anything else into the first free slot of that bag.
-local function drop(bag)
-    local inv = invSlot(bag)
-    if inv and cursorIsBag() then
-        PickupInventoryItem(inv)
-        return
+-- A bank tab's bag is picked up, or takes the bag on the cursor, the way the
+-- client's own bank does it: in the container slot that holds it. False for
+-- the first tab, which has no bag.
+local function bankPickup(bag)
+    local container, slot = bankBagSlot(bag)
+    if not container then return false end
+    C_Container.PickupContainerItem(container, slot)
+    return true
+end
+
+-- An item on the cursor dropped onto a button: a bag goes into that bag slot,
+-- anything else into the first free slot of that bag or bank tab.
+local function drop(win, bag)
+    if cursorIsBag() then
+        if win.key == "bank" then
+            if bankPickup(bag) then return end
+        else
+            local inv = invSlot(bag)
+            if inv then PickupInventoryItem(inv); return end
+        end
     end
     local slot = freeSlot(bag)
     if slot then
@@ -131,13 +144,6 @@ local function drop(bag)
     elseif ERR_BAG_FULL then
         UIErrorsFrame:AddMessage(ERR_BAG_FULL, 1, 0.1, 0.1, 1)
     end
-end
-
--- A bag on the cursor goes into a bank tab the way the client's own bank
--- does it: the tab's bag sits in a container slot, and that slot takes it.
-local function bankPickup(bag)
-    local container, slot = bankBagSlot(bag)
-    if container then C_Container.PickupContainerItem(container, slot) end
 end
 
 local function onEnter(self)
@@ -173,7 +179,7 @@ end
 
 local function onClick(self)
     if CursorHasItem() then
-        if self.win.key == "bank" then bankPickup(self.bag) else drop(self.bag) end
+        drop(self.win, self.bag)
         return
     end
     if self.kind == "empty" then return end
@@ -197,7 +203,7 @@ local function onDragStart(self)
 end
 
 local function onReceiveDrag(self)
-    if self.win.key == "bank" then bankPickup(self.bag) else drop(self.bag) end
+    drop(self.win, self.bag)
 end
 
 -- A slot for sale: what the next one costs, red when it is more than the

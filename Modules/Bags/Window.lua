@@ -15,6 +15,7 @@ local Window = {}
 Bags.WindowFactory = Window
 
 local PAD, HEADER_H = 10, 28
+local TOOL_ROW = 22      -- the second header row: search field and tool buttons
 local TOOL = 20          -- edge length of a tool button
 
 -- THE TWO LOOKS
@@ -34,9 +35,10 @@ local function headTop() return isStandard() and 30 or PAD end
 local function headLeft() return isStandard() and 62 or PAD end
 Window.PAD = PAD
 
--- Where the first row of slots starts, below the header and the tool row.
-function Window.ContentTop(db)
-    return headTop() + HEADER_H + (Window.HasToolRow(db) and 22 or 0)
+-- Where the first row of slots starts, below the header and the tool row. That
+-- row is always there: the settings button in it cannot be switched off.
+function Window.ContentTop()
+    return headTop() + HEADER_H + TOOL_ROW
 end
 
 -- ---------------------------------------------------------------- chrome --
@@ -99,6 +101,18 @@ local function toolButton(f, art, style, tooltip, onClick)
     return b
 end
 
+-- The Standard look's frame (see THE TWO LOOKS). Its close button is the
+-- client's; its click is ours, set on this instance of the template.
+function Window.MakeChrome(f, onClose)
+    local ok, chrome = pcall(CreateFrame, "Frame", nil, f, "PortraitFrameFlatTemplate")
+    if not (ok and chrome) then return end
+    chrome:SetAllPoints(f)
+    chrome:EnableMouse(false)
+    if chrome.CloseButton then chrome.CloseButton:SetScript("OnClick", onClose) end
+    chrome:Hide()
+    f.chrome = chrome
+end
+
 local function build(win)
     local f = CreateFrame("Frame", "VuloForeverUIBags" .. win.key, UIParent)
     f:SetFrameStrata("HIGH")
@@ -136,18 +150,7 @@ local function build(win)
     -- it, and this is the shape every other window here already uses.
     f.close = ns.UI:CreateCloseX(f, function() win.Close() end, "box")
 
-    -- The Standard look's frame (see THE TWO LOOKS). Its close button is the
-    -- client's; its click is ours, set on this instance of the template.
-    local ok, chrome = pcall(CreateFrame, "Frame", nil, f, "PortraitFrameFlatTemplate")
-    if ok and chrome then
-        chrome:SetAllPoints(f)
-        chrome:EnableMouse(false)
-        if chrome.CloseButton then
-            chrome.CloseButton:SetScript("OnClick", function() win.Close() end)
-        end
-        chrome:Hide()
-        f.chrome = chrome
-    end
+    Window.MakeChrome(f, function() win.Close() end)
 
     -- Escape closes it, like every window the client owns.
     if type(_G.UISpecialFrames) == "table" then
@@ -504,11 +507,6 @@ local function merge(items)
     return out
 end
 
--- Does this entry survive the search box? Search.lua decides.
-local function matches(entry, filter)
-    return Bags.Search.Matches(entry, filter)
-end
-
 -- How wide the window should be when it is left to decide for itself: as near
 -- to a square as a whole number of columns gets, within the range the slider
 -- offers, so a bag that fills up grows sideways instead of down the screen.
@@ -643,58 +641,18 @@ function Window.BagLabel(key)
     return (L["Bag %d"]):format(bag or 0)
 end
 
-function Window.Layout(win)
-    local db = Bags.db()
-    local f = win.frame
-    if not f then return end
-
-    local rules = Bags.Categories.Rules(win.key)
-    local grouped = Bags.Categories.Grouped(rules)
-    local bagIDs = win.bags()
-    local items, empty = collect(bagIDs)
-    local view = win.view or "all"
-    -- Profession bags leave the shelves and stand underneath as blocks of
-    -- their own (Special.lua). Taken out before anything is merged or
-    -- shelved; the column count still reckons with every slot.
-    local specials, specialSlots = nil, 0
-    if Bags.Special.Applies(win, view) then
-        local before = #items + #empty
-        items, empty, specials = Bags.Special.Split(win, items, empty)
-        specialSlots = before - #items - #empty
-    end
-    -- The view. A bank tab view ("bag:6") is a filter on the CONTAINER and is
-    -- applied before the shelves are built, because it is a different question
-    -- from which shelf something belongs on.
-    local onlyBag = tostring(view):match("^bag:(%-?%d+)$")
-    -- One bag, and the physical views further down, show every stack in its
-    -- own slot: merged first, a stack of this bag could have gone into one of
-    -- another bag and be missing here.
-    local physical = (view == "allbags" or view == "perbag") and win.key == "bags"
-    if db.mergeDuplicates and not onlyBag and not physical then items = merge(items) end
-    if onlyBag then
-        onlyBag = tonumber(onlyBag)
-        local kept, keptEmpty = {}, {}
-        for _, entry in ipairs(items) do
-            if entry.bag == onlyBag then kept[#kept + 1] = entry end
-        end
-        for _, entry in ipairs(empty) do
-            if entry.bag == onlyBag then keptEmpty[#keptEmpty + 1] = entry end
-        end
-        items, empty = kept, keptEmpty
-    end
-
-    -- Sort into shelves. Without grouping everything lands on one.
-    local buckets = {}
-    local keys = {}
+-- Items onto their shelves: the lists by shelf, and the shelves in the order
+-- they are drawn. Without grouping everything lands on one. `headings`: a shelf
+-- that is empty but switched on is drawn as a heading with nothing under it,
+-- for someone used to finding a category in the same place every time.
+local function shelve(items, rules, headings)
+    local buckets, keys = {}, {}
     for _, entry in ipairs(items) do
         local key = Bags.Categories.For(entry, rules) or "misc"
         if not buckets[key] then buckets[key] = {}; keys[#keys + 1] = key end
         table.insert(buckets[key], entry)
     end
-    -- A shelf that is empty but switched on is drawn as a heading with
-    -- nothing under it, which is what someone wants who is used to finding
-    -- a category in the same place every time.
-    if grouped and rules.categories and db.hideEmptyCategories == false then
+    if headings and rules.categories then
         for _, key in ipairs(Bags.Categories.ORDER) do
             if not buckets[key] and Bags.Categories.Enabled(key) then
                 buckets[key] = {}
@@ -702,8 +660,34 @@ function Window.Layout(win)
             end
         end
     end
-    local order = Bags.Categories.Sort(keys)
-    win.shelves = order
+    return buckets, Bags.Categories.Sort(keys)
+end
+
+function Window.Layout(win)
+    local db = Bags.db()
+    local f = win.frame
+    if not f then return end
+
+    -- before anything is painted: borders are cut to the window's own pixels
+    f:SetScale(db.scale or 1)
+
+    local rules = Bags.Categories.Rules(win.key)
+    local grouped = Bags.Categories.Grouped(rules)
+    local headings = grouped and db.hideEmptyCategories == false
+    local hideFree = grouped and rules.hideEmpty
+    local bagIDs = win.bags()
+    local items, empty = collect(bagIDs)
+
+    -- THE SHELVES, worked out the same way whatever view is picked: the side
+    -- bar lists them, and a button that goes when another one is clicked
+    -- cannot be clicked itself. Profession bags leave them and stand
+    -- underneath as blocks of their own (Special.lua), taken out before
+    -- anything is merged.
+    local rest, restEmpty, blocks = Bags.Special.Split(win, items, empty)
+    local merged = db.mergeDuplicates and merge(rest) or rest
+    local buckets, order = shelve(merged, rules, headings)
+    win.shelves = CopyTable(order)
+    if #restEmpty > 0 and not hideFree then win.shelves[#win.shelves + 1] = "free" end
     -- The first item of each shelf, as the face of a shelf that has no fixed
     -- icon of its own (the player's own categories, sets) in the side bar.
     win.shelfIcons = win.shelfIcons or {}
@@ -714,10 +698,38 @@ function Window.Layout(win)
         if icon then win.shelfIcons[key] = icon end
     end
 
-    if view ~= "all" and not onlyBag then
-        local only = {}
-        for _, key in ipairs(order) do if key == view then only[#only + 1] = key end end
-        order = only
+    -- THE VIEW: what of it all is drawn. A bank tab view ("bag:6") is a filter
+    -- on the CONTAINER, a different question from which shelf something is on.
+    -- One bag and the physical views show every stack in its own slot, never a
+    -- merged one: a stack of this bag could have gone into one of another.
+    local view = win.view or "all"
+    local onlyBag = tonumber(tostring(view):match("^bag:(%-?%d+)$"))
+    local physical = (view == "allbags" or view == "perbag") and win.key == "bags"
+    if not onlyBag and not physical and view ~= "all" then
+        if tContains(win.shelves, view) then
+            order = view == "free" and {} or { view }
+        else
+            -- the shelf has gone with its last item: everything again, instead
+            -- of a window with nothing in it
+            view, win.view = "all", "all"
+        end
+    end
+    -- The column count still reckons with the slots of the profession bags.
+    local specials, specialSlots = nil, 0
+    if onlyBag then
+        local function inBag(list)
+            local kept = {}
+            for _, entry in ipairs(list) do
+                if entry.bag == onlyBag then kept[#kept + 1] = entry end
+            end
+            return kept
+        end
+        items, empty = inBag(items), inBag(empty)
+        buckets, order = shelve(items, rules, headings)
+    elseif view ~= "perbag" then
+        specials = blocks
+        specialSlots = #items + #empty - #rest - #restEmpty
+        items, empty = physical and rest or merged, restEmpty
     end
 
     -- All bags and per bag: the bags as they physically are, item and empty
@@ -748,35 +760,27 @@ function Window.Layout(win)
     -- The free slots. They are what a player drops things into, so they stay
     -- whatever the view is -- except on a grouped window that asked for them
     -- to go, which is what "hide empty slots when grouped" means.
-    if not physical and #empty > 0 and not (grouped and rules.hideEmpty) then
+    if #empty > 0 and not hideFree and not physical then
         buckets.free = empty
         order[#order + 1] = "free"
     end
 
     -- The profession bags, one block each, while their button has them
     -- unfolded -- and during a search in any case, so a hit is never hidden.
-    -- Onto a copy of `order` for the same reason as the keyring below.
     local searching = type(win.filter) == "string" and win.filter ~= ""
     if specials and (searching or Bags.Special.IsOpen()) then
-        local withBlocks = {}
-        for i, key in ipairs(order) do withBlocks[i] = key end
         for _, block in ipairs(specials) do
-            withBlocks[#withBlocks + 1] = block.key
+            order[#order + 1] = block.key
             buckets[block.key] = block.list
         end
-        order = withBlocks
     end
 
     -- The keyring: a block of its own under everything else, in every view,
-    -- while its button has it unfolded (Keyring.lua). Not a shelf: `order`
-    -- may still be the very table the side bar lists (win.shelves), so the
-    -- keyring goes onto a copy and never becomes a row there.
+    -- while its button has it unfolded (Keyring.lua). Not a shelf, so it has
+    -- no button in the side bar.
     local keyEntries, keyCount = Bags.Keyring.Entries(win)
     if keyEntries then
-        local withKeys = {}
-        for i, key in ipairs(order) do withKeys[i] = key end
-        withKeys[#withKeys + 1] = "keyring"
-        order = withKeys
+        order[#order + 1] = "keyring"
         buckets.keyring = keyEntries
     end
 
@@ -796,11 +800,7 @@ function Window.Layout(win)
     -- [bag][slot] -> its placed entry, for repainting one slot
     win.placedAt = win.placedAt or {}
     for _, t in pairs(win.placedAt) do wipe(t) end
-    -- The second header row carries the search field and the tool buttons, so
-    -- it is reserved while either is on. Asked the same way the field itself
-    -- is shown (search ~= false): a nil setting meant a field on screen with no
-    -- room made for it, drawn over the tools and eating their clicks.
-    local y = headTop() + HEADER_H + (Window.HasToolRow(db) and 22 or 0)
+    local y = Window.ContentTop()
     y = y + Bags.BagBar.Layout(win, left, y)
     local sectionIndex = 0
     local missing, refused = false, false
@@ -857,10 +857,10 @@ function Window.Layout(win)
                 slot.frame:SetPoint("TOPLEFT", f, "TOPLEFT", px, py)
                 slot.placedIn, slot.px, slot.py = f, px, py
             end
-            slot.mergedCount = entry.merged
+            slot.mergedCount = not (physical or onlyBag) and entry.merged or nil
             Bags.Slots.Paint(slot, entry.bag, entry.slot, entry.info)
             Bags.Slots.ApplyMode(slot, entry.bag, entry.slot, entry.info)
-            local filtered = not matches(entry, win.filter) or Bags.Context.Fades(entry.info)
+            local filtered = not Bags.Search.Matches(entry, win.filter) or Bags.Context.Fades(entry.info)
             Bags.Slots.SetFiltered(slot, filtered)
             local rec = { slot = slot, bag = entry.bag, slotID = entry.slot, filtered = filtered }
             win.placed[#win.placed + 1] = rec
@@ -886,13 +886,9 @@ function Window.Layout(win)
     -- are, so the header cannot run into itself with few columns.
     ns.UI.FontFor("bags", f.info, 11, nil)
     setHeader(win, headerParts(win, bagIDs, db), db)
-    ns.UI.FontFor("bags", f.title, 13, nil)
-    f.title:SetText(Bags.Title(win.key))
+    Window.PaintFrame(win)          -- the title, which MinWidth measures
     width = math.max(width, Window.MinWidth(win, db))
-
     f:SetSize(width, math.max(y + PAD, (barH or 0) + PAD))
-    f:SetScale(db.scale or 1)
-    Window.PaintFrame(win)
     ns.UI.FontFor("bags", f.search, 12, nil)
     ns.UI.FontFor("bags", f.search.hint, 12, nil)
     f.search.hint:SetText(L["Search"])
@@ -911,9 +907,11 @@ function Window.Layout(win)
     end
 end
 
--- The window's own ground and border, or the client's frame in their place.
-function Window.PaintFrame(win)
-    local db, f = Bags.db(), win.frame
+-- A window's own ground and border, or the client's frame in their place, and
+-- the title: the bags, the bank and the offline bank view (BankView.lua).
+-- Says whether the Standard look is on.
+function Window.PaintLook(f, title, portrait)
+    local db = Bags.db()
     local standard = isStandard() and f.chrome ~= nil
     if f.chrome then
         f.chrome:SetShown(standard)
@@ -926,10 +924,8 @@ function Window.PaintFrame(win)
             -- bottom, border just over our own ground and under the buttons.
             if f.chrome.Bg then f.chrome.Bg:SetFrameLevel(0) end
             if f.chrome.NineSlice then f.chrome.NineSlice:SetFrameLevel(level + 1) end
-            if f.chrome.SetTitle then f.chrome:SetTitle(Bags.Title(win.key)) end
-            if f.chrome.SetPortraitToAsset then
-                f.chrome:SetPortraitToAsset(win.key == "bank" and 133784 or 133633)
-            end
+            if f.chrome.SetTitle then f.chrome:SetTitle(title) end
+            if f.chrome.SetPortraitToAsset then f.chrome:SetPortraitToAsset(portrait) end
         end
     end
     f.close:SetShown(not standard)
@@ -945,19 +941,21 @@ function Window.PaintFrame(win)
         ns.LayoutEdges(f.edges, f, 0, 0, 0, 0, 0, 0)
     else
         f.bg:SetAllPoints(f)
-        f.bg:SetColorTexture(db.bgColor.r, db.bgColor.g, db.bgColor.b, db.bgColor.a or 0.92)
+        f.bg:SetColorTexture(db.bgColor.r, db.bgColor.g, db.bgColor.b, db.bgColor.a or 0.97)
         ns.LayoutEdges(f.edges, f, db.borderSize or 1,
             db.borderColor.r, db.borderColor.g, db.borderColor.b, db.borderColor.a or 0.12, 0)
     end
     ns.UI.FontFor("bags", f.title, 13, nil)
-    f.title:SetText(Bags.Title(win.key))
+    f.title:SetText(title)
+    return standard
 end
 
--- The tool row: whichever tools are switched on, laid out left to right under
--- the title, with the active mode lit.
-function Window.HasToolRow(db)
-    -- The settings button is always there, so the row always is.
-    return true
+Window.BANK_PORTRAIT = 133784
+local BAGS_PORTRAIT = 133633
+
+function Window.PaintFrame(win)
+    Window.PaintLook(win.frame, Bags.Title(win.key),
+        win.key == "bank" and Window.BANK_PORTRAIT or BAGS_PORTRAIT)
 end
 
 -- The tool buttons sit at the right end of the search row, and the search

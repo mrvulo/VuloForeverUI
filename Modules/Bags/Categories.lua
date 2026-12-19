@@ -87,9 +87,15 @@ function Categories.Enabled(key)
     return list[key] == true
 end
 
+-- Junk as the shelf and the faded icon mean it: every grey, worth something or
+-- not, and whatever the player marked by hand (Modules/QoL/Junk.lua).
+function Categories.IsJunk(info)
+    return info.quality == POOR or ns.Junk.IsMarked(info.itemID)
+end
+
 -- The class shelf, before any of the groupings get a say.
 local function classOf(info)
-    if type(info.quality) == "number" and info.quality == POOR then return "junk" end
+    if Categories.IsJunk(info) then return "junk" end
     local itemID = info.itemID
     if type(itemID) ~= "number" then return "misc" end
     local _, _, _, _, _, classID = C_Item.GetItemInfoInstant(itemID)
@@ -173,7 +179,7 @@ function Categories.For(entry, rules)
     end
 
     local class = classOf(info)
-    if class == "junk" then
+    if class == "junk" and rules.categories then
         return Categories.Enabled("junk") and "junk" or "misc"
     end
 

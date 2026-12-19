@@ -1189,7 +1189,7 @@ ns:RegisterLocale("ruRU", {
     ["Show your honor"] = "Показывать вашу честь",
     ["Your honor points in the bag header, as soon as one of your characters has any."] = "Ваши очки чести в заголовке сумок, как только они появятся хотя бы у одного вашего персонажа.",
     ["Take over the bank as well"] = "Взять на себя и банк",
-    ["|cffaaaaaaThe bank window opens when you step up to a banker. The client's own bank frame is only hidden, never closed -- closing it would end the visit.|r"] = "|cffaaaaaaОкно банка открывается, когда вы подходите к банкиру. Собственная рамка банка клиента только скрыта, но не закрыта — закрытие завершило бы посещение.|r",
+    ["|cffaaaaaaThe bank window opens when you step up to a banker. Closing it ends the visit, just like walking away.|r"] = "|cffaaaaaaОкно банка открывается, когда вы подходите к банкиру. Если его закрыть, посещение завершится, как и когда вы отходите.|r",
     ["Open the bags"] = "Открывать сумки",
     ["Colour the border by quality"] = "Окрашивать рамку по качеству",
     ["Rounded slots"] = "Скругленные ячейки",

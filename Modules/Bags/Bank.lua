@@ -90,7 +90,7 @@ local function keepServing()
     keeper:SetScript("OnEvent", function(_, event)
         if Bags.mod.active then return end              -- the module has its own again
         if event == "BANKFRAME_OPENED" then Bank.Open()
-        elseif event == "BANKFRAME_CLOSED" then Bank.Close()
+        elseif event == "BANKFRAME_CLOSED" then Bank.VisitEnded()
         else
             Bank.Refresh()
             if Bags.Window then Bags.Window.Refresh() end
@@ -123,10 +123,24 @@ function Bank.Open()
     end
 end
 
-function Bank.Close()
-    -- before the hide: the hide below must not end a visit that has ended
+-- Our window went away while the visit was on: the client is told, once.
+-- With its own frame not retired yet, ending the visit is that frame's job.
+local function endVisit()
+    if not visiting then return end
     visiting = false
+    if retired and C_Bank and C_Bank.CloseBankFrame then C_Bank.CloseBankFrame() end
+end
+
+-- BANKFRAME_CLOSED: the visit is over already, only the window has to go.
+function Bank.VisitEnded()
+    visiting = false
+    Bank.Close()
+end
+
+-- The close buttons, and everything else that puts the window away.
+function Bank.Close()
     baseClose()
+    endVisit()
     -- The bags go with it, but only if the bank is what brought them up.
     if Bank.openedBags then
         Bank.openedBags = nil
@@ -143,8 +157,6 @@ function Bank.Hook()
     Bank.hooked = true
     Bank.frame:HookScript("OnHide", function()
         -- still shown = only a parent went (the interface hidden), not a close
-        if not (visiting and retired) or Bank.frame:IsShown() then return end
-        visiting = false
-        if C_Bank and C_Bank.CloseBankFrame then C_Bank.CloseBankFrame() end
+        if not Bank.frame:IsShown() then endVisit() end
     end)
 end

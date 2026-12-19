@@ -1,8 +1,7 @@
 -- VuloForeverUI / Modules / Bags / Items
 --
 -- The facts about an item that the bag window asks for over and over: what it
--- binds like, which expansion it is from, which slot it is worn in, whether it
--- belongs to an equipment set.
+-- binds like, which slot it is worn in, whether it belongs to an equipment set.
 --
 -- Cached per item id, because the layout asks for them once per slot per draw
 -- and C_Item.GetItemInfo is a database lookup, not a table read. The cache is
@@ -26,8 +25,8 @@ local TO_BNET_E = BIND.ToBnetAccountUntilEquipped or 9
 
 local facts = {}
 
--- C_Item.GetItemInfo hands back the long list; the three fields wanted here sit
--- at 9 (equip location), 14 (bind type) and 15 (expansion). Asked by position
+-- C_Item.GetItemInfo hands back the long list; the two fields wanted here sit
+-- at 9 (equip location) and 14 (bind type). Asked by position
 -- because that is how the client returns them, and checked by type because a
 -- client that returns one field fewer must not silently shift the others.
 local function lookup(itemID)
@@ -35,14 +34,13 @@ local function lookup(itemID)
     if cached then return cached end
     if type(C_Item.GetItemInfo) ~= "function" then return nil end
 
-    local _, _, _, _, _, _, _, _, equipLoc, _, _, _, _, bind, expac = C_Item.GetItemInfo(itemID)
+    local _, _, _, _, _, _, _, _, equipLoc, _, _, _, _, bind = C_Item.GetItemInfo(itemID)
     -- Not loaded yet: answered later, from the draw that follows the client's
     -- own GET_ITEM_INFO_RECEIVED.
-    if bind == nil and expac == nil and equipLoc == nil then return nil end
+    if bind == nil and equipLoc == nil then return nil end
 
     local entry = {
         bind     = type(bind) == "number" and bind or nil,
-        expac    = type(expac) == "number" and expac or nil,
         equipLoc = (type(equipLoc) == "string" and equipLoc ~= "") and equipLoc or nil,
     }
     facts[itemID] = entry

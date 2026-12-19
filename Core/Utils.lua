@@ -291,6 +291,21 @@ function ns.BagSlotLocation(bag, slot)
     return sharedLoc
 end
 
+-- Lower case for comparing what a player types with a name. string.lower leaves
+-- UTF-8 capitals alone; the ones a German, French, Spanish or Portuguese name
+-- starts a word with are folded by hand. All of them start with byte 195.
+local FOLD = {
+    ["Ä"] = "ä", ["Ö"] = "ö", ["Ü"] = "ü", ["É"] = "é", ["È"] = "è", ["Ê"] = "ê",
+    ["À"] = "à", ["Á"] = "á", ["Â"] = "â", ["Ç"] = "ç", ["Í"] = "í", ["Ó"] = "ó",
+    ["Ú"] = "ú", ["Ñ"] = "ñ", ["Ô"] = "ô", ["Õ"] = "õ", ["Ã"] = "ã",
+    ["Ë"] = "ë", ["Î"] = "î", ["Ï"] = "ï", ["Û"] = "û", ["Ù"] = "ù", ["Ì"] = "ì", ["Ò"] = "ò",
+}
+function ns.FoldCase(s)
+    s = s:lower()
+    if s:find("\195", 1, true) then s = s:gsub("\195[\128-\191]", FOLD) end
+    return s
+end
+
 function ns.CarriedBags()
     local out = {}
     local idx = Enum.BagIndex

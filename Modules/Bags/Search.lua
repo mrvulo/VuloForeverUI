@@ -57,10 +57,7 @@ local function itemLevel(entry, info)
     return nil
 end
 
-local function isJunk(_, info)
-    if ns.Junk and ns.Junk.IsJunk then return ns.Junk.IsJunk(info) and true or false end
-    return type(info.quality) == "number" and info.quality == (Q.Poor or 0)
-end
+local function isJunk(_, info) return ns.Junk.IsJunk(info) end
 
 -- --------------------------------------------------------------- keywords --
 
@@ -122,7 +119,7 @@ local function byClientName(word)
         local itemType, itemSubType, equipLoc = instant(info)
         for _, name in ipairs({ itemType, itemSubType,
             (type(equipLoc) == "string" and equipLoc ~= "") and Bags.Items.EquipLocLabel(equipLoc) or nil }) do
-            if type(name) == "string" and name:lower():sub(1, #word) == word then return true end
+            if type(name) == "string" and ns.FoldCase(name):sub(1, #word) == word then return true end
         end
         return false
     end
@@ -161,7 +158,7 @@ local function nameOf(info)
     if type(link) ~= "string" then return nil end
     local name = C_Item.GetItemNameByID and C_Item.GetItemNameByID(link)
     if type(name) ~= "string" then name = link end
-    return name:lower()
+    return ns.FoldCase(name)
 end
 
 local function nameTest(word)
@@ -201,7 +198,7 @@ local function compile(text)
     local hit = compiled[text]
     if hit then return hit end
     local groups = {}
-    for part in (text:lower() .. "|"):gmatch("([^|]*)|") do
+    for part in (ns.FoldCase(text) .. "|"):gmatch("([^|]*)|") do
         local group = {}
         for word in part:gmatch("%S+") do group[#group + 1] = termTest(word) end
         if #group > 0 then groups[#groups + 1] = group end

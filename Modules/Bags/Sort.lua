@@ -74,16 +74,6 @@ local function mute(on)
     for _, id in ipairs(PICKUP_SOUNDS) do fn(id) end
 end
 
--- Junk the vendor pays for: grey quality and not marked worthless by the
--- client. Shared with the "C" mark on the slot, so the two can never disagree.
-function Sort.IsVendorJunk(info)
-    if not info then return false end
-    -- marked by hand in Quality of Life (Modules/QoL/Junk.lua)
-    if ns.Junk and ns.Junk.IsMarked(info.itemID) then return true end
-    if type(info.quality) ~= "number" or info.quality ~= 0 then return false end
-    return not info.hasNoValue
-end
-
 -- ---------------------------------------------------------------------------
 -- The fixed orders. Item class, then the sub-classes where the client's own
 -- numbering reads badly (weapons, armour, trade goods), then the equip slot.
@@ -519,8 +509,9 @@ local function orderBags(run, bagIDs, method, fromBottom, patient)
         item.special = n
     end
 
-    local kept = filter(items, function(i) return not Sort.IsVendorJunk(i) end)
-    local junk = filter(items, function(i) return Sort.IsVendorJunk(i) end)
+    -- the same test that puts the "C" on a slot, so the two never disagree
+    local kept = filter(items, function(i) return not ns.Junk.IsJunk(i) end)
+    local junk = filter(items, function(i) return ns.Junk.IsJunk(i) end)
     if fromBottom then kept, junk = junk, kept end
 
     local at = {}

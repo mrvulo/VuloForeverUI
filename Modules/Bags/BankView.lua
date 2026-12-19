@@ -64,7 +64,7 @@ function BankView.Snapshot()
     end
     cache.time = time()
     cache.tabs = tabs
-    if BankView.frame and BankView.frame:IsShown() then BankView.Layout() end
+    BankView.Refresh()
 end
 
 -- Coalesced: a bank visit fires a burst of bag updates, and one snapshot a
@@ -84,12 +84,13 @@ for _, e in ipairs({ "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "BAG_UPDATE_DELAYED
     events:RegisterEvent(e)
 end
 events:SetScript("OnEvent", function(_, event)
+    -- also while the module is off: switched on again later, a visit that has
+    -- long ended would put an empty bank over the remembered one
+    if event == "BANKFRAME_CLOSED" then atBank = false; return end
     if not (Bags.mod and Bags.mod.active) then return end
     if event == "BANKFRAME_OPENED" then
         atBank = true
         queueSnapshot()
-    elseif event == "BANKFRAME_CLOSED" then
-        atBank = false
     elseif atBank then
         queueSnapshot()
     end
@@ -130,18 +131,8 @@ local function build()
     f.stamp:SetPoint("LEFT", f.title, "RIGHT", 8, 0)
     f.stamp:SetTextColor(0.55, 0.55, 0.6)
     f.close = ns.UI:CreateCloseX(f, function() f:Hide() end, "box")
-    -- The Standard look's frame, the same recipe as the bag windows
-    -- (Window.lua, THE TWO LOOKS): a child one level below the window, its
-    -- ground and border taken down under the content.
-    f:SetFrameLevel(3)
-    local ok, chrome = pcall(CreateFrame, "Frame", nil, f, "PortraitFrameFlatTemplate")
-    if ok and chrome then
-        chrome:SetAllPoints(f)
-        chrome:EnableMouse(false)
-        if chrome.CloseButton then chrome.CloseButton:SetScript("OnClick", function() f:Hide() end) end
-        chrome:Hide()
-        f.chrome = chrome
-    end
+    f:SetFrameLevel(3)     -- as the bag windows (Window.lua, build)
+    Bags.WindowFactory.MakeChrome(f, function() f:Hide() end)
     if type(_G.UISpecialFrames) == "table" then table.insert(_G.UISpecialFrames, f:GetName()) end
 
     local scroll = CreateFrame("ScrollFrame", nil, f)
@@ -230,30 +221,10 @@ function BankView.Layout()
 
     -- The look: our flat window, or the client's frame (Standard), where the
     -- content starts below its title bar and right of its portrait.
-    local standard = db.style == "standard" and f.chrome ~= nil
+    f:SetScale(db.scale or 1)          -- first: borders are cut to its pixels
+    local Factory = Bags.WindowFactory
+    local standard = Factory.PaintLook(f, Bags.Title("bank"), Factory.BANK_PORTRAIT)
     local header = standard and 62 or HEADER
-    f.bg:ClearAllPoints()
-    if standard then
-        local level = f:GetFrameLevel()
-        f.chrome:Show()
-        f.chrome:SetFrameLevel(math.max(0, level - 1))
-        if f.chrome.Bg then f.chrome.Bg:SetFrameLevel(0) end
-        if f.chrome.NineSlice then f.chrome.NineSlice:SetFrameLevel(level + 1) end
-        if f.chrome.SetTitle then f.chrome:SetTitle(L["Bank"]) end
-        if f.chrome.SetPortraitToAsset then f.chrome:SetPortraitToAsset(133784) end
-        f.bg:SetPoint("TOPLEFT", f, "TOPLEFT", 3, -3)
-        f.bg:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -3, 3)
-        f.bg:SetColorTexture(0.06, 0.06, 0.07, 0.97)
-        ns.LayoutEdges(f.edges, f, 0, 0, 0, 0, 0, 0)
-    else
-        if f.chrome then f.chrome:Hide() end
-        f.bg:SetAllPoints(f)
-        f.bg:SetColorTexture(db.bgColor.r, db.bgColor.g, db.bgColor.b, db.bgColor.a or 0.97)
-        ns.LayoutEdges(f.edges, f, db.borderSize or 1,
-            db.borderColor.r, db.borderColor.g, db.borderColor.b, db.borderColor.a or 0.12, 0)
-    end
-    f.title:SetShown(not standard)
-    f.close:SetShown(not standard)
     f.stamp:ClearAllPoints()
     if standard then
         f.stamp:SetPoint("TOPRIGHT", f, "TOPRIGHT", -PAD, -32)
@@ -263,8 +234,6 @@ function BankView.Layout()
     f.scroll:ClearAllPoints()
     f.scroll:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -header)
     f.scroll:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -PAD, PAD)
-    ns.UI.FontFor("bags", f.title, 13, nil)
-    f.title:SetText(L["Bank"])
     ns.UI.FontFor("bags", f.stamp, 11, nil)
     f.stamp:SetText(cache.time and (L["as of %s"]):format(date("%d.%m. %H:%M", cache.time)) or "")
 
@@ -322,11 +291,14 @@ function BankView.Layout()
     for i = si + 1, #f.slots do f.slots[i]:Hide() end
 
     f.content:SetSize(gridW, math.max(1, y))
-    f:SetScale(db.scale or 1)
     -- never narrower than the header line ("as of ..." beside the portrait)
     local minW = (standard and 62 or (PAD + (f.title:GetStringWidth() or 0) + 8 + 24))
         + (f.stamp:GetStringWidth() or 0) + PAD
     f:SetSize(math.max(gridW + PAD * 2, math.ceil(minW)), math.min(MAX_H, y + header + PAD))
+end
+
+function BankView.Refresh()
+    if BankView.frame and BankView.frame:IsShown() then BankView.Layout() end
 end
 
 function BankView.Toggle()

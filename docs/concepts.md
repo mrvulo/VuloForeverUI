@@ -114,6 +114,15 @@ These apply to every visible change, in every module.
   one texture, mirrored. Icons 22 px, square item icons from the `ICON` table;
   a player-made category or set shows its first item, an empty one a bag.
   Hairline between column and slots.
+  It always lists the same buttons, whatever is picked: every shelf of the
+  whole window and "Free", never only those of the one bag or tab shown. A picked shelf that loses its last item goes back
+  to "All items", never to an empty window.
+- **Junk, two tests:** `ns.Junk.IsJunk` (grey with a vendor price, or marked by
+  hand) is what gets the "C", is sorted last and sold;
+  `Categories.IsJunk` (any grey, or marked) is the "Junk" shelf and the faded
+  icon. No third copy.
+- **Splitting a stack** keeps the stack that was clicked (bag, slot, GUID) and
+  checks it again at "Okay": slots are pooled and move under an open popup.
 - **Slot colours:** quality ring for uncommon and better; profession bags
   tinted by bag family (`FAMILY_COLORS` in `Slots.lua`): first the family the
   container reports, then the family of the bag item itself, then — reagent
@@ -149,7 +158,10 @@ These apply to every visible change, in every module.
   Reason: its OnShow picks a tab, which buys the free first tab and writes
   `BankPanel.bankType`; run in our taint, that blocked `PurchaseBankTab` and,
   through `GetActiveBankType` in the item click, every `UseContainerItem` for
-  the session. Closing our bank window ends the visit (`C_Bank.CloseBankFrame`);
+  the session. Closing our bank window ends the visit (`C_Bank.CloseBankFrame`),
+  by its X as well as by Escape: `Bank.Close` ends it, only the client's own
+  BANKFRAME_CLOSED goes through `Bank.VisitEnded` (until 2026-12-19 the X took
+  the visit for over and never told the client);
   the free tab is bought with our buy button. Never hand the scripts back from
   addon code: switching the bank off asks for a /reload, and our window keeps
   serving the bank until then (`Bank.Serves`).

@@ -46,9 +46,7 @@ function Gold.Entry()
     return entry
 end
 
--- Money as the client writes it, with the coin icons. GetMoneyString does not
--- exist on this client (checked against the 1.60.1 API list); the currency
--- namespace carries the same job.
+-- Money as the client writes it, with the coin icons.
 function Gold.Text(amount)
     local fn = C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString
     if type(fn) == "function" then

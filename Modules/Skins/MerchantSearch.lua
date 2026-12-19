@@ -85,20 +85,7 @@ end
 
 -- ------------------------------------------------------------ matching --
 
--- string.lower leaves UTF-8 capitals alone; the ones a German, French,
--- Spanish or Portuguese item name starts a word with are folded by hand.
-local FOLD = {
-    ["Ä"] = "ä", ["Ö"] = "ö", ["Ü"] = "ü", ["É"] = "é", ["È"] = "è", ["Ê"] = "ê",
-    ["À"] = "à", ["Á"] = "á", ["Â"] = "â", ["Ç"] = "ç", ["Í"] = "í", ["Ó"] = "ó",
-    ["Ú"] = "ú", ["Ñ"] = "ñ", ["Ô"] = "ô", ["Õ"] = "õ", ["Ã"] = "ã",
-}
-local function fold(s)
-    s = s:lower()
-    for up, low in pairs(FOLD) do
-        if s:find(up, 1, true) then s = s:gsub(up, low) end
-    end
-    return s
-end
+local fold = ns.FoldCase
 
 -- Every word of the query must appear in the name, in any order.
 local function matches(name, words)

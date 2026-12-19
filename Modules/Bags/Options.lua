@@ -38,6 +38,7 @@ local function apply()
         end
         Bags.Bank.Refresh()
     end
+    if Bags.BankView then Bags.BankView.Refresh() end
 end
 
 local function db() return Bags.db() end
@@ -322,7 +323,7 @@ local function bankPage()
                 Bags.db().bankPos = nil
                 if Bags.Bank then Bags.Bank.Place() end
             end },
-            { type = "desc", text = L["|cffaaaaaaThe bank window opens when you step up to a banker. The client's own bank frame is only hidden, never closed -- closing it would end the visit.|r"] },
+            { type = "desc", text = L["|cffaaaaaaThe bank window opens when you step up to a banker. Closing it ends the visit, just like walking away.|r"] },
         }),
 
         section(L["Grouping"], {
@@ -371,8 +372,8 @@ local function categoriesPage()
         { type = "desc", text = L["Your own categories, each made from a search -- the same words the search box understands (hover it for the list). They come before the built-in categories, in this order; an item that fits two goes to the first. They show while \"Sort into categories\" is on."] },
     }
 
-    -- A category that is the default view and is renamed or removed here
-    -- left the bags opening on a view that no longer exists: only "Free".
+    -- A category that is the default view and is renamed or removed here:
+    -- the bags open on everything again.
     local function keepDefaultView()
         local d = Bags.db()
         for _, v in ipairs(Bags.Categories.ViewValues()) do

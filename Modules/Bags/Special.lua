@@ -61,12 +61,6 @@ function Special.Has(win)
     return list(win) ~= nil
 end
 
--- Does this view pull the special bags out at all?
-function Special.Applies(win, view)
-    if view == "perbag" or tostring(view):match("^bag:") then return false end
-    return Special.Has(win)
-end
-
 -- The face of the tool button: the first special bag's own icon.
 function Special.Icon(win)
     local bags = list(win)

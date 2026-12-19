@@ -116,6 +116,7 @@ jemand ohne den Code prüfen kann.
 | F-104 | Flaggenträger im Schlachtfeld als eigene Rahmen: im Edit Mode verschiebbar, im Modern-Look, Klick nimmt ins Ziel | Einheitenrahmen | gebaut | – |
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
 | F-109 | Rote Fehlermeldungen ausblenden: nur Abklingzeit/Ressourcen/Reichweite oder alle | Komfort | gebaut | – |
+| F-114 | Taschen: Suche findet große Umlaute, Stapelteilen trifft nur den angeklickten Stapel, Gegenstände auf Bankfach-Knöpfe ziehen, markierter Schrott in der Kategorie Schrott | Taschen | gebaut | – |
 | F-112 | Ehre in der Taschen-Kopfzeile; Überfahren von Ehre, Währung oder Gold zeigt den Stand aller Charaktere | Taschen | gebaut | – |
 | F-113 | Herkunftshinweis im Chat, wenn der Code unter einem anderen Ordnernamen läuft; Vergleichswerkzeug für fremde Addons | Kern | gebaut | – |
 | F-111 | Kampfuhr zählt genau die eigene Zeit im Kampf, auch über ein Neuladen hinweg | Schadensmesser | gebaut | – |
@@ -146,6 +147,8 @@ jemand ohne den Code prüfen kann.
 - **Dann** sind alle Symbole 22 px, eckig, gleich gerahmt; nicht gewählte grau, gewählte farbig mit Goldrand und Goldbalken; Hover macht farbig.
 - **Dann** stößt nichts an den Rahmen, zwischen Leiste und Plätzen liegt eine feine Linie.
 - **Wenn** du eine neue Kategorie anlegst, **dann** zeigt sie das Symbol ihres ersten Gegenstands.
+- **Wenn** du eine Kategorie anklickst, **dann** bleibt der Knopf „Frei“ in der Leiste und ist anklickbar.
+- Angenommen eine Kategorie ist gewählt, **wenn** ihr letzter Gegenstand geht, **dann** zeigt das Fenster wieder alle Gegenstände.
 
 ### F-07 Berufstaschen-Farben
 - Angenommen eine Reagenzien- oder Berufstasche steckt, **dann** haben ihre Plätze den Farbrand der Taschenart — leer wie belegt, in jeder Ansicht und Kategorie, in beiden Stilen.
@@ -155,11 +158,12 @@ jemand ohne den Code prüfen kann.
 
 ### F-08 Bank-Ansicht unterwegs
 - Angenommen Stil Standard, **wenn** du im Taschenfenster den Münzknopf drückst, **dann** öffnet sich die Bank-Ansicht im Blizzard-Rahmen mit Bank-Porträt und „vom …“ rechts unter der Titelleiste.
+- Angenommen die Bank-Ansicht ist offen, **wenn** du Stil, Größe oder Plätze änderst, **dann** ändert sie sich sofort mit; schaltest du das Taschen-Modul ab, geht sie zu.
 
 ### F-09 Client-Taschen ohne Taint
 - **Wenn** du an der Bank ein Item aus den Taschen per Rechtsklick benutzt oder einlagerst, **dann** kommt kein `ADDON_ACTION_FORBIDDEN … UNKNOWN()`, auch nicht später in derselben Sitzung.
 - Angenommen das erste Bankfach ist noch nicht gekauft, **dann** kauft es der Kaufknopf im Bankfenster ohne Fehler, und das Spiel kauft es nicht mehr von selbst.
-- **Wenn** du das Bankfenster mit X oder Escape schließt, **dann** ist der Bankbesuch beendet; ein erneuter Klick auf den Bankier öffnet es wieder.
+- **Wenn** du das Bankfenster mit X oder Escape schließt, **dann** ist der Bankbesuch beendet; ein erneuter Klick auf den Bankier öffnet es wieder, und ein Rechtsklick in den Taschen lagert nichts mehr ein.
 - Angenommen du öffnest und schließt die Taschen mehrmals und gehst zur Bank, **dann** kommt kein `ADDON_ACTION_FORBIDDEN … PurchaseBankTab()`.
 - **Wenn** du danach den Bearbeitungsmodus öffnest und schließt, **dann** kommt kein Fehler aus `CompactUnitFrame`.
 - **Dann** steht nach einigen Sitzungen kein Eintrag `taint` im Diagnoseprotokoll (Claude prüft den Rückkanal).
@@ -858,6 +862,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Angenommen „Außerhalb des Kampfes sichtbar lassen“ ist an, **dann** bleibt danach die Länge deines letzten Kampfes stehen.
 - **Wenn** du im Kampf `/reload` machst, **dann** zählt sie weiter, statt bei 0 zu beginnen.
 - **Wenn** „Nur meine eigene Zeit im Kampf“ aus ist, **dann** zeigt sie dieselbe Dauer wie Fenster 1 des Schadensmessers.
+
+### F-114 Taschen: Fehler aus der Prüfung vom 2026-12-19
+- **Wenn** du „öl“ in die Suche tippst, **dann** bleiben auch Gegenstände hell, deren Name mit „Öl“ beginnt; ebenso ä/Ä und ü/Ü.
+- Angenommen das Mengenfenster vom Werkzeug „Stapel teilen“ ist offen, **wenn** sich die Plätze verschieben (z. B. durch Beute) und du „Okay“ drückst, **dann** wird nur der angeklickte Stapel geteilt; liegt er nicht mehr an seinem Platz, passiert nichts.
+- **Wenn** du an der Bank einen Gegenstand auf den Knopf eines Bankfachs ziehst, **dann** landet er auf dem ersten freien Platz dieses Fachs; eine Tasche wird weiterhin in das Fach eingesetzt.
+- **Wenn** du einen Gegenstand von Hand als Schrott markierst, **dann** steht er in der Kategorie „Schrott“, nicht nur mit „C“ in seiner alten.
 
 ### F-112 Ehre und Währungen aller Charaktere in der Taschen-Kopfzeile
 - Angenommen „Deine Ehre zeigen“ ist an und einer deiner Charaktere hat Ehre, **wenn** du die Taschen öffnest, **dann** stehen deine Ehrenpunkte mit dem Symbol deiner Fraktion in der Kopfzeile, hinter den freien Plätzen und vor den übrigen Währungen; bekommst du Ehre, zieht die Zahl sofort mit.

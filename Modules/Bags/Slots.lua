@@ -341,8 +341,6 @@ end
 
 -- ---------------------------------------------------------------- paint --
 
-local POOR = (Enum.ItemQuality and Enum.ItemQuality.Poor) or 0
-
 -- THE SETTERS EXIST IN TWO SHAPES, and which one a client has is not ours to
 -- assume: newer builds carry them as methods on the button, older ones only as
 -- global functions. Both are tried, and a failure is SAID ONCE rather than
@@ -647,9 +645,10 @@ function Slots.Paint(slot, bagID, slotID, info)
         button.IconBorder:SetAlpha((standard and db.qualityBorder ~= false) and 1 or 0)
     end
 
+    -- The colour of the profession bag the slot is in, or nothing.
+    local fam = db.markBagFamily ~= false and familyColor(bagID) or nil
     if standard then
         -- The client's slot art; a profession bag's slots tinted in its colour.
-        local fam = db.markBagFamily ~= false and familyColor(bagID) or nil
         if fam then
             slot.ground:SetVertexColor(0.55 + fam[1] * 0.45, 0.55 + fam[2] * 0.45, 0.55 + fam[3] * 0.45, 1)
         else
@@ -690,7 +689,6 @@ function Slots.Paint(slot, bagID, slotID, info)
     -- setting is off or the item is plain.
     -- A slot of a profession bag takes that bag's colour: tinted ground and
     -- edge while empty, the edge alone under an item the quality leaves plain.
-    local fam = db.markBagFamily ~= false and familyColor(bagID) or nil
     if standard then
         -- painted above
     elseif info then
@@ -712,7 +710,7 @@ function Slots.Paint(slot, bagID, slotID, info)
     end
 
     -- The C on vendor junk: the same test the sort uses to put it last.
-    if db.markJunk ~= false and Bags.Sort.IsVendorJunk(info) then
+    if db.markJunk ~= false and ns.Junk.IsJunk(info) then
         ns.UI.FontFor("bags", slot.junk, math.max(9, (db.countSize or 11)), "OUTLINE")
         slot.junk:SetTextColor(0.93, 0.64, 0.35)
         slot.junk:SetText("C")
@@ -740,9 +738,8 @@ function Slots.Paint(slot, bagID, slotID, info)
     end
 
     -- Grey items go quiet so the rest of the bag can be read.
-    local isJunk = info and ((type(info.quality) == "number" and info.quality == POOR)
-        or (ns.Junk and ns.Junk.IsMarked(info.itemID)))
-    callSetter(button, "SetItemButtonDesaturated", (db.dimJunk and isJunk) and true or false)
+    callSetter(button, "SetItemButtonDesaturated",
+        (db.dimJunk and info and Bags.Categories.IsJunk(info)) and true or false)
 
     Slots.PaintCooldown(slot, bagID, slotID)
 
@@ -872,15 +869,37 @@ local function pinClick(overlay)
     Bags.Marks.TogglePin(overlay.itemID)
 end
 
+-- The stack in a slot, told apart from every other stack of the same item.
+local function guidAt(bag, slot)
+    local loc = ns.BagSlotLocation(bag, slot)
+    return C_Item.DoesItemExist(loc) and C_Item.GetItemGUID(loc) or nil
+end
+
 -- The client's own splitter, driven the way the client drives it: it asks the
 -- OWNER frame for SplitStack when the player confirms, so the overlay carries
 -- that method. No secure call is involved -- moving part of a stack inside the
 -- bags is an ordinary container call.
+--
+-- WHICH stack is written down at the click. The overlay is pooled: bags that
+-- change while the amount popup is open can put another item under it, and the
+-- amount typed for the first must never be taken from the second.
 local function splitClick(overlay)
     local frame = _G.StackSplitFrame
     local open = frame and frame.OpenStackSplitFrame
     if type(open) ~= "function" or (overlay.stack or 1) < 2 then return end
+    overlay.splitFrom = { bag = overlay.bagID, slot = overlay.slotID,
+        guid = guidAt(overlay.bagID, overlay.slotID) }
     pcall(open, frame, overlay.stack, overlay, "BOTTOMLEFT", "TOPLEFT")
+end
+
+local function splitConfirmed(overlay, amount)
+    local from = overlay.splitFrom
+    overlay.splitFrom = nil
+    if not from or type(amount) ~= "number" or amount < 1 then return end
+    local info = C_Container.GetContainerItemInfo(from.bag, from.slot)
+    if not info or info.isLocked or not from.guid or guidAt(from.bag, from.slot) ~= from.guid
+        or amount > (tonumber(info.stackCount) or 1) then return end
+    pcall(C_Container.SplitContainerItem, from.bag, from.slot, amount)
 end
 
 -- Everything the mode needs about this slot, refreshed on every paint: the
@@ -893,11 +912,7 @@ function Slots.ApplyMode(slot, bagID, slotID, info)
     overlay.bagID, overlay.slotID = bagID, slotID
     overlay.itemID = info.itemID
     overlay.stack = tonumber(info.stackCount) or 1
-    overlay.SplitStack = function(self, amount)
-        if type(amount) == "number" and amount > 0 then
-            pcall(C_Container.SplitContainerItem, self.bagID, self.slotID, amount)
-        end
-    end
+    overlay.SplitStack = splitConfirmed
 
     if mode == "pin" then
         overlay.wash:SetColorTexture(0.9, 0.7, 0.2, 0.25)
