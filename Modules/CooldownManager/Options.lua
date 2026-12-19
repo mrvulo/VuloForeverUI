@@ -355,7 +355,7 @@ local function inactiveValues(inherit)
     if inherit then out[1] = { value = "", text = L["From the bar"] } end
     out[#out + 1] = { value = "show", text = L["Show as it is"] }
     out[#out + 1] = { value = "dim",  text = L["Grey and faint"] }
-    out[#out + 1] = { value = "hide", text = L["Hide"] }
+    out[#out + 1] = { value = "hide", text = L["Hide, keep its place"] }
     -- one row cannot close up on its own
     if not inherit then out[#out + 1] = { value = "close", text = L["Hide and close up"] } end
     return out

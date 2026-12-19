@@ -359,6 +359,8 @@ These apply to every visible change, in every module.
   a partly filled second row starts left, the client centres no single line.
   A row's own "without the buff" does not count here. The frame keeps its full size for the edit mode; the settings
   preview keeps one icon per row. No plate, keys or charges in this mode.
+  Plain "hide" keeps every slot, so a lone buff stands off centre; its label
+  says so since the player took that for a bug (2026-12-19).
 - **Icon shapes** (`CM.SHAPES`, `CM.FitShape`, `CM.LayoutShape`; the player's
   report 2026-12-19): the mask files leave an empty margin round the shape, so
   every mask and swipe is stretched by it and the icon fills its slot in any

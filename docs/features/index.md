@@ -783,7 +783,7 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 
 ### F-95 Cooldown Manager: Buff-Leiste
 - **Wenn** du auf einer Buffs-Leiste das Plus klickst, **dann** stehen oben „Eigene Zauber-ID“, darunter die Buffs, die der Cooldown Manager des Spiels verfolgt (mit Symbol), und ganz unten „Fehlen Buffs? Im Cooldown Manager des Spiels hinzufügen“, das dessen Fenster öffnet.
-- **Wenn** du unter Leisten → Symbolanzeige „Ohne Buff“ auf „Ausblenden“ stellst, **dann** ist ein Buff-Symbol nur zu sehen, solange der Buff auf dir ist, auch im Kampf; „Grau“ zeigt es grau und blass. Der Platz bleibt immer an derselben Stelle.
+- **Wenn** du unter Leisten → Symbolanzeige „Ohne Buff“ auf „Ausblenden, Platz bleibt frei“ stellst, **dann** ist ein Buff-Symbol nur zu sehen, solange der Buff auf dir ist, auch im Kampf; „Grau“ zeigt es grau und blass. Der Platz bleibt immer an derselben Stelle.
 - **Wenn** „Nur Zahlen (kein Symbol)“ an ist, **dann** stehen nur Restzeit, Ladungen und Stapel da, ohne Bild, Rand und Wischer.
 - **Wenn** „Ladungen bei 0 ausblenden“ an ist, **dann** verschwindet die Ladungszahl, sobald keine Ladung mehr da ist.
 - **Wenn** „Leistenhintergrund“ an ist, **dann** liegt hinter der ganzen Leiste eine Fläche in der gewählten Farbe.
