@@ -20,6 +20,9 @@
 -- the other writes through that keep, so neither restores the other's value
 -- as the player's own. SoftTargetInteract is a secure CVar -- never written in
 -- combat.
+--
+-- Another addon that marks objects goes first: while one is loaded this part
+-- writes nothing (SoftTarget.lua).
 local _, ns = ...
 
 local QoL = ns.QoL
@@ -101,11 +104,14 @@ local function setOn()
     end
 end
 
+-- A value another addon looks after now is not written; the player's own stays
+-- kept until that addon is gone.
 local function restore()
     local keep = held()
     local fk = fishKeep()
-    for k, v in pairs(keep:All()) do giveBack(k, v, fk) end
-    keep:Clear()
+    for k, v in pairs(keep:All()) do
+        if not QoL.SoftTarget.Claimed(k) then giveBack(k, v, fk); keep:Set(k, nil) end
+    end
 end
 ns.OwnsCVars("gathering", function() return QoL.mod.active end, restore)
 
@@ -117,6 +123,7 @@ local function update()
         return
     end
     local on = QoL.mod.active and db().gatherIcon and Prof.KnowsGathering()
+        and not QoL.SoftTarget.Owner()
     if on then setOn() else restore() end
     if Prof.Sparkle then Prof.Sparkle.Apply() end
 end

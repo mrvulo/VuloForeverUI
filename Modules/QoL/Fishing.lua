@@ -276,7 +276,12 @@ local function restoreCVars()
         ns:RunOutOfCombatOnce("qol_fishing_cvars", restoreCVars)
         return
     end
-    for k, v in pairs(keep:All()) do C_CVar.SetCVar(k, v) end
+    for k, v in pairs(keep:All()) do
+        -- changed since by the addon that marks objects: its value stays
+        if not (CVARS[k] and QoL.SoftTarget.Claimed(k) and C_CVar.GetCVar(k) ~= CVARS[k]) then
+            C_CVar.SetCVar(k, v)
+        end
+    end
     keep:Clear()
 end
 ns.OwnsCVars("fishing", function() return QoL.mod.active and db().enabled end, restoreCVars)
@@ -296,7 +301,14 @@ end
 local function setCVars()
     if InCombatLockdown() then return end
     local keep = ns.HeldCVars("fishing", db())
-    setGroup(keep, CVARS, not db().indicator and "SoftTargetInteract" or nil)
+    if QoL.SoftTarget.Owner() then
+        -- another addon marks the bobber; reeling in still needs the target
+        if C_CVar.GetCVar("SoftTargetInteract") ~= CVARS.SoftTargetInteract then
+            setGroup(keep, CVARS, "SoftTargetInteract")
+        end
+    else
+        setGroup(keep, CVARS, not db().indicator and "SoftTargetInteract" or nil)
+    end
     if db().autoLoot then setGroup(keep, LOOT_CVARS) end
     if db().sound then setGroup(keep, SOUND_CVARS) end
 end

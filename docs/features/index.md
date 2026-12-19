@@ -116,6 +116,7 @@ jemand ohne den Code prüfen kann.
 | F-104 | Flaggenträger im Schlachtfeld als eigene Rahmen: im Edit Mode verschiebbar, im Modern-Look, Klick nimmt ins Ziel | Einheitenrahmen | gebaut | – |
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
 | F-109 | Rote Fehlermeldungen ausblenden: nur Abklingzeit/Ressourcen/Reichweite oder alle | Komfort | gebaut | – |
+| F-119 | Sammel-Symbol, Funkeln und Schwimmer: ein anderes Addon, das Objekte markiert, hat Vortritt | Komfort | gebaut | – |
 | F-114 | Taschen: Suche findet große Umlaute, Stapelteilen trifft nur den angeklickten Stapel, Gegenstände auf Bankfach-Knöpfe ziehen, markierter Schrott in der Kategorie Schrott | Taschen | gebaut | – |
 | F-118 | Cooldown Manager: Rahmen passt bei runden Symbolformen, „Rahmenstärke“ wirkt in jeder Form | Cooldown Manager | gebaut | – |
 | F-117 | Cooldown Manager: Knopf „Leiste im Spiel verschieben“; Hinweis, dass die Vorschau nur die Reihenfolge ändert | Cooldown Manager | gebaut | – |
@@ -877,6 +878,23 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Angenommen „Außerhalb des Kampfes sichtbar lassen“ ist an, **dann** bleibt danach die Länge deines letzten Kampfes stehen.
 - **Wenn** du im Kampf `/reload` machst, **dann** zählt sie weiter, statt bei 0 zu beginnen.
 - **Wenn** „Nur meine eigene Zeit im Kampf“ aus ist, **dann** zeigt sie dieselbe Dauer wie Fenster 1 des Schadensmessers.
+
+### F-119 Anderen Addons das Markieren überlassen
+
+Anlass (2026-12-19, Bild des Spielers): ein anderes Addon meldete im Chat, dass VuloForeverUI
+`SoftTargetIconInteract` ebenfalls verwaltet, und gab auf. Wunsch des Spielers: ist so ein Addon
+an, macht immer das andere die Arbeit.
+
+- **Angenommen** ein anderes Addon, das Erze, Kräuter oder den Schwimmer markiert, ist an,
+  **wenn** du dich nach dem zweiten `/reload` anmeldest, sammelst und mehrmals angelst, **dann**
+  kommt keine Konfliktmeldung, und nur das andere Addon markiert.
+- **Wenn** du in diesem Zustand Komfort → Berufe öffnest, **dann** steht dort, welches Addon das
+  Markieren übernimmt.
+- **Angenommen** das andere Addon ist ausgeschaltet, **wenn** du dich neu anmeldest, **dann**
+  erscheinen Symbol und Funkeln von VuloForeverUI wieder von selbst.
+- **Wenn** du „Anderen Addons überlassen“ ausschaltest, **dann** markiert VuloForeverUI auch
+  neben dem anderen Addon.
+- Einholen mit der Angeltaste geht in jedem dieser Fälle.
 
 ### F-116 Cooldown Manager: Fehler aus der Prüfung vom 2026-12-19
 - **Wenn** du einen Zauber mit Abklingzeit von einer Leiste wirkst, **dann** steht die Restzeit in der Mitte des Symbols, auch im Kampf (Minuten als „2m“), und verschwindet, sobald er bereit ist.

@@ -866,6 +866,18 @@ scaled together as one mover (`classes_priest`).
   on its own. Off with a controller connected (the client's gamepad interact
   target got blocked as addon code when we wrote these CVars). Our nameplate
   module never takes a game object's plate (`UnitIsGameObject`).
+- **Another marking addon goes first** (`SoftTarget.lua`, `professions.giveWay`,
+  player's call 2026-12-19): the soft-interact CVars exist once, so while an
+  addon that marks objects is loaded, gathering icon, sparkle and bobber mark
+  write nothing. Recognised by its CVar writes (hook on `C_CVar.SetCVar` plus
+  the call stack), never by name, and remembered account-wide
+  (`global.softTargetAddons`). Not proof: SoftTargetInteract,
+  SoftTargetIconGameObject, SoftTargetNameplateInteract and
+  nameplateGameObjectMaxDistance alone (nameplate addons put those back at
+  login), and writes with a fishing pole in hand (fishing addons borrow them).
+  A CVar the other addon writes is not handed back either; the kept value waits
+  until that addon is gone. Fishing still sets SoftTargetInteract when it is
+  not 3, because reeling in needs it.
 - **Daily word** (`DailyWord.lua`, data `DailyWordData.lua`): one word a
   day by the player's own calendar day (day 1 = 18 Oct 2026), the same for
   everyone of a language; German for a German addon language, English

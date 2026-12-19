@@ -611,10 +611,12 @@ end
 local function professionsPage()
     local P = QoL.Professions
     local knows = P and P.KnowsGathering()
+    local other = QoL.SoftTarget.OwnerTitle()
     return {
         { type = "header", text = L["Ore and herbs"] },
         { type = "desc", text = L["|cffaaaaaaWith Mining or Herbalism, the game's interact icon stands over the ore or herb in front of you, from further away. The sparkle marks the nearest one only: the game picks just one object at a time. Your own settings come back when you turn it off.|r"] },
-        { type = "desc", text = knows and L["Mining or Herbalism known: active."]
+        { type = "desc", text = other and L["%s marks objects already: VuloForeverUI stands back and leaves it to that addon."]:format(other)
+            or knows and L["Mining or Herbalism known: active."]
             or L["|cffff6666This character knows neither Mining nor Herbalism.|r"] },
         toggle("professions", "gatherIcon", L["Mark ore and herbs"],
             L["Also marks other things you can use, such as mailboxes or chests, when they are the nearest in front of you."]),
@@ -632,6 +634,8 @@ local function professionsPage()
                 return not (d.gatherIcon and d.sparkle)
             end,
         }),
+        toggle("professions", "giveWay", L["Leave it to other addons"],
+            L["When another addon that marks objects in front of you is on, it does the marking, the fishing bobber included, and VuloForeverUI leaves the game's settings for it alone. Recognised by itself."]),
         { type = "header", text = L["Minimap tracking"] },
         toggle("professions", "keepTracking", L["Keep tracking on"],
             L["Tracking you switch on in the minimap's tracking menu, such as Find Herbs, comes back by itself after dying, after logging in or whenever it went off. Out of combat only. Switching it off in the menu is remembered too."]),

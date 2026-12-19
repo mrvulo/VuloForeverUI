@@ -260,6 +260,7 @@ Modules\QoL\Windows.lua
 Modules\QoL\Gold.lua
 Modules\QoL\TradeCheck.lua
 Modules\QoL\Options.lua
+Modules\QoL\SoftTarget.lua
 Modules\QoL\Fishing.lua
 Modules\QoL\FishingGear.lua
 Modules\QoL\FishingSession.lua

@@ -54,7 +54,8 @@ end
 -- Read by Professions.lua when it builds its CVar list.
 function Sparkle.Wanted()
     local d = db()
-    return QoL.mod.active and d.gatherIcon and d.sparkle and not padConnected() and true or false
+    return QoL.mod.active and d.gatherIcon and d.sparkle and not padConnected()
+        and not QoL.SoftTarget.Owner() and true or false
 end
 
 -- ------------------------------------------------------------ what is it --
