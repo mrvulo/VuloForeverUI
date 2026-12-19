@@ -431,7 +431,8 @@ These apply to every visible change, in every module.
   desaturated and tinted, twice, the second copy added on top -- once alone
   looks dull. `dispelGlowMagic` / `dispelGlowEnrage`. The blue light was seen
   working in game on 2026-12-13; the player then asked for larger lit icons:
-  `dispelGlowSize`, default 24 against 17 for the plain buffs. The colour belongs to
+  `dispelGlowSize`, default 20 against 17 for the plain buffs (24 until
+  2026-12-19: a row of nine was too big, the player's call). The colour belongs to
   the group, nothing is read for it. The container is only built out of
   combat; a refusal would count for the session.
 

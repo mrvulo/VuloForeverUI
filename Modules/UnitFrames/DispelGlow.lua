@@ -100,7 +100,7 @@ local function tint(tex, alpha)
 end
 
 -- The lit buffs are larger than the rest of the row (the player's slider).
-local function litSize() return mod.db.dispelGlowSize or 24 end
+local function litSize() return mod.db.dispelGlowSize or 20 end
 
 -- One group's place in the row. The light reaches a fifth of the icon past
 -- every edge, so lit icons stand further apart than plain ones.
