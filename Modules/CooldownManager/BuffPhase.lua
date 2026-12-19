@@ -127,12 +127,6 @@ local function initializer(o)
         local tex = button:CreateTexture(nil, "ARTWORK")
         tex:SetAllPoints(button)
         tex:SetTexCoord(o.zoom, 1 - o.zoom, o.zoom, 1 - o.zoom)
-        if o.mask then
-            local m = button:CreateMaskTexture()
-            m:SetAllPoints(tex)
-            m:SetTexture(o.mask, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-            pcall(tex.AddMaskTexture, tex, m)
-        end
         pcall(button.SetIcon, button, tex)
         if o.textOnly then tex:SetAlpha(0) end
 
@@ -142,9 +136,25 @@ local function initializer(o)
         cd:SetHideCountdownNumbers(true)
         cd:SetDrawEdge(false)
         cd:SetDrawSwipe(o.swipe)
-        if o.mask then
+        local c = o.border
+        if o.shape.mask then
+            -- The same build as the bar's own icon (CM.LayoutShape): the border
+            -- is the shape filled with its colour, the icon lies on top.
+            local function mask(t)
+                local m = button:CreateMaskTexture()
+                m:SetTexture(o.shape.mask, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+                pcall(t.AddMaskTexture, t, m)
+                CM.NoSnap(t)
+                return m
+            end
+            local fill = button:CreateTexture(nil, "BACKGROUND")
+            fill:SetColorTexture(1, 1, 1, 1)
+            CM.LayoutShape({ iconMask = mask(tex), swipe = cd, fill = fill, fillMask = mask(fill) },
+                button, o.size, o.shape, o.edge)
+            fill:SetVertexColor(c.r, c.g, c.b, c.a or 1)
+            fill:SetShown(o.edge > 0 and not o.textOnly)
             -- the swipe in the icon's shape, without the square flash at the end
-            cd:SetSwipeTexture(o.mask)
+            cd:SetSwipeTexture(o.shape.mask)
             cd:SetDrawBling(false)
         end
         cd:SetSwipeColor(0, 0, 0, o.swipeAlpha)
@@ -173,15 +183,8 @@ local function initializer(o)
         end
 
         -- the border in the active colour: the phase reads at a glance
-        local c = o.border
-        if o.textOnly then
-            -- numbers only: no ring, no edges
-        elseif o.shapedBorder then
-            local ring = top:CreateTexture(nil, "OVERLAY")
-            ring:SetTexture(o.shapedBorder)
-            ring:SetPoint("TOPLEFT", button, "TOPLEFT", -o.inset, o.inset)
-            ring:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", o.inset, -o.inset)
-            ring:SetVertexColor(c.r, c.g, c.b, c.a or 1)
+        if o.textOnly or o.shape.mask then
+            -- numbers only, or drawn with the shape above
         elseif o.media then
             local edge = math.max(2, o.borderSize * 4)
             local frame = CreateFrame("Frame", nil, top, "BackdropTemplate")
@@ -194,7 +197,7 @@ local function initializer(o)
             ns.LayoutEdges(edges, button, o.borderSize, c.r, c.g, c.b, c.a or 1, o.inset)
         end
 
-        if o.glow then CM.Glow.Set({ button = button }, "main", o.glowType, o.glowColor, true) end
+        if o.glow then CM.Glow.Set({ button = button, shape = o.shape }, "main", o.glowType, o.glowColor, true) end
 
         pcall(button.SetMouseClickEnabled, button, false)
         pcall(button.SetMouseMotionEnabled, button, false)
@@ -212,19 +215,19 @@ local function release(icon)
 end
 
 -- What a row's button looks like, the buff ids it answers to, and a key that
--- changes whenever either does. `shape` is the bar's icon shape (CM.SHAPES).
+-- changes whenever either does. `host` is a frame at the button's scale: the
+-- button itself has none yet when the border is cut to whole pixels.
 -- `own`: the border colour on a bar where every button is an active buff
 -- (BuffFlow.lua) -- the active colour says nothing there, so the bar's own
 -- border stays unless the row was given a colour.
-function BuffPhase.Look(bar, entry, size, shape, own)
+function BuffPhase.Look(bar, entry, size, host, own)
     local rid = CM.Resolve(entry)
     local set = idSet(entry, rid)
     local ac = entry.activeColor or { r = 0.2, g = 0.9, b = 0.4 }
     local o = {
         size = size,
         zoom = bar.iconZoom or 0,
-        mask = shape and shape.mask or nil,
-        shapedBorder = shape and shape.border or nil,
+        shape = CM.SHAPES[bar.iconShape or "square"] or CM.SHAPES.square,
         swipe = CM.Val(bar, entry, "showSwipe") ~= false and not bar.textOnly,
         textOnly = bar.textOnly and true or false,
         swipeAlpha = CM.Val(bar, entry, "swipeAlpha") or 0.7,
@@ -245,7 +248,8 @@ function BuffPhase.Look(bar, entry, size, shape, own)
         glowType = CM.Val(bar, entry, "glowType") or "pixel",
         glowColor = ac,
     }
-    local key = table.concat({ o.size, o.zoom, tostring(o.mask), tostring(o.shapedBorder),
+    o.edge = ns:Pixel(host, o.borderSize)
+    local key = table.concat({ o.size, o.zoom, tostring(o.shape.key), o.edge,
         tostring(o.swipe), o.swipeAlpha, tostring(o.countdown), o.countdownSize,
         o.countdownColor.r, o.countdownColor.g, o.countdownColor.b, tostring(o.count), o.countSize,
         o.countColor.r, o.countColor.g, o.countColor.b, ac.r, ac.g, ac.b,
@@ -256,12 +260,12 @@ end
 
 -- From CM.StyleFrame, after the icon's own look is set. entry nil = the icon
 -- left the bar.
-function BuffPhase.Style(icon, bar, entry, size, shape)
+function BuffPhase.Style(icon, bar, entry, size)
     if not (entry and bar and entry.kind == "spell" and CM.Val(bar, entry, "activePhase")) then
         release(icon)
         return
     end
-    local o, set, key = BuffPhase.Look(bar, entry, size, shape)
+    local o, set, key = BuffPhase.Look(bar, entry, size, icon.button)
     if icon.buffTimer then icon.buffTimer:Cancel(); icon.buffTimer = nil end
     if icon.buff and icon.buffKey == key then return end
     -- A container is a frame for good: dragging a slider would leave one per

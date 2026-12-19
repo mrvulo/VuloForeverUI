@@ -359,6 +359,15 @@ These apply to every visible change, in every module.
   a partly filled second row starts left, the client centres no single line.
   A row's own "without the buff" does not count here. The frame keeps its full size for the edit mode; the settings
   preview keeps one icon per row. No plate, keys or charges in this mode.
+- **Icon shapes** (`CM.SHAPES`, `CM.FitShape`, `CM.LayoutShape`; the player's
+  report 2026-12-19): the mask files leave an empty margin round the shape, so
+  every mask and swipe is stretched by it and the icon fills its slot in any
+  shape. The border is no ring art: the shape in the border's colour, larger by
+  the border's width, lies under the icon -- "Border size" works for every
+  shape, outside the icon like the straight border. The client's aura button
+  (BuffPhase) is built with the same call, or the two would not match.
+- **The preview shows a row that hides without its buff as it looks WITH it**,
+  whole, not faded: fading each part let the icon shine through its border.
 - **Cast id and buff id** differ for some spells and the client links them
   nowhere (Cannibalize 20577 -> 20578): `OWN_BUFF` in `BuffPhase.lua`, only
   from Forever's own spell tables.

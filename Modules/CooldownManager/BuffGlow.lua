@@ -46,10 +46,10 @@ local function look(bar)
     return kind, bar.buffGlowColor or bar.glowColor or { r = 1, g = 1, b = 1 }
 end
 
-local function initializer(size, kind, color)
+local function initializer(size, kind, color, shape)
     return function(button)
         button:SetSize(size, size)
-        CM.Glow.Set({ button = button }, "main", kind, color, true)
+        CM.Glow.Set({ button = button, shape = shape }, "main", kind, color, true)
         pcall(button.SetMouseClickEnabled, button, false)
         pcall(button.SetMouseMotionEnabled, button, false)
     end
@@ -57,8 +57,8 @@ end
 
 local letGo = CM.Container.Release
 
-local function make(host, size, set, kind, color, level)
-    return CM.Container.Cover(host, size, level, "player", CM.BuffPhase.FILTER, set, initializer(size, kind, color))
+local function make(host, size, set, kind, color, level, shape)
+    return CM.Container.Cover(host, size, level, "player", CM.BuffPhase.FILTER, set, initializer(size, kind, color, shape))
 end
 
 local function keyOf(size, kind, color, set)
@@ -81,14 +81,15 @@ function BuffGlow.Style(icon, bar, entry, size)
     if g and bar then kind, color = look(bar) end
     if not kind then releaseIcon(icon); return end
     local set = CM.BuffPhase.IdsFor(g)
-    local key = keyOf(size, kind, color, set)
+    local shape = icon.shape
+    local key = keyOf(size, kind, color, set) .. ":" .. tostring(shape and shape.key)
     if icon.bglowTimer then icon.bglowTimer:Cancel(); icon.bglowTimer = nil end
     if icon.bglow and icon.bglowKey == key then return end
     local function build()
         icon.bglowTimer = nil
         letGo(icon.bglow)
         -- over the swipe and the buff phase, under the corner texts
-        icon.bglow = make(icon.button, size, set, kind, color, (icon.cooldown:GetFrameLevel() or 1) + 4)
+        icon.bglow = make(icon.button, size, set, kind, color, (icon.cooldown:GetFrameLevel() or 1) + 4, shape)
         icon.bglowKey = icon.bglow and key or nil
     end
     if icon.bglow then icon.bglowTimer = C_Timer.NewTimer(DELAY, build) else build() end

@@ -58,6 +58,30 @@ local function buildPixel(button)
     return f
 end
 
+-- The same breathing border around a shaped icon: the shape's own ring art, two
+-- points outside the icon like the straight one.
+local function buildRing(button, shape)
+    local f = CreateFrame("Frame", nil, button)
+    f:SetAllPoints(button)
+    f:SetFrameLevel((button:GetFrameLevel() or 1) + 4)
+    local t = f:CreateTexture(nil, "OVERLAY")
+    t:SetTexture(shape.ring)
+    f.textures = { ring = t }
+    -- fitted to the button's width, which a pooled icon changes
+    local function fit() CM.FitShape(t, button, button:GetWidth() or 0, shape.ringMargin, 2) end
+    button:HookScript("OnSizeChanged", fit)
+    fit()
+
+    local ag = f:CreateAnimationGroup()
+    ag:SetLooping("BOUNCE")
+    local a = ag:CreateAnimation("Alpha")
+    a:SetFromAlpha(1)
+    a:SetToAlpha(0.35)
+    a:SetDuration(0.6)
+    f.anim = ag
+    return f
+end
+
 -- A star that turns, the shape the client uses for its own pet-cast marker.
 local function buildShine(button)
     local f = CreateFrame("Frame", nil, button)
@@ -243,14 +267,19 @@ end
 
 -- ---------------------------------------------------------------- use --
 
-local function widget(icon, slot, kind)
-    icon.glows = icon.glows or {}
-    local key = slot .. ":" .. kind
+-- The breathing border is one widget per shape; every other kind fits them all.
+local function keyOf(icon, slot, kind)
+    local shape = kind == "pixel" and icon.shape or nil
+    return slot .. ":" .. tostring(kind) .. (shape and shape.ring and (":" .. shape.key) or "")
+end
+
+local function widget(icon, key, kind)
     local w = icon.glows[key]
     if w then return w end
     local build = BUILD[kind]
     if not build then return nil end
-    w = build(icon.button)
+    if kind == "pixel" and icon.shape and icon.shape.ring then build = buildRing end
+    w = build(icon.button, icon.shape)
     icon.glows[key] = w
     return w
 end
@@ -260,14 +289,15 @@ end
 -- to zero, so switching the glow type leaves nothing of the old one behind.
 function Glow.Set(icon, slot, kind, color, state, strength)
     icon.glows = icon.glows or {}
+    local mine = keyOf(icon, slot, kind)
     for key, w in pairs(icon.glows) do
-        if key:sub(1, #slot + 1) == slot .. ":" and key ~= slot .. ":" .. tostring(kind) then
+        if key:sub(1, #slot + 1) == slot .. ":" and key ~= mine then
             for _, t in pairs(w.textures) do t:SetAlpha(0) end
             if w.anim and w.anim:IsPlaying() then w.anim:Stop() end
         end
     end
     if kind == nil or kind == "none" then return end
-    local w = widget(icon, slot, kind)
+    local w = widget(icon, mine, kind)
     if not w then return end
     if w.anim and not w.anim:IsPlaying() then w.anim:Play() end
     local r, g, b = 1, 1, 1

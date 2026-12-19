@@ -57,8 +57,7 @@ function Range.Paint(bar, icon, entry, rid, rkind)
     if wantRange then
         local t = layer(icon)
         -- the layer follows the icon's shape, like the icon art does
-        local shape = CM.SHAPES[icon.shapeName or "square"] or CM.SHAPES.square
-        local want = (icon.mask and shape.mask) and true or false
+        local want = (icon.shape and icon.shape.mask) and true or false
         if want ~= (icon.rangeMasked or false) then
             if want then pcall(t.AddMaskTexture, t, icon.mask)
             else pcall(t.RemoveMaskTexture, t, icon.mask) end

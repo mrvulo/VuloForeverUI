@@ -40,18 +40,64 @@ CM.MAX_BARS   = 8
 CM.MAX_ICONS  = 24      -- pooled icons per bar
 CM.WHITE      = "Interface\\Buttons\\WHITE8X8"
 
--- The icon shapes. Each is a mask file plus the matching border art, so a
--- round icon does not sit in a square frame.
+-- The icon shapes: the mask file, and the ring art the "breathing border" glow
+-- wears around that shape.
+--
+-- The files leave an empty margin round the shape, so a mask laid edge to edge
+-- over an icon shrinks it. `margin` is that margin as a share of the SHAPE's
+-- width (10 of 128 pixels empty on each side leave 108: 10 / 108), and
+-- CM.FitShape stretches the file by it until the shape itself is as wide as it
+-- should be. Measured on the files. The hexagon is wider than high and fills
+-- the slot from side to side only.
 CM.SHAPES = {
-    square  = { mask = nil,
-                border = nil },
-    rounded = { mask = "Interface\\AddOns\\VuloForeverUI\\Media\\Masks\\csquare_mask.tga",
-                border = "Interface\\AddOns\\VuloForeverUI\\Media\\Buttons\\csquare_border.tga" },
-    circle  = { mask = "Interface\\AddOns\\VuloForeverUI\\Media\\Masks\\circle_mask.tga",
-                border = "Interface\\AddOns\\VuloForeverUI\\Media\\Buttons\\circle_border.tga" },
-    hexagon = { mask = "Interface\\AddOns\\VuloForeverUI\\Media\\Buttons\\hexagon_mask.tga",
-                border = "Interface\\AddOns\\VuloForeverUI\\Media\\Buttons\\hexagon_border.tga" },
+    square  = {},
+    rounded = { key = "rounded", margin = 10 / 108, ringMargin = 10 / 108,
+                mask = "Interface\\AddOns\\VuloForeverUI\\Media\\Masks\\csquare_mask.tga",
+                ring = "Interface\\AddOns\\VuloForeverUI\\Media\\Buttons\\csquare_border.tga" },
+    circle  = { key = "circle", margin = 12.5 / 103, ringMargin = 10 / 108,
+                mask = "Interface\\AddOns\\VuloForeverUI\\Media\\Masks\\circle_mask.tga",
+                ring = "Interface\\AddOns\\VuloForeverUI\\Media\\Buttons\\circle_border.tga" },
+    hexagon = { key = "hexagon", margin = 1 / 126, ringMargin = 1 / 126,
+                mask = "Interface\\AddOns\\VuloForeverUI\\Media\\Buttons\\hexagon_mask.tga",
+                ring = "Interface\\AddOns\\VuloForeverUI\\Media\\Buttons\\hexagon_border.tga" },
 }
+
+-- Lays a shape file over `host` (a square, `size` wide) so that the shape comes
+-- out `grow` outside the host's edges.
+function CM.FitShape(region, host, size, margin, grow)
+    local e = (size + 2 * grow) * margin + grow
+    region:ClearAllPoints()
+    region:SetPoint("TOPLEFT", host, "TOPLEFT", -e, e)
+    region:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", e, -e)
+end
+
+-- THE BORDER OF A SHAPED ICON
+--
+-- Not a ring drawn over the icon: ring art has ONE thickness, scales with the
+-- icon and never sits quite on its edge. Instead the shape, larger than the icon
+-- by the border's width, is filled with the border's colour, and the icon lies on
+-- top of it in the same shape. What is left showing is the border: as wide as the
+-- setting says, outside the icon like the straight one, in any shape, with no gap
+-- and nothing sticking out. (So there is no "offset" for it: further out the fill
+-- would only show as a wider border.)
+--
+-- parts: { iconMask, swipe, fill, fillMask }; the icon itself covers `host`.
+function CM.LayoutShape(parts, host, size, shape, edge)
+    CM.FitShape(parts.iconMask, host, size, shape.margin, 0)
+    -- the swipe's texture IS the mask file, so it is stretched like the mask
+    CM.FitShape(parts.swipe, host, size, shape.margin, 0)
+    parts.fill:ClearAllPoints()
+    parts.fill:SetPoint("TOPLEFT", host, "TOPLEFT", -edge, edge)
+    parts.fill:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", edge, -edge)
+    CM.FitShape(parts.fillMask, host, size, shape.margin, edge)
+end
+
+-- A masked texture must not be snapped to the pixel grid on its own: its edge
+-- and the mask's would part.
+function CM.NoSnap(t)
+    if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false) end
+    if t.SetTexelSnappingBias then t:SetTexelSnappingBias(0) end
+end
 
 -- One bar's settings. A new bar is this table copied, so every key a bar can
 -- have is listed here once.

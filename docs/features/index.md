@@ -117,6 +117,7 @@ jemand ohne den Code prüfen kann.
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
 | F-109 | Rote Fehlermeldungen ausblenden: nur Abklingzeit/Ressourcen/Reichweite oder alle | Komfort | gebaut | – |
 | F-114 | Taschen: Suche findet große Umlaute, Stapelteilen trifft nur den angeklickten Stapel, Gegenstände auf Bankfach-Knöpfe ziehen, markierter Schrott in der Kategorie Schrott | Taschen | gebaut | – |
+| F-118 | Cooldown Manager: Rahmen passt bei runden Symbolformen, „Rahmenstärke“ wirkt in jeder Form | Cooldown Manager | gebaut | – |
 | F-117 | Cooldown Manager: Knopf „Leiste im Spiel verschieben“; Hinweis, dass die Vorschau nur die Reihenfolge ändert | Cooldown Manager | gebaut | – |
 | F-116 | Cooldown Manager: Restzeit steht auf den Symbolen; kein Grauwerden durch die globale Abklingzeit; leere Ausrüstungsplätze, Platznamen und Überlauf berichtigt | Cooldown Manager | gebaut | – |
 | F-115 | Cooldown Manager: Buffs-Leiste zeigt nur aktive Buffs, zusammengerückt und aus der Mitte wachsend, auch im Kampf; Kannibalismus, Blutrausch und Verschwinden werden als Buff erkannt | Cooldown Manager | gebaut | – |
@@ -754,6 +755,13 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Angenommen** die Weltkarte ist maximiert, **dann** bleibt sie unberührt; verkleinert steht sie an deinem Platz.
 - **Wenn** du „Fensterpositionen zurücksetzen“ drückst, **dann** steht im Chat die Bestätigung, und jedes Fenster ist beim nächsten Öffnen wieder an Blizzards Platz. Schaltest du die Einstellung aus, gilt dasselbe, die gemerkten Plätze bleiben aber gespeichert.
 - Bekannte Grenzen: nicht verschiebbar sind Beutefenster (Edit Mode), Spielmenü, Einstellungen, Vollbild-Szenen und das Lesefenster der Post (hängt am Postfenster). Welche Fenster im Kampf als geschützt gelten, entscheidet das Spiel.
+
+### F-118 Cooldown Manager: Rahmen der Symbolformen
+- Angenommen „Symbolform“ steht auf „Abgerundet“, „Rund“ oder „Sechseckig“, **dann** ist das Symbol so breit wie ein eckiges, und der Rahmen liegt ohne Lücke außen um seine Form.
+- **Wenn** du „Rahmenstärke“ änderst, **dann** wird der Rahmen in jeder Form entsprechend breiter oder schmaler; bei 0 ist er weg.
+- **Dann** folgen auch der dunkle Wischer, das Rot außer Reichweite und der atmende Rand der Form.
+- **Wenn** ein Buff aktiv wird, **dann** liegt sein Symbol deckungsgleich auf dem der Leiste; nichts schaut darunter hervor.
+- **Dann** zeigt die Vorschau auch Zeilen, die ohne Buff ausgeblendet sind, in voller Stärke mit ihrem Rahmen.
 
 ### F-117 Cooldown Manager: Leiste vom Einstellungsfenster aus verschieben
 - **Wenn** du unter Leisten auf „Leiste im Spiel verschieben“ klickst, **dann** schließt das Fenster, der Edit Mode öffnet sich, und der Kasten der gewählten Leiste ist ausgewählt und liegt über allen anderen.

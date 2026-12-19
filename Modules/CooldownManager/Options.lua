@@ -841,7 +841,8 @@ local function iconsPage()
         ns.BorderRows(rows, { texture = "borderTexture", size = "borderSize", offset = "borderInset",
             color = "borderColor", classColor = "borderClassColor" },
             { flatValue = "", maxOffset = 10,
-              tooltips = { texture = L["A shaped icon brings its own border; this one is for the square shape."] } }),
+              tooltips = { texture = L["Square icons only. Any other shape has a plain border in its own outline."],
+                           offset = L["Square icons only. On any other shape the border always sits right at the icon."] } }),
         color("bgColor", L["Background color"]),
 
         { type = "spacer", height = 6 },

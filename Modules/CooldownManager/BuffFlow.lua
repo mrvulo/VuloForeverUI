@@ -123,13 +123,13 @@ end
 
 -- From CM.StyleFrame, in place of the icons. `count` rows of `list` are the
 -- bar's own; `border` is the bar's border colour.
-function BuffFlow.Style(frame, bar, list, count, size, shape, border)
+function BuffFlow.Style(frame, bar, list, count, size, border)
     local plan = { rows = {}, size = math.max(even(size, frame), ns:Pixel(frame, 2)), gap = even(bar.spacing or 0, frame) }
     local keys = {}
     for i = 1, count do
         local entry = list[i]
         if entry.kind == "spell" and CM.Val(bar, entry, "activePhase") then
-            local look, set, key = CM.BuffPhase.Look(bar, entry, plan.size, shape, border)
+            local look, set, key = CM.BuffPhase.Look(bar, entry, plan.size, frame, border)
             plan.rows[#plan.rows + 1] = { look = look, set = set }
             keys[#keys + 1] = key
         end

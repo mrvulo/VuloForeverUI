@@ -156,7 +156,7 @@ end
 
 -- The border of one icon in another colour, whichever kind it wears.
 local function tintBorder(icon, bar, r, g, b, a)
-    if icon.shaped:IsShown() then
+    if icon.shape and icon.shape.mask then
         icon.shaped:SetVertexColor(r, g, b, a)
     elseif icon.media:IsShown() then
         if icon.media.SetBackdropBorderColor then icon.media:SetBackdropBorderColor(r, g, b, a) end
@@ -191,17 +191,18 @@ local function makeIcon(parent, index)
     tex:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 0, 0)
     icon.texture = tex
 
-    local bg = b:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints(b)
+    local bg = b:CreateTexture(nil, "BACKGROUND", nil, 1)
+    bg:SetAllPoints(tex)
     bg:SetTexture(WHITE)
     icon.bg = bg
 
-    -- Three border kinds share one icon: the flat edges, a shaped border that
-    -- belongs to the mask, and a shared-media frame. Only one is ever shown,
-    -- and each is created once so switching between them costs nothing.
+    -- Three border kinds share one icon: the flat edges, the filled shape under
+    -- a shaped icon (CM.LayoutShape), and a shared-media frame. Only one is ever
+    -- shown, and each is created once so switching between them costs nothing.
     icon.edges = ns.MakeEdges(b, "OVERLAY")
 
-    local shaped = b:CreateTexture(nil, "OVERLAY")
+    local shaped = b:CreateTexture(nil, "BACKGROUND", nil, 0)
+    shaped:SetTexture(WHITE)
     shaped:Hide()
     icon.shaped = shaped
 
@@ -291,32 +292,35 @@ local function makeIcon(parent, index)
     return icon
 end
 
--- The shape. A mask on the icon art, and the border art that goes with it --
--- a square border around a round icon is the one combination that always
--- looks like a bug.
+-- The shape: masks on the icon, its ground, the border's fill and the
+-- next-swing light, and the swipe cut the same way. Switched only when the
+-- shape changes; where it all sits is CM.LayoutShape's, on every style pass.
 local function applyShape(icon, shapeName)
     local shape = CM.SHAPES[shapeName] or CM.SHAPES.square
-    if icon.shapeName == shapeName then return shape end
-    icon.shapeName = shapeName
+    if icon.shape == shape then return shape end
+    local was = icon.shape
+    icon.shape = shape
 
+    local masked = { { icon.texture, "mask" }, { icon.bg, "mask" }, { icon.shaped, "fillMask" }, { icon.queued, "mask" } }
     if shape.mask then
-        if not icon.mask then
-            icon.mask = icon.button:CreateMaskTexture()
-            icon.mask:SetAllPoints(icon.texture)
+        for _, key in ipairs({ "mask", "fillMask" }) do
+            icon[key] = icon[key] or icon.button:CreateMaskTexture()
+            icon[key]:SetTexture(shape.mask, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
         end
-        icon.mask:SetTexture(shape.mask, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-        pcall(icon.texture.AddMaskTexture, icon.texture, icon.mask)
-        pcall(icon.bg.AddMaskTexture, icon.bg, icon.mask)
+        if not (was and was.mask) then
+            for _, m in ipairs(masked) do
+                pcall(m[1].AddMaskTexture, m[1], icon[m[2]])
+                CM.NoSnap(m[1])
+            end
+        end
         -- the swipe in the same shape, without the square flash at its end
         icon.cooldown:SetSwipeTexture(shape.mask)
         icon.cooldown:SetDrawBling(false)
-        if icon.texture.SetSnapToPixelGrid then icon.texture:SetSnapToPixelGrid(false) end
-        if icon.texture.SetTexelSnappingBias then icon.texture:SetTexelSnappingBias(0) end
-    elseif icon.mask then
-        pcall(icon.texture.RemoveMaskTexture, icon.texture, icon.mask)
-        pcall(icon.bg.RemoveMaskTexture, icon.bg, icon.mask)
+    elseif was and was.mask then
+        for _, m in ipairs(masked) do pcall(m[1].RemoveMaskTexture, m[1], icon[m[2]]) end
         icon.cooldown:SetSwipeTexture(WHITE)
         icon.cooldown:SetDrawBling(true)
+        icon.cooldown:SetAllPoints(icon.button)
     end
     return shape
 end
@@ -577,7 +581,7 @@ function CM.StyleFrame(frame, bar, list, owned)
             CM.ReleaseIcon(icon)
         end
         CM.BuffFlow.Style(frame, bar, list, math.min(frame.ownedCount, count), size,
-            CM.SHAPES[bar.iconShape or "square"], { r = br, g = bg, b = bb, a = ba })
+            { r = br, g = bg, b = bb, a = ba })
         return
     end
     CM.BuffFlow.Release(frame)
@@ -601,18 +605,17 @@ function CM.StyleFrame(frame, bar, list, owned)
         icon.sheen:SetHeight(ns:Pixel(frame, 1))
         icon.sheen:SetShown(not shape.mask)
 
-        -- One border kind at a time: shaped art when the icon has a shape, a
+        -- One border kind at a time: the filled shape under a shaped icon, a
         -- shared-media frame when one is chosen, the flat edges otherwise.
         icon.borderColor = { r = br, g = bg, b = bb, a = ba }
-        if shape.border then
+        if shape.mask then
             ns.LayoutEdges(icon.edges, icon.button, 0, br, bg, bb, ba, 0)
             icon.media:Hide()
-            icon.shaped:Show()
-            icon.shaped:SetTexture(shape.border)
-            icon.shaped:ClearAllPoints()
-            icon.shaped:SetPoint("TOPLEFT", icon.button, "TOPLEFT", -inset, inset)
-            icon.shaped:SetPoint("BOTTOMRIGHT", icon.button, "BOTTOMRIGHT", inset, -inset)
+            local edge = ns:Pixel(frame, bar.borderSize or 0)
+            CM.LayoutShape({ iconMask = icon.mask, swipe = icon.cooldown, fill = icon.shaped,
+                fillMask = icon.fillMask }, icon.button, size, shape, edge)
             icon.shaped:SetVertexColor(br, bg, bb, ba)
+            icon.shaped:SetShown(edge > 0)
         elseif mediaBorder then
             ns.LayoutEdges(icon.edges, icon.button, 0, br, bg, bb, ba, 0)
             icon.shaped:Hide()
@@ -657,7 +660,7 @@ function CM.StyleFrame(frame, bar, list, owned)
         -- the countdown's place.
         local px = math.floor((icon.button:GetWidth() or size) + 0.5)
         CM.AntiClip.Style(icon, bar, entry, px > 0 and px or size)
-        CM.BuffPhase.Style(icon, bar, entry, px > 0 and px or size, shape)
+        CM.BuffPhase.Style(icon, bar, entry, px > 0 and px or size)
         CM.BuffGlow.Style(icon, bar, entry, px > 0 and px or size)
     end
     for i = count + 1, #frame.icons do
@@ -998,7 +1001,9 @@ local function paintIcon(bar, icon, entry)
     elseif inactive == "dim" then icon.artAlpha = 0.45 end
     if bar.textOnly then icon.artAlpha = 0 end
 
-    if inactive == "dim" then
+    if inactive == "hide" or inactive == "close" then
+        icon.texture:SetDesaturation(0)         -- only the preview shows it: as with the buff up
+    elseif inactive == "dim" then
         icon.texture:SetDesaturation(1)
     elseif type(isZero) ~= "nil" and CM.Val(bar, entry, "desaturateOnCooldown") and not active then
         icon.texture:SetDesaturation(ns.FoldValue(isZero, 0, 1))
@@ -1156,12 +1161,13 @@ function CM.PaintFrame(frame, bar, list, owned)
                 icon.gate:SetAlpha(1)
             end
             icon.button:EnableMouse(not borrowed)
-            -- The row's own art and body (see paintIcon). The preview keeps a
-            -- hidden row findable at half strength.
+            -- The row's own art and body (see paintIcon). The preview shows a
+            -- row that hides without its buff the way it looks WITH it: whole,
+            -- and without the cooldown such a row never shows. (Faded part by
+            -- part, the icon shone through its own border.)
             local art, body = icon.artAlpha or 1, icon.bodyAlpha or 1
             if frame.showAll and body == 0 then
-                body = 0.45
-                if not bar.textOnly then art = 0.45 end
+                if bar.textOnly then body = 0.45 else art = 1 end
             end
             icon.texture:SetAlpha(art)
             icon.bg:SetAlpha(art)
