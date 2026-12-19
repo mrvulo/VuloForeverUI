@@ -451,9 +451,10 @@ plates all confirmed in the client.
   `fs:SetFormattedText("%.1f", dur:GetRemainingDuration())`. The number stays secret and
   `string.format` on a secret is allowed. Now wrapped as `ns:DurationText(host, fs, dur)`
   in `Core/Secret.lua`; the cooldown icons keep the binding as their first choice and fall
-  back to one shared ticker. **Open:** whether the binding is broken outright or needs
-  something we did not do -- the cooldown countdown is the clean test, because it is the
-  one place both routes still exist side by side.
+  back to one shared ticker. **Cause (source, 2026-12-19):** we never gave it a format.
+  The client's own aura button always calls `SetFormatter` or `SetTextFormat`
+  (`Blizzard_CustomAuraButton.lua`), and `CanFormatText` says whether a binding has enough
+  to write. The cooldown icons set one now; to be confirmed in the client.
 - **Blizzard's `PlayerCastingBarFrame` takes the classic treatment** the same way the
   target/focus bars do: `Border`, `BorderShield`, `Background`, `Spark`, `Flash`, `Text`
   are all there, and the modern decoration (`Flakes01..03`, `BaseGlow`, `WispGlow`,

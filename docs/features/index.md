@@ -117,6 +117,8 @@ jemand ohne den Code prüfen kann.
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
 | F-109 | Rote Fehlermeldungen ausblenden: nur Abklingzeit/Ressourcen/Reichweite oder alle | Komfort | gebaut | – |
 | F-114 | Taschen: Suche findet große Umlaute, Stapelteilen trifft nur den angeklickten Stapel, Gegenstände auf Bankfach-Knöpfe ziehen, markierter Schrott in der Kategorie Schrott | Taschen | gebaut | – |
+| F-116 | Cooldown Manager: Restzeit steht auf den Symbolen; kein Grauwerden durch die globale Abklingzeit; leere Ausrüstungsplätze, Platznamen und Überlauf berichtigt | Cooldown Manager | gebaut | – |
+| F-115 | Cooldown Manager: Buffs-Leiste zeigt nur aktive Buffs, zusammengerückt und aus der Mitte wachsend, auch im Kampf; Kannibalismus, Blutrausch und Verschwinden werden als Buff erkannt | Cooldown Manager | gebaut | – |
 | F-112 | Ehre in der Taschen-Kopfzeile; Überfahren von Ehre, Währung oder Gold zeigt den Stand aller Charaktere | Taschen | gebaut | – |
 | F-113 | Herkunftshinweis im Chat, wenn der Code unter einem anderen Ordnernamen läuft; Vergleichswerkzeug für fremde Addons | Kern | gebaut | – |
 | F-111 | Kampfuhr zählt genau die eigene Zeit im Kampf, auch über ein Neuladen hinweg | Schadensmesser | gebaut | – |
@@ -862,6 +864,20 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Angenommen „Außerhalb des Kampfes sichtbar lassen“ ist an, **dann** bleibt danach die Länge deines letzten Kampfes stehen.
 - **Wenn** du im Kampf `/reload` machst, **dann** zählt sie weiter, statt bei 0 zu beginnen.
 - **Wenn** „Nur meine eigene Zeit im Kampf“ aus ist, **dann** zeigt sie dieselbe Dauer wie Fenster 1 des Schadensmessers.
+
+### F-116 Cooldown Manager: Fehler aus der Prüfung vom 2026-12-19
+- **Wenn** du einen Zauber mit Abklingzeit von einer Leiste wirkst, **dann** steht die Restzeit in der Mitte des Symbols, auch im Kampf (Minuten als „2m“), und verschwindet, sobald er bereit ist.
+- **Wenn** du irgendeinen Zauber wirkst, **dann** werden die übrigen, bereiten Symbole nicht mehr kurz grau.
+- Angenommen ein Schmuck-Platz steht auf der Leiste, **wenn** du das Schmuckstück ablegst, **dann** zeigt das Symbol den leeren Platz, die Leiste wird ohne Fehler weiter gezeichnet, und im Menü heißt die Zeile „Schmuckstück“.
+- Angenommen Leiste A gibt überzählige Symbole an B und B an C, **dann** erscheint jedes Symbol nur einmal.
+- **Wenn** du die Leiste entfernst, die den Überlauf aufnimmt, **dann** stehen die überzähligen Symbole wieder auf ihrer eigenen Leiste (oder auf der, an die die entfernte selbst weitergab).
+
+### F-115 Cooldown Manager: Buffs-Leiste rückt zusammen
+- Angenommen auf einer Buffs-Leiste steht „Ohne Buff“ auf „Ausblenden und zusammenrücken“ und „Wachstum“ auf „Aus der Mitte“, **wenn** ein Buff kommt, **dann** steht sein Symbol genau in der Mitte der Leiste; mit jedem weiteren Buff wächst die Reihe gleichmäßig nach links und rechts, auch im Kampf.
+- **Wenn** ein Buff abläuft, **dann** verschwindet sein Symbol und die übrigen rücken wieder in die Mitte; ohne Buff ist die Leiste leer.
+- **Wenn** „Symbolform“ auf „Abgerundet“ steht, **dann** sind die Buff-Symbole samt Rand abgerundet.
+- **Dann** zeigt die Vorschau in den Einstellungen weiter jede Zeile, damit man sie anklicken und verschieben kann.
+- Angenommen „Kannibalismus“ steht auf der Leiste, **wenn** ein Untoter ihn wirkt, **dann** erscheint das Symbol mit Restzeit, solange er frisst.
 
 ### F-114 Taschen: Fehler aus der Prüfung vom 2026-12-19
 - **Wenn** du „öl“ in die Suche tippst, **dann** bleiben auch Gegenstände hell, deren Name mit „Öl“ beginnt; ebenso ä/Ä und ü/Ü.

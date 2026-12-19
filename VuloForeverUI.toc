@@ -178,8 +178,10 @@ Modules\DamageMeter\Options.lua
 Modules\CooldownManager\Core.lua
 Modules\CooldownManager\Bindings.lua
 Modules\CooldownManager\Glow.lua
+Modules\CooldownManager\Container.lua
 Modules\CooldownManager\AntiClip.lua
 Modules\CooldownManager\BuffPhase.lua
+Modules\CooldownManager\BuffFlow.lua
 Modules\CooldownManager\BuffGlow.lua
 Modules\CooldownManager\Range.lua
 Modules\CooldownManager\Talents.lua

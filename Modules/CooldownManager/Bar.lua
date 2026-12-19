@@ -12,12 +12,8 @@
 --   ready sound    the widget's own OnCooldownDone script, which the engine
 --                  fires when the swipe runs out -- we never watch the clock
 --
--- The threshold colour is the one place where the client may refuse us: it
--- needs "is less than five seconds left", and that is a COMPARISON. Out of
--- combat the number is readable and the comparison is ours to make; in combat
--- it is made only if the duration object offers a predicate that returns a
--- secret boolean (probed once below). If it does not, the countdown keeps its
--- ordinary colour rather than a wrong one.
+-- The threshold colour needs "is less than five seconds left", and that is a
+-- COMPARISON. It is handed over as a colour curve the client evaluates.
 local _, ns = ...
 local L  = ns.L
 local CM = ns.CM
@@ -31,10 +27,9 @@ local DU = _G.C_DurationUtil
 -- THE COUNTDOWN, AND WHY THERE ARE TWO WAYS TO WRITE IT
 --
 -- The engine-side binding below is the nice one: the client writes the text
--- itself, tenths and all, and nothing ticks in Lua. It is tried first -- but
--- on this build it produced no text at all where the cast bar used it, so a
--- second route stands behind it, the one Modules/Nameplates/CastBar has been
--- running on: format the object's own getter. The number stays secret and
+-- itself and nothing ticks in Lua. Should the client not give us one, a second
+-- route stands behind it, the one Modules/Nameplates/CastBar has been running
+-- on: format the object's own getter. The number stays secret and
 -- string.format on a secret is allowed.
 --
 -- The fallback is ONE ticker for every icon on every bar, not an OnUpdate per
@@ -75,16 +70,21 @@ local function driveText(icon, duration)
     if not ticker then ticker = ns:AddTicker(0.05, tickTimed, nil, "cooldownmanager.countdown") end
 end
 
+-- The binding needs to be told in which words to write: without a formatter it
+-- has nothing to say and leaves the string empty, with no error anywhere -- the
+-- countdown that never showed (measured 2026-09-20, cause found 2026-12-19).
 local function ensureBinding(icon)
     if icon.binding ~= nil then return icon.binding end
     icon.binding = false
-    if DU and DU.CreateDurationTextBinding then
+    local formatter = ns.AuraDurationFormatter()
+    if formatter and DU and DU.CreateDurationTextBinding then
         local ok, binding = pcall(DU.CreateDurationTextBinding)
         if ok and binding then
             binding:SetFontString(icon.countdown)
+            binding:SetFormatter(formatter)
             -- Nothing to say while the spell is ready; the swipe is gone then
             -- as well, so an empty icon stays empty.
-            if binding.SetZeroDurationText then binding:SetZeroDurationText("") end
+            binding:SetZeroDurationText("")
             icon.binding = binding
         end
     end
@@ -93,37 +93,11 @@ end
 
 -- ---------------------------------------------------------------- threshold --
 
--- "Is there less than n seconds left?" on a duration object. The readable
--- answer first, then the client's own predicate, then nothing at all -- and
--- "nothing at all" is a nil return, never a guess.
-local PREDICATES = { "IsRemainingLessThan", "IsLessThan", "IsBelow", "IsRemainingBelow" }
-local predicate   -- nil unknown, false none, otherwise the method name
-
-local function belowThreshold(duration, seconds)
-    if type(duration) == "nil" or type(seconds) ~= "number" or seconds <= 0 then return nil end
-
-    local rem = duration.GetRemainingDuration and duration:GetRemainingDuration()
-    if ns.CanRead(rem) and type(rem) == "number" then
-        return rem > 0 and rem <= seconds
-    end
-
-    if predicate == nil then
-        predicate = false
-        for _, name in ipairs(PREDICATES) do
-            if type(duration[name]) == "function" then predicate = name; break end
-        end
-    end
-    if not predicate then return nil end
-    local ok, res = pcall(duration[predicate], duration, seconds)
-    if not ok then return nil end
-    return res
-end
-
--- The same question asked the other way round: a colour curve over the
--- remaining seconds, which the CLIENT evaluates -- in combat too, since no
--- comparison is ever made in Lua (the player's call, 2026-11-28). The low
--- colour up to the threshold, the normal one above it. Cached per colours and
--- seconds: one curve serves every icon that asks the same.
+-- "Is there less than n seconds left?" as a colour curve over the remaining
+-- seconds, which the CLIENT evaluates -- in combat too, since no comparison is
+-- ever made in Lua (the player's call, 2026-11-28). The low colour up to the
+-- threshold, the normal one above it. Cached per colours and seconds: one curve
+-- serves every icon that asks the same.
 local curves = {}
 
 function CM.StepColorCurve(seconds, low, normal)
@@ -333,11 +307,16 @@ local function applyShape(icon, shapeName)
         icon.mask:SetTexture(shape.mask, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
         pcall(icon.texture.AddMaskTexture, icon.texture, icon.mask)
         pcall(icon.bg.AddMaskTexture, icon.bg, icon.mask)
+        -- the swipe in the same shape, without the square flash at its end
+        icon.cooldown:SetSwipeTexture(shape.mask)
+        icon.cooldown:SetDrawBling(false)
         if icon.texture.SetSnapToPixelGrid then icon.texture:SetSnapToPixelGrid(false) end
         if icon.texture.SetTexelSnappingBias then icon.texture:SetTexelSnappingBias(0) end
     elseif icon.mask then
         pcall(icon.texture.RemoveMaskTexture, icon.texture, icon.mask)
         pcall(icon.bg.RemoveMaskTexture, icon.bg, icon.mask)
+        icon.cooldown:SetSwipeTexture(WHITE)
+        icon.cooldown:SetDrawBling(true)
     end
     return shape
 end
@@ -372,6 +351,7 @@ function CM.BuildBar(key)
     ns:ApplyMover(frame.mover)
 
     CM.Restyle(key)
+    CM.BuffFlow.Watch(frame, key)
     return frame
 end
 
@@ -448,24 +428,21 @@ end
 
 -- ---------------------------------------------------------------- overflow --
 
--- Everything a bar shows, in order: its own rows up to its limit, then the
--- rows its feeders could not fit. A feeder that is itself fed passes its
--- overflow on, and `seen` keeps a pair of bars pointing at each other from
--- turning that into a loop.
-local function collectOverflow(targetKey, out, seen)
+-- The rows handed to a bar: what its feeders could not fit. Only their OWN
+-- rows -- what a feeder was handed itself it shows itself, so in a chain of
+-- three bars no row is drawn twice.
+local function collectOverflow(targetKey)
+    local out = {}
     local db = CM.db()
     for _, key in ipairs(db.barOrder or {}) do
         local other = db.bars[key]
-        if other and key ~= targetKey and other.overflowInto == targetKey and not seen[key] then
-            seen[key] = true
-            local cap = tonumber(other.maxIcons) or 0
-            if cap > 0 then
-                local list = CM.Shown(other)
-                for i = cap + 1, #list do out[#out + 1] = list[i] end
-            end
-            collectOverflow(key, out, seen)
+        local cap = other and tonumber(other.maxIcons) or 0
+        if key ~= targetKey and cap > 0 and other.overflowInto == targetKey then
+            local list = CM.Shown(other)
+            for i = cap + 1, #list do out[#out + 1] = list[i] end
         end
     end
+    return out
 end
 
 -- The rows whose talent conditions the current build meets. A row that steps
@@ -536,8 +513,7 @@ local PREVIEW_MIN = 5
 function CM.Display(bar, key)
     local out = CM.Own(bar)
     if key then
-        local extra = {}
-        collectOverflow(key, extra, { [key] = true })
+        local extra = collectOverflow(key)
         if #extra > 0 then
             local merged = {}
             for i = 1, #out do merged[i] = out[i] end
@@ -567,7 +543,9 @@ function CM.StyleFrame(frame, bar, list, owned)
 
     -- A plate behind the whole bar, under every icon (they sit on child
     -- frames), reaching one gap past the outer icons.
-    if bar.barBg then
+    -- A bar that closes up has none: how far its buffs reach is the client's.
+    local flows = CM.Flows(bar) and not frame.showAll
+    if bar.barBg and not flows then
         if not frame.plate then frame.plate = frame:CreateTexture(nil, "BACKGROUND", nil, -8) end
         local pad = math.max(ns:Pixel(frame, 2), ns:PixelSnap(bar.spacing or 0, frame))
         local c = bar.barBgColor or { r = 0, g = 0, b = 0, a = 0.5 }
@@ -589,6 +567,20 @@ function CM.StyleFrame(frame, bar, list, owned)
     local ba = bar.borderColor.a or 1
     local inset = tonumber(bar.borderInset) or 0
     local mediaBorder = ns.MediaBorder(bar.borderTexture)
+
+    -- Only the buffs that are on, laid out by the client (BuffFlow.lua). The
+    -- settings preview keeps an icon per row: rows are edited there.
+    frame.flows = flows
+    if flows then
+        for _, icon in ipairs(frame.icons) do
+            icon.button:Hide()
+            CM.ReleaseIcon(icon)
+        end
+        CM.BuffFlow.Style(frame, bar, list, math.min(frame.ownedCount, count), size,
+            CM.SHAPES[bar.iconShape or "square"], { r = br, g = bg, b = bb, a = ba })
+        return
+    end
+    CM.BuffFlow.Release(frame)
 
     local zoom = bar.iconZoom or 0
     for i = 1, count do
@@ -712,6 +704,7 @@ function CM.Restyle(key)
     -- No paint here: CM.StyleFrame already did one, and painting twice for
     -- one settings change is a second walk over every icon for nothing.
     CM.ApplyAnchor(key)
+    CM.BuffFlow.Place(frame, bar)       -- last: on the pixel grid where the bar is now
 end
 
 -- ---------------------------------------------------------------- anchors --
@@ -829,8 +822,10 @@ end
 local function cooldownOf(icon, entry, ignoreGCD)
     -- A slot row answers with the item worn in it; from here on it IS an item.
     local rid, rkind = CM.Resolve(entry)
+    -- An empty slot has no cooldown; its number is not a spell's id.
+    if not rid then return nil end
     -- A spell row answers with the rank the spellbook holds now.
-    if rid and (rkind ~= entry.kind or rid ~= entry.id) then entry = { id = rid, kind = rkind } end
+    if rkind ~= entry.kind or rid ~= entry.id then entry = { id = rid, kind = rkind } end
     if entry.kind == "item" then
         local getter = C_Item and C_Item.GetItemCooldown
         if getter then
@@ -962,6 +957,7 @@ local function paintIcon(bar, icon, entry)
         local binding = ensureBinding(icon)
         if binding then
             binding:SetDuration(duration)
+            binding:SetEnabled(true)
             if binding.SetTextColorCurve and icon.colorCurve and TEXT_PROP then
                 pcall(binding.SetTextColorCurve, binding, icon.colorCurve, TEXT_PROP)
             elseif binding.ClearTextColorCurve then
@@ -973,7 +969,20 @@ local function paintIcon(bar, icon, entry)
         isZero = duration.IsZero and duration:IsZero()
     else
         pcall(icon.cooldown.Clear, icon.cooldown)
-        if icon.binding then icon.binding:SetDuration(nil) else driveText(icon, nil) end
+        if icon.binding then
+            icon.binding:SetEnabled(false)      -- it takes no nil for a duration
+            icon.countdown:SetText("")
+        else
+            driveText(icon, nil)
+        end
+    end
+
+    -- Dimming and the ready glow go by the spell's OWN cooldown. With the
+    -- global one counted in, every icon blinked grey on every cast (the
+    -- player's call, 2026-12-19).
+    if rkind == "spell" and not active then
+        local own = C_Spell.GetSpellCooldownDuration(rid, true)
+        if type(own) ~= "nil" and own.IsZero then isZero = own:IsZero() end
     end
 
     -- Dim while it runs. IsZero is a secret boolean; FoldValue picks a
@@ -985,7 +994,7 @@ local function paintIcon(bar, icon, entry)
     local phase = rkind == "spell" and CM.Val(bar, entry, "activePhase")
     local inactive = phase and CM.Val(bar, entry, "inactive") or "show"
     icon.artAlpha, icon.bodyAlpha = 1, 1
-    if inactive == "hide" then icon.artAlpha, icon.bodyAlpha = 0, 0
+    if inactive == "hide" or inactive == "close" then icon.artAlpha, icon.bodyAlpha = 0, 0
     elseif inactive == "dim" then icon.artAlpha = 0.45 end
     if bar.textOnly then icon.artAlpha = 0 end
 
@@ -997,22 +1006,10 @@ local function paintIcon(bar, icon, entry)
         icon.texture:SetDesaturation(0)
     end
 
-    -- The countdown colour, and the threshold that may repaint it. The plain
-    -- colour goes on first, so a client that will not answer the threshold
-    -- question leaves a correctly coloured number behind rather than none.
+    -- The plain countdown colour; under the threshold the client repaints it
+    -- (the curve on the binding, or the ticker's).
     local cc = bar.countdownColor
     icon.countdown:SetTextColor(cc.r, cc.g, cc.b)
-    local seconds = entry.thresholdTime
-    -- With a curve the client colours it from now on (ticker or binding);
-    -- the old question below is only for a client without curves.
-    if type(seconds) == "number" and seconds > 0 and type(duration) ~= "nil" and not icon.colorCurve then
-        local low = belowThreshold(duration, seconds)
-        if type(low) ~= "nil" then
-            local tc = entry.thresholdColor or { r = 1, g = 0.3, b = 0.3 }
-            icon.countdown:SetTextColor(ns.FoldColor(low, tc.r, tc.g, tc.b, cc.r, cc.g, cc.b))
-        end
-    end
-
     -- The border takes the active colour while the buff runs, so the phase is
     -- readable at a glance and not only from the swipe direction.
     -- And its own colour back afterwards.
@@ -1130,6 +1127,7 @@ end
 -- The live half: what each row shows right now. Takes any frame that went
 -- through CM.StyleFrame, so the preview ticks along with the real bars.
 function CM.PaintFrame(frame, bar, list, owned)
+    if frame.flows then return end          -- no icons of ours (BuffFlow.lua)
     local count = math.min(#list, CM.MAX_ICONS)
     owned = owned or count
     frame.ownedCount = owned
@@ -1221,14 +1219,14 @@ end
 -- instance" plus "no target" means both at once, which is what a list of
 -- checkboxes reads as.
 CM.CONDS = {
-    { key = "instance", label = "In an instance",    test = function() return (IsInInstance()) end },
-    { key = "raid",     label = "In a raid",         test = function() return IsInRaid() end },
-    { key = "group",    label = "In a group",        test = function() return IsInGroup() end },
-    { key = "solo",     label = "On your own",       test = function() return not IsInGroup() end },
-    { key = "mounted",  label = "Mounted",           test = function() return IsMounted() end },
-    { key = "target",   label = "With a target",     test = function() return UnitExists("target") end },
-    { key = "notarget", label = "Without a target",  test = function() return not UnitExists("target") end },
-    { key = "resting",  label = "Resting",           test = function() return IsResting() end },
+    { key = "instance", test = function() return (IsInInstance()) end },
+    { key = "raid", test = function() return IsInRaid() end },
+    { key = "group", test = function() return IsInGroup() end },
+    { key = "solo", test = function() return not IsInGroup() end },
+    { key = "mounted", test = function() return IsMounted() end },
+    { key = "target", test = function() return UnitExists("target") end },
+    { key = "notarget", test = function() return not UnitExists("target") end },
+    { key = "resting", test = function() return IsResting() end },
 }
 
 -- A condition the client will not answer must not hide the bar: an unanswered

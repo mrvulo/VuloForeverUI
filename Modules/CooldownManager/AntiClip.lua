@@ -105,10 +105,7 @@ end
 
 local function release(icon)
     if icon.clipTimer then icon.clipTimer:Cancel(); icon.clipTimer = nil end
-    local c = icon.clip
-    if not c then return end
-    pcall(c.SetUnit, c, "none")
-    c:Hide()
+    CM.Container.Release(icon.clip)
     icon.clip, icon.clipKey = nil, nil
     live[icon] = nil
 end
@@ -149,23 +146,9 @@ end
 
 build = function(icon, size, fontSize, threshold, green, normal, set, key)
     release(icon)
-    local ok, c = pcall(CreateFrame, "AuraContainer", nil, icon.button, "CustomAuraContainerTemplate")
-    if not ok or not c then return end
-    c:SetAllPoints(icon.button)
-    c:SetFrameLevel((icon.cooldown:GetFrameLevel() or 1) + 2)
-    -- The icon's tooltip lives on the button underneath.
-    pcall(c.EnableMouse, c, false)
-    -- The group goes in BEFORE the unit: a group added after the first parse
-    -- renders nothing (Auras/Bars.lua).
-    local grouped = pcall(c.AddAuraGroup, c, "clip", FILTER, {
-        maxFrameCount = 1,
-        candidateFilters = { includeSpellIDs = set },
-        initializeFrame = initializer(size, fontSize, CM.StepColorCurve(threshold, green, normal)),
-        layout = { elementWidth = size, elementHeight = size, elementSpacing = 0, lineSpacing = 0 },
-    })
-    if not grouped then c:Hide(); return end
-    if c.SetFlowLayoutAnchorPoint then pcall(c.SetFlowLayoutAnchorPoint, c, "TOPLEFT") end
-    pcall(c.SetUnit, c, "target")
+    local c = CM.Container.Cover(icon.button, size, (icon.cooldown:GetFrameLevel() or 1) + 2, "target", FILTER, set,
+        initializer(size, fontSize, CM.StepColorCurve(threshold, green, normal)))
+    if not c then return end
     icon.clip, icon.clipKey = c, key
     live[icon] = true
 

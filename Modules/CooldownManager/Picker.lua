@@ -30,26 +30,33 @@ local function addAndRedraw(id, kind)
     CM.RefreshPreview()
 end
 
-ns.OnLocaleReady(function()
-    StaticPopupDialogs["VFUI_CM_ADD_ID"] = {
-        text = L["Enter an id:"],
+-- A popup that asks for one line of text, under the client's own popup shape.
+-- `initial()` fills the box, `accept(text)` gets what was typed.
+function CM.DefineInput(name, text, maxLetters, initial, accept)
+    StaticPopupDialogs[name] = {
+        text = text,
         button1 = _G.OKAY or _G.ACCEPT or L["Save"], button2 = _G.CANCEL,
-        hasEditBox = true, maxLetters = 12,
+        hasEditBox = true, maxLetters = maxLetters,
         OnShow = function(self)
             local box = ns.PopupEditBox(self)
-            if box then box:SetText(""); box:SetFocus() end
+            if box then box:SetText(initial and initial() or ""); box:SetFocus() end
         end,
         OnAccept = function(self)
             local box = ns.PopupEditBox(self)
-            if box then addAndRedraw(tonumber(box:GetText()), pendingKind) end
+            if box then accept(box:GetText()) end
         end,
         EditBoxOnEnterPressed = function(self)
-            addAndRedraw(tonumber(self:GetText()), pendingKind)
+            accept(self:GetText())
             self:GetParent():Hide()
         end,
         EditBoxOnEscapePressed = function(self) self:GetParent():Hide() end,
         timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
     }
+end
+
+ns.OnLocaleReady(function()
+    CM.DefineInput("VFUI_CM_ADD_ID", L["Enter an id:"], 12, nil,
+        function(text) addAndRedraw(tonumber(text), pendingKind) end)
 end)
 
 local function askForID(kind)
@@ -82,26 +89,14 @@ end
 -- on the first race this client has and we forgot.
 local function racialEntries()
     local out = {}
-    local bank = (Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player) or 0
-    local numLines = C_SpellBook.GetNumSpellBookSkillLines
-        and C_SpellBook.GetNumSpellBookSkillLines() or 0
-    if numLines < 1 then return out end
-
-    local ok, line = pcall(C_SpellBook.GetSpellBookSkillLineInfo, 1)
-    if not (ok and type(line) == "table") then return out end
-    local first = (line.itemIndexOffset or 0) + 1
-    local last  = (line.itemIndexOffset or 0) + (line.numSpellBookItems or 0)
-
-    for index = first, last do
-        local okItem, item = pcall(C_SpellBook.GetSpellBookItemInfo, index, bank)
-        if okItem and type(item) == "table" and item.spellID and not item.isPassive then
-            out[#out + 1] = {
-                text = item.name or ("#" .. tostring(item.spellID)),
-                icon = item.iconID or C_Spell.GetSpellTexture(item.spellID),
-                func = function() addAndRedraw(item.spellID, "spell") end,
-            }
-        end
-    end
+    CM.WalkSpellbook(function(item, _, _, line)
+        if line ~= 1 or not item.spellID or item.isPassive then return end
+        out[#out + 1] = {
+            text = item.name or ("#" .. tostring(item.spellID)),
+            icon = item.iconID or C_Spell.GetSpellTexture(item.spellID),
+            func = function() addAndRedraw(item.spellID, "spell") end,
+        }
+    end)
     return out
 end
 
@@ -111,10 +106,7 @@ local POTION_SUBCLASS = { [1] = true, [8] = true }   -- Potion, Other (healthsto
 
 local function potionEntries()
     local out, seen = {}, {}
-    local bags = { 0 }
-    for i = 1, (NUM_BAG_SLOTS or 4) do bags[#bags + 1] = i end
-
-    for _, bag in ipairs(bags) do
+    for _, bag in ipairs(ns.CarriedBags()) do
         local slots = C_Container.GetContainerNumSlots(bag) or 0
         for slot = 1, slots do
             local info = C_Container.GetContainerItemInfo(bag, slot)

@@ -24,8 +24,6 @@ local CM = ns.CM
 local BuffGlow = {}
 CM.BuffGlow = BuffGlow
 
-local F = AuraUtil and AuraUtil.AuraFilters or {}
-local FILTER = F.Helpful or "HELPFUL"
 local DELAY = 0.4
 
 -- The buffs chosen for a row, or nil.
@@ -57,30 +55,10 @@ local function initializer(size, kind, color)
     end
 end
 
-local function letGo(c)
-    if not c then return end
-    pcall(c.SetUnit, c, "none")
-    c:Hide()
-end
+local letGo = CM.Container.Release
 
 local function make(host, size, set, kind, color, level)
-    local ok, c = pcall(CreateFrame, "AuraContainer", nil, host, "CustomAuraContainerTemplate")
-    if not ok or not c then return nil end
-    c:SetAllPoints(host)
-    c:SetFrameLevel(level)
-    pcall(c.EnableMouse, c, false)
-    -- The group goes in BEFORE the unit: a group added after the first parse
-    -- renders nothing (Auras/Bars.lua).
-    local grouped = pcall(c.AddAuraGroup, c, "glow", FILTER, {
-        maxFrameCount = 1,
-        candidateFilters = { includeSpellIDs = set },
-        initializeFrame = initializer(size, kind, color),
-        layout = { elementWidth = size, elementHeight = size, elementSpacing = 0, lineSpacing = 0 },
-    })
-    if not grouped then c:Hide(); return nil end
-    if c.SetFlowLayoutAnchorPoint then pcall(c.SetFlowLayoutAnchorPoint, c, "TOPLEFT") end
-    pcall(c.SetUnit, c, "player")
-    return c
+    return CM.Container.Cover(host, size, level, "player", CM.BuffPhase.FILTER, set, initializer(size, kind, color))
 end
 
 local function keyOf(size, kind, color, set)

@@ -319,8 +319,16 @@ These apply to every visible change, in every module.
   never used (may be secret).
 - **Threshold colour** is a step colour curve the client evaluates
   (`CM.StepColorCurve`): on the text binding via `SetTextColorCurve`, in the
-  ticker via `EvaluateRemainingDuration`. The old readable comparison only
-  stays for a client without curves.
+  ticker via `EvaluateRemainingDuration`.
+- **Countdown:** a `DurationTextBinding` writes nothing until it has a
+  formatter (`SetFormatter`, ours is `ns.AuraDurationFormatter`) and takes no
+  nil for a duration (`SetEnabled(false)` instead). Found 2026-12-19.
+- **The global cooldown never dims an icon** nor puts out the ready glow (the
+  player's call, 2026-12-19): both ask for the spell's own cooldown. The swipe
+  still shows it unless "Hide the global cooldown" is on.
+- **Overflow** hands on a bar's OWN rows only, never what it was handed. With
+  the target bar removed they go to that bar's own target, else the limit goes.
+- **Aura containers** are made in one place (`Container.lua`).
 - **Keys**: the stance/form/stealth pages (slots 73-120) answer to
   ACTIONBUTTON1-12 like the main bar.
 - **Presets** (`kind = "preset"`, id 1 healthstone, 2 soulstone): resolve to
@@ -337,11 +345,26 @@ These apply to every visible change, in every module.
   buff list). No separate order or add rows on the page.
 - **Row menu root stays at 18 rows**: swipe, its kind, GCD and the number
   share one flyout; "without the buff" rides in the active phase flyout.
+- **A Buffs bar that closes up** (`inactive` = "close" on the bar,
+  `BuffFlow.lua`, the player's call 2026-12-19: only the buffs that are on,
+  starting in the middle and growing to both sides). No icons of ours: ONE
+  aura container with a group per row (order = `layoutIndex`); the client lays
+  out the buttons that have an aura and sizes the container, so pinning it by
+  its centre (or by the edge "Grow" names) is all the centring there is, in
+  combat too. Size and gap are even pixel counts, or the row would sit half a
+  pixel off with every second buff. The border is the bar's own, not the
+  active green. Row 1 is always left (or top), whichever way the bar grows;
+  a partly filled second row starts left, the client centres no single line.
+  A row's own "without the buff" does not count here. The frame keeps its full size for the edit mode; the settings
+  preview keeps one icon per row. No plate, keys or charges in this mode.
+- **Cast id and buff id** differ for some spells and the client links them
+  nowhere (Cannibalize 20577 -> 20578): `OWN_BUFF` in `BuffPhase.lua`, only
+  from Forever's own spell tables.
 - **Without the buff** (`inactive` = show | dim | hide): only for rows with
   the active phase. The row's own art (texture, bg, border) and body
   (cooldown, number, corner texts) take an alpha; the client's aura button of
-  BuffPhase covers the slot while the buff is up. The slot never closes up:
-  which buff is up is secret in a fight, so "keep buffs in place" is always on.
+  BuffPhase covers the slot while the buff is up. The slot never closes up in
+  these three: which buff is up is secret in a fight.
 - **Bar glows** (`BuffGlow.lua`): `entry.glowBuffs = { [spellID] = true }`,
   matched by name. One aura container per glowing place whose only content
   is the glow, so the client decides presence. Action buttons are found by

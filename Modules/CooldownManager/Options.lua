@@ -193,6 +193,7 @@ local function entryName(entry)
         return "?"
     end
     local name
+    if entry.kind == "slot" then return CM.SlotName(entry.id) end
     if entry.kind == "item" then
         name = C_Item.GetItemNameByID and C_Item.GetItemNameByID(entry.id)
     else
@@ -259,8 +260,12 @@ local function entry()
     return selectedRow and list[selectedRow] or nil
 end
 
-local function eApply()
-    apply()
+-- Every setting of a row back to the bar. Talent conditions, the own icon and
+-- the bar glows are not bar settings; they stay.
+local function resetRow(e)
+    local id, kind, talents, icon, glows = e.id, e.kind, e.talents, e.icon, e.glowBuffs
+    wipe(e)
+    e.id, e.kind, e.talents, e.icon, e.glowBuffs = id, kind, talents, icon, glows
 end
 
 -- A setting with three positions: from the bar, on, off. nil is the first
@@ -282,7 +287,7 @@ local function eTri(label, key, tooltip)
             local e = entry()
             if not e then return end
             if v == "" then e[key] = nil else e[key] = (v == "1") end
-            eApply()
+            apply()
         end }
 end
 
@@ -299,7 +304,7 @@ local function eOpacity(label, key)
             local e = entry()
             if not e then return end
             e[key] = v / 100
-            eApply()
+            apply()
         end }
 end
 
@@ -314,7 +319,7 @@ local function eColor(label, key, default)
             if not e then return end
             e[key] = e[key] or {}
             e[key].r, e[key].g, e[key].b = r, g, b
-            eApply()
+            apply()
         end }
 end
 
@@ -339,6 +344,8 @@ local function inactiveValues(inherit)
     out[#out + 1] = { value = "show", text = L["Show as it is"] }
     out[#out + 1] = { value = "dim",  text = L["Grey and faint"] }
     out[#out + 1] = { value = "hide", text = L["Hide"] }
+    -- one row cannot close up on its own
+    if not inherit then out[#out + 1] = { value = "close", text = L["Hide and close up"] } end
     return out
 end
 
@@ -346,28 +353,9 @@ end
 -- hands the row its own icon back.
 local iconRow
 ns.OnLocaleReady(function()
-    StaticPopupDialogs["VFUI_CM_ICON"] = {
-        text = L["Icon id or texture path (empty: the spell's own):"],
-        button1 = _G.OKAY or _G.ACCEPT or L["Save"], button2 = _G.CANCEL,
-        hasEditBox = true, maxLetters = 200,
-        OnShow = function(self)
-            local box = ns.PopupEditBox(self)
-            if box then
-                box:SetText(iconRow and iconRow.icon and tostring(iconRow.icon) or "")
-                box:SetFocus()
-            end
-        end,
-        OnAccept = function(self)
-            local box = ns.PopupEditBox(self)
-            if box and CM.SetRowIcon then CM.SetRowIcon(iconRow, box:GetText()) end
-        end,
-        EditBoxOnEnterPressed = function(self)
-            if CM.SetRowIcon then CM.SetRowIcon(iconRow, self:GetText()) end
-            self:GetParent():Hide()
-        end,
-        EditBoxOnEscapePressed = function(self) self:GetParent():Hide() end,
-        timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
-    }
+    CM.DefineInput("VFUI_CM_ICON", L["Icon id or texture path (empty: the spell's own):"], 200,
+        function() return iconRow and iconRow.icon and tostring(iconRow.icon) or "" end,
+        function(text) CM.SetRowIcon(iconRow, text) end)
 end)
 
 local function askIcon(e)
@@ -391,7 +379,7 @@ local function spellPage()
     if #rowValues == 0 then
         return {
             { type = "spacer", height = 6 },
-            { type = "desc", text = L["This bar has no rows yet. Add one on the Spells tab first."] },
+            { type = "desc", text = L["This bar has no rows yet. Add one with the plus in the bar above."] },
         }
     end
     entry()   -- settles selectedRow before the controls below read it
@@ -414,7 +402,7 @@ local function spellPage()
               local e = entry()
               if not e then return end
               e.swipeStyle = (v ~= "" and v) or nil
-              eApply()
+              apply()
           end },
         eTri(L["Hide the global cooldown"], "ignoreGCD"),
         eTri(L["Show the countdown"], "showCountdown"),
@@ -424,14 +412,14 @@ local function spellPage()
 
         { type = "spacer", height = 6 },
         { type = "header", text = L["Threshold"] },
-        { type = "desc", text = L["|cffaaaaaaColours the countdown once it drops under this many seconds. Out of combat always; in combat only if the client answers the question, never with a guess.|r"] },
+        { type = "desc", text = L["|cffaaaaaaColours the countdown once it drops under this many seconds, in combat too.|r"] },
         { type = "slider", label = L["Threshold in seconds"], min = 0, max = 30, step = 0.5,
           get = function() local e = entry(); return (e and e.thresholdTime) or 0 end,
           set = function(_, v)
               local e = entry()
               if not e then return end
               e.thresholdTime = (v > 0) and v or nil
-              eApply()
+              apply()
           end },
         eColor(L["Threshold color"], "thresholdColor", { r = 1, g = 0.3, b = 0.3 }),
 
@@ -448,7 +436,7 @@ local function spellPage()
               local e = entry()
               if not e then return end
               e.chargeMode = (v ~= "" and v) or nil
-              eApply()
+              apply()
           end },
         eTri(L["Hide the charges at zero"], "hideZeroCharges"),
         { type = "dropdown", label = L["Sound when it is ready"], width = 220, values = soundValues(),
@@ -459,7 +447,7 @@ local function spellPage()
               e.readySound = (v ~= "" and v) or nil
               local path = CM.SoundPath(v)
               if path then pcall(PlaySoundFile, path, "SFX") end
-              eApply()
+              apply()
           end },
 
         { type = "spacer", height = 6 },
@@ -471,7 +459,7 @@ local function spellPage()
               local e = entry()
               if not e then return end
               e.glowType = (v ~= "" and v) or nil
-              eApply()
+              apply()
           end },
         eColor(L["Glow color"], "glowColor", bar().glowColor),
         eTri(L["Glow when it is ready"], "readyGlow"),
@@ -483,7 +471,7 @@ local function spellPage()
               local e = entry()
               if not e then return end
               e.stackGlow = (v > 0) and v or nil
-              eApply()
+              apply()
           end },
 
         { type = "spacer", height = 6 },
@@ -491,12 +479,14 @@ local function spellPage()
         { type = "desc", text = L["|cffaaaaaaWhile the buff of this spell is on you, the icon shows the buff: its icon, a reverse swipe, the time left and its stacks, in combat too. Then the cooldown again.|r"] },
         eTri(L["Show the active phase"], "activePhase"),
         { type = "dropdown", label = L["Without the buff"], width = 200, values = inactiveValues(true),
+          -- a bar that closes up has no place to show a row without its buff
+          disabled = function() return CM.Flows(bar()) end,
           get = function() local e = entry(); return (e and e.inactive) or "" end,
           set = function(_, v)
               local e = entry()
               if not e then return end
               e.inactive = (v ~= "" and v) or nil
-              eApply()
+              apply()
           end },
         eColor(L["Active phase color"], "activeColor", { r = 0.2, g = 0.9, b = 0.4 }),
         { type = "toggle", label = L["Glow while it is active"],
@@ -505,7 +495,7 @@ local function spellPage()
               local e = entry()
               if not e then return end
               e.activeGlow = v or nil
-              eApply()
+              apply()
           end },
 
         { type = "spacer", height = 6 },
@@ -517,7 +507,7 @@ local function spellPage()
               local e = entry()
               if not e then return end
               e.antiClip = v or nil
-              eApply()
+              apply()
           end },
         { type = "slider", label = L["Lead in seconds"], min = 0, max = 3, step = 0.1,
           tooltip = L["How much earlier than the cast time the number turns green: the global cooldown and your reaction."],
@@ -526,7 +516,7 @@ local function spellPage()
               local e = entry()
               if not e then return end
               e.antiClipLead = v
-              eApply()
+              apply()
           end },
         eColor(L["Recast color"], "antiClipColor", CM.AntiClip.DEFAULT_COLOR),
 
@@ -535,11 +525,7 @@ local function spellPage()
           onClick = function()
               local e = entry()
               if not e then return end
-              -- Talent conditions, the own icon and the bar glows are not bar
-              -- settings; they stay.
-              local id, kind, talents, icon, glows = e.id, e.kind, e.talents, e.icon, e.glowBuffs
-              wipe(e)
-              e.id, e.kind, e.talents, e.icon, e.glowBuffs = id, kind, talents, icon, glows
+              resetRow(e)
               apply()
               rebuild("spell")
           end },
@@ -563,28 +549,28 @@ local function menuApply()
     if UI.currentTab == "spell" or UI.currentTab == "glows" then rebuild(UI.currentTab) end
 end
 
--- From the bar / Yes / No, as a flyout of three dots.
-local function menuTri(e, label, key)
-    local function pick(v) return function() e[key] = v; menuApply() end end
-    local function is(v) return function() return e[key] == v end end
-    return { text = label, submenu = {
-        { text = L["From the bar"], radio = true, keepOpen = true, checked = is(nil),   func = pick(nil) },
-        { text = L["Yes"],          radio = true, keepOpen = true, checked = is(true),  func = pick(true) },
-        { text = L["No"],           radio = true, keepOpen = true, checked = is(false), func = pick(false) },
-    } }
-end
-
--- The same three choices as rows of a flyout, under a title: a flyout cannot
--- open a flyout of its own.
-local function triRows(e, label, key)
+-- From the bar / Yes / No, as three dots.
+local function triChoices(e, key)
     local function pick(v) return function() e[key] = v; menuApply() end end
     local function is(v) return function() return e[key] == v end end
     return {
-        { text = label, title = true },
         { text = L["From the bar"], radio = true, keepOpen = true, checked = is(nil),   func = pick(nil) },
         { text = L["Yes"],          radio = true, keepOpen = true, checked = is(true),  func = pick(true) },
         { text = L["No"],           radio = true, keepOpen = true, checked = is(false), func = pick(false) },
     }
+end
+
+-- A flyout of its own.
+local function menuTri(e, label, key)
+    return { text = label, submenu = triChoices(e, key) }
+end
+
+-- The same choices as rows of a flyout, under a title: a flyout cannot open a
+-- flyout of its own.
+local function triRows(e, label, key)
+    local rowsOut = triChoices(e, key)
+    table.insert(rowsOut, 1, { text = label, title = true })
+    return rowsOut
 end
 
 -- A flyout of fixed values for a key; `none` is the value that means "off"
@@ -718,6 +704,7 @@ function CM.RowMenu(barKey, index)
         { text = L["Without the buff"], title = true },
     }) do active.submenu[#active.submenu + 1] = r end
     for _, r in ipairs(menuPick(e, L["Without the buff"], "inactive", inactiveValues(true), "").submenu) do
+        r.disabled = CM.Flows(b)
         active.submenu[#active.submenu + 1] = r
     end
 
@@ -754,10 +741,7 @@ function CM.RowMenu(barKey, index)
             rebuild("spell")
         end },
         { text = L["Hand every setting back to the bar"], func = function()
-            -- Talent conditions, the own icon and the bar glows stay.
-            local id, kind, talents, icon, glows = e.id, e.kind, e.talents, e.icon, e.glowBuffs
-            wipe(e)
-            e.id, e.kind, e.talents, e.icon, e.glowBuffs = id, kind, talents, icon, glows
+            resetRow(e)
             menuApply()
         end },
     }
@@ -791,7 +775,8 @@ local function layoutPage()
         toggle("splitRows", L["Split the rows"], L["Puts a gap between the rows, so a double row reads as two."]),
         slider("splitGap", L["Gap between the rows"], 0, 40, 1),
         opacity("opacity", L["Opacity"], { min = 10 }),
-        toggle("barBg", L["Plate behind the bar"], L["A plate behind the whole bar."]),
+        toggle("barBg", L["Plate behind the bar"], { tooltip = L["A plate behind the whole bar."],
+            disabled = function() return CM.Flows(bar()) end }),
         color("barBgColor", L["Background of the bar"], { hasAlpha = true }),
 
         { type = "spacer", height = 6 },
@@ -870,7 +855,7 @@ local function iconsPage()
         toggle("powerColor", L["Blue without enough power"], L["The icon turns blue while you lack the mana, rage or energy for the spell."]),
         toggle("activePhase", L["Show the active phase"], L["While the buff of a spell is on you, its icon shows the buff running out, in combat too. On by default for a Buffs bar."]),
         { type = "dropdown", label = L["Without the buff"], width = 200, values = inactiveValues(false),
-          tooltip = L["How a row with the active phase looks while its buff is not on you. The place on the bar always stays, so every buff keeps its spot."],
+          tooltip = L["How a row with the active phase looks while its buff is not on you. Its place on the bar stays, except with 'Hide and close up': then the bar shows only the buffs that are on you, side by side, and grows the way 'Grow' says. Rows without the active phase are not shown then."],
           get = function() return bar().inactive or "show" end,
           set = function(_, v) bar().inactive = v; apply() end },
 
@@ -1038,27 +1023,10 @@ end
 
 local glowRow
 ns.OnLocaleReady(function()
-    StaticPopupDialogs["VFUI_CM_GLOWID"] = {
-        text = L["The spell id of the buff:"],
-        button1 = _G.OKAY or _G.ACCEPT or L["Save"], button2 = _G.CANCEL,
-        hasEditBox = true, maxLetters = 12,
-        OnShow = function(self)
-            local box = ns.PopupEditBox(self)
-            if box then box:SetText(""); box:SetFocus() end
-        end,
-        OnAccept = function(self)
-            local box = ns.PopupEditBox(self)
-            local id = box and tonumber(box:GetText())
-            if id and glowRow and CM.AddGlowBuff then CM.AddGlowBuff(glowRow, id) end
-        end,
-        EditBoxOnEnterPressed = function(self)
-            local id = tonumber(self:GetText())
-            if id and glowRow and CM.AddGlowBuff then CM.AddGlowBuff(glowRow, id) end
-            self:GetParent():Hide()
-        end,
-        EditBoxOnEscapePressed = function(self) self:GetParent():Hide() end,
-        timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
-    }
+    CM.DefineInput("VFUI_CM_GLOWID", L["The spell id of the buff:"], 12, nil, function(text)
+        local id = tonumber(text)
+        if id and glowRow then CM.AddGlowBuff(glowRow, id) end
+    end)
 end)
 
 function CM.AddGlowBuff(e, id)

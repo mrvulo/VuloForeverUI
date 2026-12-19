@@ -78,8 +78,9 @@ CM.BAR_DEFAULTS = {
     ignoreGCD   = false,         -- the swipe shows the spell's own cooldown only
     cdHide      = false,         -- no icon while the spell's own cooldown runs
     -- A watched buff row while the buff is NOT on you: show | dim | hide. The
-    -- slot stays either way; which buff is up is secret in a fight, so the
-    -- client's aura button is what appears over an empty slot (BuffPhase.lua).
+    -- slot stays; which buff is up is secret in a fight, so the client's aura
+    -- button is what appears over an empty slot (BuffPhase.lua). For the whole
+    -- bar also "close": no slots, the client lines up what is on (BuffFlow.lua).
     inactive    = "show",
     textOnly    = false,         -- numbers only: no art, no border, no swipe
     hideZeroCharges = false,     -- the charge number goes while none is left
@@ -127,7 +128,7 @@ CM.BAR_DEFAULTS = {
     splitRows   = false,         -- a gap between the two halves of a double row
     splitGap    = 10,
     anchorTo    = "screen",      -- screen | player | target | focus | cursor
-    visibility  = "always",      -- always | combat | noncombat | mouseover | hidden
+    visibility  = "always",      -- always | combat | noncombat | hidden
     conds       = false,         -- extra conditions, ALL of them must hold
     opacity     = 1,
     oocFade     = false,
@@ -261,21 +262,7 @@ function CM.CopySpec(bar, fromKey)
     local from = bar.spells and bar.spells[fromKey]
     if type(from) ~= "table" or fromKey == CM.SpecKey() then return false end
     CM.Normalize(from)
-    local out = {}
-    for i, entry in ipairs(from) do
-        local copy = {}
-        for k, v in pairs(entry) do
-            if type(v) == "table" then
-                local c = {}
-                for k2, v2 in pairs(v) do c[k2] = v2 end
-                copy[k] = c
-            else
-                copy[k] = v
-            end
-        end
-        out[i] = copy
-    end
-    bar.spells[CM.SpecKey()] = out
+    bar.spells[CM.SpecKey()] = CopyTable(from)
     return true
 end
 
@@ -302,20 +289,6 @@ end
 
 -- ---------------------------------------------------------------- bars --
 
-local function copyDefaults()
-    local t = {}
-    for k, v in pairs(CM.BAR_DEFAULTS) do
-        if type(v) == "table" then
-            local c = {}
-            for k2, v2 in pairs(v) do c[k2] = v2 end
-            t[k] = c
-        else
-            t[k] = v
-        end
-    end
-    return t
-end
-
 -- The three bars a new profile starts with. They differ only in name and
 -- icon size; everything else a user changes per bar afterwards.
 -- The client's own cooldown viewer does carry data on this build (checked
@@ -334,7 +307,7 @@ function CM.EnsureBars()
     if type(db.barOrder) ~= "table" then db.barOrder = {} end
     if #db.barOrder > 0 then return end
     for _, s in ipairs(STARTERS) do
-        local bar = copyDefaults()
+        local bar = CopyTable(CM.BAR_DEFAULTS)
         bar.name, bar.iconSize, bar.seed = s.name, s.iconSize, s.seed
         if s.seed == "TrackedBuff" then bar.activePhase = true end
         db.bars[s.key] = bar
@@ -376,7 +349,7 @@ function CM.AddBar(name, seed)
     if #db.barOrder >= CM.MAX_BARS then return nil end
     db.nextBarId = (tonumber(db.nextBarId) or 1) + 1
     local key = "bar" .. db.nextBarId
-    local bar = copyDefaults()
+    local bar = CopyTable(CM.BAR_DEFAULTS)
     bar.seed = seed
     if seed == "TrackedBuff" then bar.activePhase = true end
     bar.name = name or (L["Bar"] .. " " .. tostring(db.nextBarId))
@@ -390,6 +363,20 @@ function CM.RemoveBar(key)
     local db = CM.db()
     for i, k in ipairs(db.barOrder) do
         if k == key then table.remove(db.barOrder, i); break end
+    end
+    -- What the bar took over from others goes on to where it sent its own, or
+    -- stays at home: a limit with nowhere to send the rest would hide rows
+    -- nobody took off a bar.
+    local heir = db.bars[key] and db.bars[key].overflowInto or ""
+    for _, k in ipairs(db.barOrder) do
+        local other = db.bars[k]
+        if other and other.overflowInto == key then
+            if heir ~= "" and heir ~= k and db.bars[heir] then
+                other.overflowInto = heir
+            else
+                other.overflowInto, other.maxIcons = "", 0
+            end
+        end
     end
     db.bars[key] = nil
     CM.DropFrame(key)
@@ -407,10 +394,32 @@ function CM.DropFrame(key)
     frame:SetScript("OnUpdate", nil)
     frame:Hide()
     for _, icon in ipairs(frame.icons or {}) do CM.ReleaseIcon(icon) end
+    CM.BuffFlow.Release(frame)
     if frame.mover then ns:RemoveMover(frame.mover) end
 end
 
 -- ---------------------------------------------------------------- spells --
+
+-- Every entry of the spellbook, the player's and the pet's, in book order:
+-- fn(item, slot, bank, line). `line` is the skill line's number, nil for a pet.
+function CM.WalkSpellbook(fn)
+    local banks = Enum.SpellBookSpellBank
+    local lines = C_SpellBook.GetNumSpellBookSkillLines and C_SpellBook.GetNumSpellBookSkillLines() or 0
+    for i = 1, lines do
+        local line = C_SpellBook.GetSpellBookSkillLineInfo(i)
+        if line then
+            for slot = line.itemIndexOffset + 1, line.itemIndexOffset + line.numSpellBookItems do
+                local item = C_SpellBook.GetSpellBookItemInfo(slot, banks.Player)
+                if item then fn(item, slot, banks.Player, i) end
+            end
+        end
+    end
+    local n = C_SpellBook.HasPetSpells and C_SpellBook.HasPetSpells()
+    for slot = 1, (type(n) == "number" and n or 0) do
+        local item = C_SpellBook.GetSpellBookItemInfo(slot, banks.Pet)
+        if item then fn(item, slot, banks.Pet) end
+    end
+end
 
 -- Everything the player can put on a bar, read from the spellbook: active
 -- spells only, no passives, both the player's book and the pet's.
@@ -461,27 +470,9 @@ function CM.CollectCandidates()
     end
 
     -- 2. The spellbook. Passives have no cooldown worth a row.
-    local lines = C_SpellBook.GetNumSpellBookSkillLines and C_SpellBook.GetNumSpellBookSkillLines() or 0
-    for i = 1, lines do
-        local line = C_SpellBook.GetSpellBookSkillLineInfo(i)
-        if line then
-            for slot = line.itemIndexOffset + 1, line.itemIndexOffset + line.numSpellBookItems do
-                local item = C_SpellBook.GetSpellBookItemInfo(slot, Enum.SpellBookSpellBank.Player)
-                if item and item.spellID and not item.isPassive then
-                    add(item.spellID, "book")
-                end
-            end
-        end
-    end
-    if C_SpellBook.HasPetSpells and C_SpellBook.HasPetSpells() then
-        local n = C_SpellBook.HasPetSpells()
-        for slot = 1, (type(n) == "number" and n or 0) do
-            local item = C_SpellBook.GetSpellBookItemInfo(slot, Enum.SpellBookSpellBank.Pet)
-            if item and item.spellID and not item.isPassive then
-                add(item.spellID, "pet")
-            end
-        end
-    end
+    CM.WalkSpellbook(function(item, _, _, line)
+        if item.spellID and not item.isPassive then add(item.spellID, line and "book" or "pet") end
+    end)
 
     table.sort(out, function(a, b) return a.name < b.name end)
     return out
@@ -624,9 +615,8 @@ local topRank
 
 local function buildTopRank()
     local map = {}
-    local function scan(slot, bank)
-        local item = C_SpellBook.GetSpellBookItemInfo(slot, bank)
-        local sid = item and item.spellID
+    CM.WalkSpellbook(function(item, slot, bank)
+        local sid = item.spellID
         if type(sid) ~= "number" or item.isPassive then return end
         local name = item.name
         if type(name) ~= "string" or name == "" then name = C_Spell.GetSpellName(sid) end
@@ -638,20 +628,7 @@ local function buildTopRank()
         end
         -- A low rank never pushes out a higher one already found.
         if map[name] == nil or not low then map[name] = sid end
-    end
-    local lines = C_SpellBook.GetNumSpellBookSkillLines and C_SpellBook.GetNumSpellBookSkillLines() or 0
-    for i = 1, lines do
-        local line = C_SpellBook.GetSpellBookSkillLineInfo(i)
-        if line then
-            for slot = line.itemIndexOffset + 1, line.itemIndexOffset + line.numSpellBookItems do
-                scan(slot, Enum.SpellBookSpellBank.Player)
-            end
-        end
-    end
-    local n = C_SpellBook.HasPetSpells and C_SpellBook.HasPetSpells()
-    for slot = 1, (type(n) == "number" and n or 0) do
-        scan(slot, Enum.SpellBookSpellBank.Pet)
-    end
+    end)
     return map
 end
 
@@ -948,7 +925,9 @@ function mod:OnEnable()
         -- player frame turns that drop into an offset from its anchor.
         hooksecurefunc(ns, "OnMoverRepositioned", function(_, mover)
             local key = mover and mover.key and mover.key:match("^cooldownbar_(.+)$")
-            if key then CM.OnMoved(key) end
+            if not key then return end
+            CM.OnMoved(key)
+            if CM.frames[key] and CM.Bar(key) then CM.BuffFlow.Place(CM.frames[key], CM.Bar(key)) end
         end)
     end
 

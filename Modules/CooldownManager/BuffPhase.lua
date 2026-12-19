@@ -72,6 +72,20 @@ local function buildLinked()
     end
 end
 
+-- Buffs the viewer says nothing about: the spell one casts and the buff it
+-- leaves are two spells with nothing between them the client could be asked
+-- for. From Forever's own spell data (build 71542), not from a Classic list.
+local OWN_BUFF = {
+    [20577] = { 20578 },    -- Cannibalize: a script starts the channel's own spell
+    [2687]  = { 29131 },    -- Bloodrage: the rage over time
+    [1856]  = { 11327 },    -- Vanish, rank 1
+    [1857]  = { 11329 },    -- Vanish, rank 2
+}
+
+local function addOwnBuff(set, id)
+    for _, buff in ipairs(OWN_BUFF[id] or {}) do set[buff] = true end
+end
+
 -- Kept until it can be built again: in a fight the old links beat none.
 function BuffPhase.Invalidate() stale = true end
 
@@ -79,6 +93,8 @@ local function idSet(entry, rid)
     local set = {}
     addId(set, entry.id)
     addId(set, rid)
+    addOwnBuff(set, entry.id)
+    addOwnBuff(set, rid)
     if (not linked or stale) and not ns:InCombat() then buildLinked(); stale = nil end
     local name = C_Spell.GetSpellName(rid or entry.id)
     local more = linked and type(name) == "string" and linked[name]
@@ -92,6 +108,7 @@ function BuffPhase.IdsFor(ids)
     if (not linked or stale) and not ns:InCombat() then buildLinked(); stale = nil end
     for id in pairs(ids) do
         addId(set, id)
+        addOwnBuff(set, id)
         local name = C_Spell.GetSpellName(id)
         local more = linked and type(name) == "string" and linked[name]
         if more then for other in pairs(more) do set[other] = true end end
@@ -125,6 +142,11 @@ local function initializer(o)
         cd:SetHideCountdownNumbers(true)
         cd:SetDrawEdge(false)
         cd:SetDrawSwipe(o.swipe)
+        if o.mask then
+            -- the swipe in the icon's shape, without the square flash at the end
+            cd:SetSwipeTexture(o.mask)
+            cd:SetDrawBling(false)
+        end
         cd:SetSwipeColor(0, 0, 0, o.swipeAlpha)
         pcall(button.SetDurationCooldown, button, cd)
 
@@ -160,6 +182,13 @@ local function initializer(o)
             ring:SetPoint("TOPLEFT", button, "TOPLEFT", -o.inset, o.inset)
             ring:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", o.inset, -o.inset)
             ring:SetVertexColor(c.r, c.g, c.b, c.a or 1)
+        elseif o.media then
+            local edge = math.max(2, o.borderSize * 4)
+            local frame = CreateFrame("Frame", nil, top, "BackdropTemplate")
+            frame:SetPoint("TOPLEFT", button, "TOPLEFT", -o.inset - edge / 4, o.inset + edge / 4)
+            frame:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", o.inset + edge / 4, -o.inset - edge / 4)
+            frame:SetBackdrop({ edgeFile = o.media, edgeSize = edge })
+            frame:SetBackdropBorderColor(c.r, c.g, c.b, c.a or 1)
         elseif o.borderSize > 0 then
             local edges = ns.MakeEdges(top, "OVERLAY")
             ns.LayoutEdges(edges, button, o.borderSize, c.r, c.g, c.b, c.a or 1, o.inset)
@@ -178,20 +207,16 @@ local build
 
 local function release(icon)
     if icon.buffTimer then icon.buffTimer:Cancel(); icon.buffTimer = nil end
-    local c = icon.buff
-    if not c then return end
-    pcall(c.SetUnit, c, "none")
-    c:Hide()
+    CM.Container.Release(icon.buff)
     icon.buff, icon.buffKey = nil, nil
 end
 
--- From CM.StyleFrame, after the icon's own look is set. entry nil = the icon
--- left the bar. `shape` is the bar's icon shape (CM.SHAPES).
-function BuffPhase.Style(icon, bar, entry, size, shape)
-    if not (entry and bar and entry.kind == "spell" and CM.Val(bar, entry, "activePhase")) then
-        release(icon)
-        return
-    end
+-- What a row's button looks like, the buff ids it answers to, and a key that
+-- changes whenever either does. `shape` is the bar's icon shape (CM.SHAPES).
+-- `own`: the border colour on a bar where every button is an active buff
+-- (BuffFlow.lua) -- the active colour says nothing there, so the bar's own
+-- border stays unless the row was given a colour.
+function BuffPhase.Look(bar, entry, size, shape, own)
     local rid = CM.Resolve(entry)
     local set = idSet(entry, rid)
     local ac = entry.activeColor or { r = 0.2, g = 0.9, b = 0.4 }
@@ -203,14 +228,18 @@ function BuffPhase.Style(icon, bar, entry, size, shape)
         swipe = CM.Val(bar, entry, "showSwipe") ~= false and not bar.textOnly,
         textOnly = bar.textOnly and true or false,
         swipeAlpha = CM.Val(bar, entry, "swipeAlpha") or 0.7,
-        countdown = CM.Val(bar, entry, "showCountdown") ~= false and not entry.antiClip,
+        countdown = CM.Val(bar, entry, "showCountdown") ~= false
+            -- the dot's time sits there instead; a bar that closes up has none
+            and (own ~= nil or not entry.antiClip),
         countdownSize = bar.countdownSize or 12,
         countdownColor = bar.countdownColor or { r = 1, g = 1, b = 1 },
         count = CM.Val(bar, entry, "showCount") ~= false,
         countSize = bar.countSize or 11,
         countColor = bar.countColor or { r = 1, g = 1, b = 1 },
-        border = { r = ac.r, g = ac.g, b = ac.b, a = (bar.borderColor and bar.borderColor.a) or 1 },
-        borderSize = math.max(1, bar.borderSize or 1),
+        border = (own and not entry.activeColor) and own
+            or { r = ac.r, g = ac.g, b = ac.b, a = (bar.borderColor and bar.borderColor.a) or 1 },
+        borderSize = own and (bar.borderSize or 1) or math.max(1, bar.borderSize or 1),
+        media = own and ns.MediaBorder(bar.borderTexture) or nil,
         inset = tonumber(bar.borderInset) or 0,
         glow = entry.activeGlow and true or false,
         glowType = CM.Val(bar, entry, "glowType") or "pixel",
@@ -219,8 +248,20 @@ function BuffPhase.Style(icon, bar, entry, size, shape)
     local key = table.concat({ o.size, o.zoom, tostring(o.mask), tostring(o.shapedBorder),
         tostring(o.swipe), o.swipeAlpha, tostring(o.countdown), o.countdownSize,
         o.countdownColor.r, o.countdownColor.g, o.countdownColor.b, tostring(o.count), o.countSize,
-        o.countColor.r, o.countColor.g, o.countColor.b, ac.r, ac.g, ac.b, o.borderSize, o.inset,
+        o.countColor.r, o.countColor.g, o.countColor.b, ac.r, ac.g, ac.b,
+        o.border.r, o.border.g, o.border.b, o.border.a or 1, o.borderSize, tostring(o.media), o.inset,
         tostring(o.glow), o.glowType, tostring(o.textOnly), ns.SetKey(set) }, ":")
+    return o, set, key
+end
+
+-- From CM.StyleFrame, after the icon's own look is set. entry nil = the icon
+-- left the bar.
+function BuffPhase.Style(icon, bar, entry, size, shape)
+    if not (entry and bar and entry.kind == "spell" and CM.Val(bar, entry, "activePhase")) then
+        release(icon)
+        return
+    end
+    local o, set, key = BuffPhase.Look(bar, entry, size, shape)
     if icon.buffTimer then icon.buffTimer:Cancel(); icon.buffTimer = nil end
     if icon.buff and icon.buffKey == key then return end
     -- A container is a frame for good: dragging a slider would leave one per
@@ -237,25 +278,13 @@ end
 
 build = function(icon, o, set, key)
     release(icon)
-    local ok, c = pcall(CreateFrame, "AuraContainer", nil, icon.button, "CustomAuraContainerTemplate")
-    if not ok or not c then return end
-    c:SetAllPoints(icon.button)
     -- over the icon's own swipe and the dot time, under the corner texts
-    c:SetFrameLevel((icon.cooldown:GetFrameLevel() or 1) + 3)
-    pcall(c.EnableMouse, c, false)
-    -- The group goes in BEFORE the unit: a group added after the first parse
-    -- renders nothing (Auras/Bars.lua).
-    local grouped = pcall(c.AddAuraGroup, c, "buff", FILTER, {
-        maxFrameCount = 1,
-        candidateFilters = { includeSpellIDs = set },
-        initializeFrame = initializer(o),
-        layout = { elementWidth = o.size, elementHeight = o.size, elementSpacing = 0, lineSpacing = 0 },
-    })
-    if not grouped then c:Hide(); return end
-    if c.SetFlowLayoutAnchorPoint then pcall(c.SetFlowLayoutAnchorPoint, c, "TOPLEFT") end
-    pcall(c.SetUnit, c, "player")
+    local c = CM.Container.Cover(icon.button, o.size, (icon.cooldown:GetFrameLevel() or 1) + 3,
+        "player", FILTER, set, initializer(o))
+    if not c then return end
     icon.buff, icon.buffKey = c, key
 end
 
 function BuffPhase.Release(icon) release(icon) end
+BuffPhase.Initializer, BuffPhase.FILTER = initializer, FILTER
 BuffPhase.SetKey = function(set) return ns.SetKey(set) end
