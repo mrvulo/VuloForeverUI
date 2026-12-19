@@ -342,7 +342,9 @@ These apply to every visible change, in every module.
   (id `spells`: every section of a bar on one grid page), "Pro Zauber" and
   "Leistenleuchten". The live bar above every tab is the spell list: drag
   orders, the plus adds, a click opens the row menu (on the glows tab: the
-  buff list). No separate order or add rows on the page.
+  buff list). No separate order or add rows on the page. Dragging there never
+  moves the bar; the page says so and has a button that opens the edit mode
+  with this bar picked (the player dragged the preview, 2026-12-19).
 - **Row menu root stays at 18 rows**: swipe, its kind, GCD and the number
   share one flyout; "without the buff" rides in the active phase flyout.
 - **A Buffs bar that closes up** (`inactive` = "close" on the bar,

@@ -228,8 +228,8 @@ local function wireDrag(index, icon)
             if (self.vfIndex or 0) <= (previewBar.ownedCount or 0) and GameTooltip:IsOwned(self) then
                 GameTooltip:AddLine(" ")
                 GameTooltip:AddLine(ns.UI.currentTab == "glows"
-                    and L["Left-click: the buffs that make it glow. Drag: move."]
-                    or L["Left-click: settings. Right-click: talent conditions. Drag: move."],
+                    and L["Left-click: the buffs that make it glow. Drag: change the order."]
+                    or L["Left-click: settings. Right-click: talent conditions. Drag: change the order."],
                     0.6, 0.6, 0.6, true)
                 GameTooltip:Show()
             end

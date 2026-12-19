@@ -205,6 +205,16 @@ end
 
 -- ---------------------------------------------------------------- spells --
 
+-- The edit mode with this bar picked, and its box above the others: two bars
+-- still at their first place lie on top of each other.
+local function moveBar(key)
+    ns:SetEditMode(true)
+    local frame = CM.frames[key]
+    if not (frame and frame.mover and ns:IsEditModeActive()) then return end
+    ns:SelectMover(frame.mover)
+    frame.mover:SetFrameLevel(200)
+end
+
 -- The head of the bar page: its name. The spells themselves are edited in
 -- the live bar above every tab -- a drag orders them, the plus adds one, a
 -- click opens a row's menu.
@@ -215,7 +225,9 @@ local function barHead()
           set = function(_, v)
               if v and v ~= "" then bar().name = v; apply(); rebuild("spells") end
           end },
-        { type = "desc", text = L["|cffaaaaaaThe bar above is the bar on screen: drag an icon to move it, click it for its own settings, the plus adds spells, items, slots and your own ids.|r"] },
+        { type = "desc", text = L["|cffaaaaaaAbove is a preview: dragging an icon only changes the order, a click opens its own settings, the plus adds spells, items, slots and your own ids. The button below moves the bar itself.|r"] },
+        { type = "button", label = L["Move the bar on the screen"], width = 240, primary = true,
+          onClick = function() moveBar(currentKey()) end },
     }
 end
 

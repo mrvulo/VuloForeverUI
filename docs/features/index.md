@@ -117,6 +117,7 @@ jemand ohne den Code prüfen kann.
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
 | F-109 | Rote Fehlermeldungen ausblenden: nur Abklingzeit/Ressourcen/Reichweite oder alle | Komfort | gebaut | – |
 | F-114 | Taschen: Suche findet große Umlaute, Stapelteilen trifft nur den angeklickten Stapel, Gegenstände auf Bankfach-Knöpfe ziehen, markierter Schrott in der Kategorie Schrott | Taschen | gebaut | – |
+| F-117 | Cooldown Manager: Knopf „Leiste im Spiel verschieben“; Hinweis, dass die Vorschau nur die Reihenfolge ändert | Cooldown Manager | gebaut | – |
 | F-116 | Cooldown Manager: Restzeit steht auf den Symbolen; kein Grauwerden durch die globale Abklingzeit; leere Ausrüstungsplätze, Platznamen und Überlauf berichtigt | Cooldown Manager | gebaut | – |
 | F-115 | Cooldown Manager: Buffs-Leiste zeigt nur aktive Buffs, zusammengerückt und aus der Mitte wachsend, auch im Kampf; Kannibalismus, Blutrausch und Verschwinden werden als Buff erkannt | Cooldown Manager | gebaut | – |
 | F-112 | Ehre in der Taschen-Kopfzeile; Überfahren von Ehre, Währung oder Gold zeigt den Stand aller Charaktere | Taschen | gebaut | – |
@@ -753,6 +754,10 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Angenommen** die Weltkarte ist maximiert, **dann** bleibt sie unberührt; verkleinert steht sie an deinem Platz.
 - **Wenn** du „Fensterpositionen zurücksetzen“ drückst, **dann** steht im Chat die Bestätigung, und jedes Fenster ist beim nächsten Öffnen wieder an Blizzards Platz. Schaltest du die Einstellung aus, gilt dasselbe, die gemerkten Plätze bleiben aber gespeichert.
 - Bekannte Grenzen: nicht verschiebbar sind Beutefenster (Edit Mode), Spielmenü, Einstellungen, Vollbild-Szenen und das Lesefenster der Post (hängt am Postfenster). Welche Fenster im Kampf als geschützt gelten, entscheidet das Spiel.
+
+### F-117 Cooldown Manager: Leiste vom Einstellungsfenster aus verschieben
+- **Wenn** du unter Leisten auf „Leiste im Spiel verschieben“ klickst, **dann** schließt das Fenster, der Edit Mode öffnet sich, und der Kasten der gewählten Leiste ist ausgewählt und liegt über allen anderen.
+- **Dann** sagt der Text darüber, dass Ziehen in der Vorschau nur die Reihenfolge ändert.
 
 ### F-93 Cooldown Manager: eine Seite
 - **Wenn** du /vfui → HUD → Cooldown Manager öffnest, **dann** gibt es drei Reiter: „Leisten“, „Pro Zauber“, „Leistenleuchten“. Oben stehen immer die Leistenauswahl und die Symbolleiste mit dem Plus.
