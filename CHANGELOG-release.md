@@ -1,56 +1,42 @@
-## 0.32.1
+## 0.32.2
 
-A full check of the whole addon: about fifty bugs fixed.
+**New**
 
-**Please save your bar setups again before you load one.** Setups saved with an
-older version can be missing macros, and loading them clears those buttons.
+- **Cooldown Manager** — a Buffs bar can show only the buffs that are on you,
+  side by side, growing from the middle to both sides, in combat too. Set
+  "Without the buff" to "Hide and close up" under Range and power.
+- **Cooldown Manager** — the button "Move the bar on the screen" at the top of
+  the bar's page opens Edit Mode with that bar picked.
 
 **Changed**
 
-- **Bar Setups** — a setup now includes action bars 6 to 8. Older setups leave
-  those bars as they are.
-- **Bags** — bags you opened yourself stay open when you leave a merchant or a
-  mailbox. Bags the merchant opened still close with it.
-- **Cooldown Manager** — items and trinkets show their countdown, dim while on
-  cooldown and can glow when ready, like spells.
-- **Minimap** — "Middle click opens the menu" opens the addon's menu. Before,
-  it hid the game's micro menu.
+- **Cooldown Manager** — icons no longer turn grey for a moment on every cast.
+  Only the spell's own cooldown dims them and puts out the ready glow.
+- **Cooldown Manager** — "Border size" now works for rounded, round and six
+  sided icons too.
+- **Cooldown Manager** — the preview in the settings shows buffs that hide
+  without their buff at full strength, the way they look in game.
+- **Bags** — items you marked as junk yourself now sit in the Junk category.
 
 **Fixed**
 
-- **Bar Setups** — macros that show a spell are saved and stay on their
-  buttons when a setup is loaded.
-- **Skins** — merchant search: buying from the list works, the merchant's own
-  items no longer shine through it, and scrolling with the amount window open
-  can no longer buy the wrong item.
-- **Bags** — the "bags full" helper starts at your cheapest item again for
-  every loot, and "Merge duplicate items" no longer hides stacks when you look
-  at a single bag.
-- **Bags** — the list of enabled categories shows what is really switched on,
-  and resetting the bank position works at once.
-- **Quality of Life, Nameplates** — the gathering icon, fishing and the
-  nameplates give your own game settings back on characters that do not use
-  them.
-- **Quality of Life** — no combat message anymore when only the crosshair is
-  on, one junk item the merchant refuses no longer stops the rest, and
-  containers looted in a fight open after it.
-- **Cooldown Manager** — the ready sound follows the spell's own cooldown, not
-  the global one. Bars stay faded out of combat, icons keep their place in a
-  fight, and deleted bars are gone from Edit Mode.
-- **Damage Meter** — bar height and spacing apply at once, an overall window
-  shows the overall time after a fight, and resetting the data no longer
-  leaves a window on an empty fight.
-- **Unit Frames** — Standard look: the class color on the target's health bar
-  stays when you change targets.
-- **Unit Frames** — "Reset this frame" on the game's own frames lasts after
-  logging out.
-- **Nameplates** — hiding the name while casting works wherever the name sits,
-  and auras moved to another slot get the right size at once.
-- **Resource Bars** — the cast bar stays up while you channel and another
-  spell fails, the swing timers show when your target is out of reach, and
-  each DoT bar keeps its color.
-- **Classes** — priest: a shield on someone else no longer counts as yours.
-- **Chat** — you can scroll up through all restored lines of the last session.
-- **Edit Mode** — the opacity of the minimap, the quest tracker and the game's
-  unit frames is kept after a reload, and changing a window's scale no longer
-  moves it.
+- **Cooldown Manager** — the time left shows on the icons of spells on
+  cooldown.
+- **Cooldown Manager** — the border fits rounded, round and six sided icons.
+  The icon is as large as a square one, and the dark swipe has the same shape.
+- **Cooldown Manager** — Cannibalize, Bloodrage and Vanish are recognized as
+  buffs.
+- **Cooldown Manager** — an empty trinket or equipment slot no longer stops
+  the rest of the bar from being drawn, and slots show their own name.
+- **Cooldown Manager** — with bars that pass their extra icons on, no icon
+  shows up twice, and none is lost when you remove the bar that takes them.
+- **Bags** — closing the bank window with its X ends the visit, as Escape
+  already did.
+- **Bags** — splitting a stack only ever splits the stack you clicked, even
+  when the bags change while the amount window is open.
+- **Bags** — the search finds names with accented capital letters.
+- **Bags** — the side bar keeps the same buttons in every view. A category
+  that runs empty takes you back to all items.
+- **Bags** — an item dragged onto a bank tab's button goes into that tab.
+- **Bags** — the bank view away from the bank follows changed settings at once
+  and closes when you turn the module off.
