@@ -944,7 +944,12 @@ scaled together as one mover (`classes_priest`).
   Look: Standard = this client's action button (atlases
   UI-HUD-ActionBar-IconFrame / -Background / -Slot / -Mask, drawn for 45 px)
   at the on-screen size of a shown action button, measured against the
-  window's own scale; Modern = our frame, rounded or square.
+  window's own scale; Modern = our frame, rounded or square. The cooldown
+  swipe always has the icon's shape (the player's report, 2026-12-20): in
+  Standard it is drawn with the file behind the icon mask's atlas
+  (`Interface\HUD\UIActionBarIconFrameMask`) on the mask's own rect, under
+  the gold frame; no turning edge in any look, it is a straight line to the
+  square corner.
 - **Movable game windows** (`Windows.lua`, `windows.move`, `windows.pos`;
   F-69, the player's wish 2026-11-20): the client's own windows are dragged
   by a grip of OURS over the title bar (a child frame, between portrait and

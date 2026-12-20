@@ -61,6 +61,9 @@ local STD_FRAME = "UI-HUD-ActionBar-IconFrame"
 local STD_BG    = "UI-HUD-ActionBar-IconFrame-Background"
 local STD_SLOT  = "UI-HUD-ActionBar-IconFrame-Slot"
 local STD_MASK  = "UI-HUD-ActionBar-IconFrame-Mask"
+-- The file behind that atlas, which it fills edge to edge: a swipe takes a
+-- file only, and drawn with this one it has exactly the icon's shape.
+local STD_SWIPE = "Interface\\HUD\\UIActionBarIconFrameMask"
 
 local holder, buttons, ticker, pending
 
@@ -111,6 +114,9 @@ function Trinkets.MakeRound(p, size)
     grow(p.ring, p.frame, size)
     p.ring:Hide()
     p.roundSize = size
+    -- the turning edge is a straight line to the frame's square corner, so it
+    -- stuck out over every shape; the client's action buttons have none either
+    if p.cd then p.cd:SetDrawEdge(false) end
 end
 
 -- Round or square, and the ring's colour (quality, or a neutral grey).
@@ -509,6 +515,16 @@ local function paintSlot(b)
         if not st.masked then b.icon:AddMaskTexture(st.mask); st.masked = true end
         st.mask:SetSize(64 * k, 64 * k)
         st.frame:SetSize(46 * k, 45 * k)
+        -- the swipe lies exactly on the icon's mask, in the same shape
+        if not st.swiped then
+            b.cd:ClearAllPoints()
+            b.cd:SetPoint("CENTER", st.mask, "CENTER")
+            b.cd:SetSwipeTexture(STD_SWIPE)
+            b.cd:SetSwipeColor(0, 0, 0, 0.8)
+            b.cd:SetDrawBling(false)
+            st.swiped = true
+        end
+        b.cd:SetSize(64 * k, 64 * k)
         b.icon:SetShown(tex ~= nil)
         st.bg:SetShown(tex == nil)
         st.slot:SetShown(tex == nil)
@@ -516,6 +532,11 @@ local function paintSlot(b)
     else
         if st.masked then b.icon:RemoveMaskTexture(st.mask); st.masked = false end
         st.bg:Hide(); st.slot:Hide(); st.frame:Hide()
+        if st.swiped then
+            b.cd:SetDrawBling(true)
+            b.look.round = nil       -- ApplyRound lays its own swipe again
+            st.swiped = false
+        end
         b.icon:ClearAllPoints()
         b.icon:SetPoint("TOPLEFT", 1, -1)
         b.icon:SetPoint("BOTTOMRIGHT", -1, 1)
@@ -651,7 +672,11 @@ local function build()
         std.mask = view:CreateMaskTexture()
         std.mask:SetAtlas(STD_MASK)
         std.mask:SetPoint("CENTER", icon, "CENTER")
-        std.frame = view:CreateTexture(nil, "OVERLAY", nil, 1)
+        -- above the swipe, as on the client's button: its rim stays bright
+        local rim = CreateFrame("Frame", nil, view)
+        rim:SetAllPoints(view)
+        rim:SetFrameLevel(cd:GetFrameLevel() + 1)
+        std.frame = rim:CreateTexture(nil, "OVERLAY", nil, 1)
         std.frame:SetAtlas(STD_FRAME)
         std.frame:SetPoint("TOPLEFT", view, "TOPLEFT")
         std.frame:Hide()
