@@ -875,6 +875,8 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** ein Teil mit mehr Stärke, Beweglichkeit oder Angriffskraft in der Tasche liegt als das angelegte, **dann** trägt es den Pfeil.
 - **Wenn** du umskillst oder die Talentverteilung wechselst, **dann** stimmen die Pfeile sofort für den neuen Baum.
 - **Wenn** du „Bärengestalt“ wählst, **dann** zählen Ausdauer und Rüstung mehr; die Wahl gilt nur für diese Klasse.
+- **Dann** zählen die Werte passend zu deiner Stufe: beim Leveln andere als auf Stufe 60 (z. B. Intelligenz für Magier beim Leveln deutlich mehr).
+- Angenommen du spielst einen Priester in Disziplin oder Heilig, **dann** bewertet „Automatisch“ für Heilung; „Schaden“ lässt sich wählen.
 - **Dann** gelten vor dem ersten Talentpunkt und bei „Aus“ die allgemeinen Regeln (Werte und Gegenstandsstufe); ein leerer Platz bekommt immer den Pfeil.
 
 ### F-110 Upgrade-Pfeil für Schattenpriester

@@ -8,16 +8,14 @@
 -- of each stat. Only the order of two pieces matters, so every role has a
 -- scale of its own.
 --
--- Where the weights come from: WoWSims for WoW Forever
--- (github.com/wowsims/forever, MIT), simulated raid fights at level 60 -- cat
--- and bear from commit a7ab36f97, everything else from 3b9c125a9b. It has none
--- for mage, warlock, protection paladin and the healers of paladin, shaman and
--- druid: those are ours, estimated from their nearest relative, and marked so.
--- Below 60 the same numbers hold for who hits things: what a point of rating
--- is worth and what it turns into both grow with the level. Who casts runs out
--- of mana while levelling and uses a wand, so `lvl` replaces part of the table
--- there, after the player's own shadow weights (ShadowGear.lua, which rates
--- the shadow tree itself).
+-- Where the weights come from. Below 60: the player's own gear planner, one
+-- row per level range (SpecWeights.lua). At 60: WoWSims for WoW Forever
+-- (github.com/wowsims/forever, MIT, release 1.0.106), simulated raid fights.
+-- It has none for mage, warlock, protection paladin and the healers of
+-- paladin, shaman and druid; those are marked below. All of them were held
+-- against pre-raid best-in-slot sets where one exists: how many wearable items
+-- of a slot score above the set's piece (docs/concepts.md has the numbers).
+-- The shadow tree has a rating of its own (ShadowGear.lua).
 local _, ns = ...
 
 local Bags = ns.Bags
@@ -39,7 +37,7 @@ local STATS = {
     phys = { "PHYSICAL_DAMAGE_DONE" },
     def = { "DEFENSE_SKILL_RATING" }, dodge = { "DODGE_RATING" },
     parry = { "PARRY_RATING" }, block = { "BLOCK_VALUE" },
-    sp = { "SPELL_POWER" }, sdmg = { "SPELL_DAMAGE_DONE" }, heal = { "SPELL_HEALING_DONE" },
+    power = { "SPELL_POWER" }, sp = { "SPELL_DAMAGE_DONE" }, heal = { "SPELL_HEALING_DONE" },
     arcane = { "ARCANE_DAMAGE_DONE" }, fire = { "FIRE_DAMAGE_DONE" },
     frost = { "FROST_DAMAGE_DONE" }, holy = { "HOLY_DAMAGE_DONE" },
     nature = { "NATURE_DAMAGE_DONE" }, shadow = { "SHADOW_DAMAGE_DONE" },
@@ -48,9 +46,15 @@ local STATS = {
 -- A rating for one kind of attack counts for who attacks that way.
 local KIND = { hit = "HIT_%s_RATING", crit = "CRIT_%s_RATING", haste = "HASTE_%s_RATING" }
 
--- Not stats: kind = melee | ranged | spell; main = what its main stat is worth,
--- the yardstick for stamina; dps / off / ranged = a weapon's damage per second
--- in the main hand, the off hand, the ranged slot.
+-- What SpecWeights.lua counts per percent: rating for one percent (one point of
+-- skill for def) at level 60. A point is worth more the lower the level.
+local RATING_60 = { hit = 10, spellHit = 8, crit = 14, haste = 10, exp = 10,
+    dodge = 12, parry = 15, def = 1.5 }
+
+-- The weights at 60, all per point. Not stats: kind = melee | ranged | spell;
+-- main = what its main stat is worth, the yardstick for stamina; level = its
+-- rows in SpecWeights.lua where they are shared; dps / off / ranged = a
+-- weapon's damage per second in the main hand, the off hand, the ranged slot.
 local ROLES = {
     cat = { kind = "melee", main = 0.68, str = 0.598, agi = 0.677, int = 0.051, spi = 0.021,
         ap = 0.245, fap = 0.245, hit = 0.575, crit = 0.530, haste = 0.207, exp = 0.550,
@@ -58,74 +62,82 @@ local ROLES = {
     bear = { kind = "melee", main = 1.11, str = 0.459, agi = 0.440, sta = 1.111, health = 0.052,
         ap = 0.209, fap = 0.209, hit = 0.733, crit = 0.345, haste = 0.149, exp = 2.149,
         arp = 0.073, def = 1.871, dodge = 0.223, armor = 0.202, phys = 1.047, dps = 2.923 },
-    arms = { kind = "melee", main = 2.2, str = 2.2, agi = 1.76, ap = 1, arp = 0.46, hit = 5.03,
-        haste = 1.29, crit = 2.32, exp = 1.57, dps = 16.71, off = 0 },
-    fury = { kind = "melee", main = 2.2, str = 2.2, agi = 1.7, ap = 1, arp = 0.39, hit = 1.69,
-        haste = 1.76, crit = 2.26, exp = 2.35, dps = 12.59, off = 2.66 },
-    warriorTank = { kind = "melee", main = 1.15, sta = 1.15, str = 0.62, agi = 0.56, ap = 0.27,
-        hit = 0.06, crit = 0.43, haste = 0.29, exp = 3.07, arp = 0.12, def = 0.45,
-        block = 0.63, dodge = 0.23, parry = 0.22, armor = 0.05, dps = 1.45 },
-    ret = { kind = "melee", main = 2.4, str = 2.4, agi = 1.91, int = 1.77, sp = 2.47, sdmg = 2.47,
+    arms = { kind = "melee", level = "melee", main = 2.2, str = 2.2, agi = 1.76, ap = 1, arp = 0.46,
+        hit = 5.03, haste = 1.29, crit = 2.32, exp = 1.57, dps = 16.71 },
+    fury = { kind = "melee", level = "melee", main = 2.2, str = 2.2, agi = 1.7, ap = 1, arp = 0.39,
+        hit = 1.69, haste = 1.76, crit = 2.26, exp = 2.35, dps = 12.59, off = 2.66 },
+    warriorTank = { kind = "melee", main = 1.15, sta = 1.15, str = 0.62, agi = 0.6, ap = 0.27,
+        hit = 0.07, crit = 0.44, haste = 0.27, exp = 3.55, arp = 0.11, def = 0.54,
+        block = 0.78, dodge = 0.11, parry = 0.17, armor = 0.09, dps = 1.41 },
+    ret = { kind = "melee", main = 2.4, str = 2.4, agi = 1.91, int = 1.77, sp = 2.47,
         holy = 2.06, pen = 0.84, ap = 1, hit = 7.23, crit = 3, haste = 2.73, arp = 0.22,
         exp = 4.81, mp5 = 0.01, dps = 14.02 },
-    enh = { kind = "melee", main = 2.2, str = 2.2, agi = 1.32, int = 1.99, ap = 1, hit = 5.2,
-        crit = 2.42, haste = 2.81, exp = 3.5, arp = 0.37, sp = 1.27, sdmg = 1.27,
-        nature = 0.72, pen = 2.52, dps = 14.18 },
-    assassination = { kind = "melee", main = 2.06, agi = 2.06, str = 1.1, crit = 2.02, haste = 1.93,
-        hit = 2.8, exp = 2.77, arp = 0.4, ap = 1, phys = 10.55, dps = 8.44, off = 4.16 },
-    combat = { kind = "melee", main = 1.96, agi = 1.96, str = 1.1, crit = 1.7, haste = 1.72,
-        hit = 2.42, exp = 2.55, arp = 0.41, ap = 1, phys = 7.97, dps = 10.57, off = 2.93 },
-    subtlety = { kind = "melee", main = 1.93, agi = 1.93, str = 1.1, crit = 1.63, haste = 1.43,
-        hit = 2.12, exp = 2.42, arp = 0.33, ap = 1, phys = 6.83, dps = 10.47, off = 2.27 },
-    hunterRanged = { kind = "ranged", main = 1, agi = 1, int = 0.64, ap = 0.34, rap = 0.34, hit = 1.26,
-        crit = 0.87, haste = 0.75, mp5 = 0.41, dps = 0.1, ranged = 3.29 },
-    hunterMelee = { kind = "melee", main = 1, agi = 1, str = 0.41, int = 0.7, ap = 0.37, rap = 0.15,
-        hit = 2.48, crit = 1, haste = 0.91, mp5 = 0.23, dps = 4.86, off = 1.18, ranged = 0.27 },
-    balance = { kind = "spell", main = 1, int = 0.23, spi = 0.02, sp = 1, sdmg = 1, arcane = 0.62,
-        nature = 0.38, hit = 1.15, crit = 0.72, haste = 1, mp5 = 0.08,
-        lvl = { int = 1.2, spi = 0.4, mp5 = 1.5, hit = 1.35, crit = 0.5, haste = 0.5 } },
-    elemental = { kind = "spell", main = 1, int = 0.19, spi = 0.02, sp = 1, sdmg = 1, fire = 0.31,
-        nature = 0.69, pen = 1.81, hit = 1.18, crit = 0.61, haste = 1.23, mp5 = 0.04,
-        lvl = { int = 1.2, spi = 0.3, mp5 = 1.5, hit = 1.35, crit = 0.5, haste = 0.5 } },
-    healerPriest = { kind = "spell", main = 1, heal = 1, sp = 1, int = 0.3, spi = 0.25, mp5 = 0.6,
-        crit = 0.23, haste = 0.48,
-        lvl = { int = 0.8, spi = 0.6, mp5 = 1.5, crit = 0.3, ranged = 0.8 } },
+    enh = { kind = "melee", main = 2.2, str = 2.2, agi = 1.54, int = 2.21, spi = 0.28, ap = 1,
+        hit = 7.7, crit = 2.91, haste = 2.52, exp = 5.02, arp = 0.39, sp = 1.38,
+        fire = 0.69, nature = 0.69, pen = 3.09, dps = 14.44 },
+    assassination = { kind = "melee", level = "rogue", main = 2.06, agi = 2.06, str = 1.1, crit = 2.02,
+        haste = 1.93, hit = 2.8, exp = 2.77, arp = 0.4, ap = 1, phys = 10.55, dps = 8.44, off = 4.16 },
+    combat = { kind = "melee", level = "rogue", main = 1.96, agi = 1.96, str = 1.1, crit = 1.7,
+        haste = 1.72, hit = 2.42, exp = 2.55, arp = 0.41, ap = 1, phys = 7.97, dps = 10.57, off = 2.93 },
+    subtlety = { kind = "melee", level = "rogue", main = 1.93, agi = 1.93, str = 1.1, crit = 1.63,
+        haste = 1.43, hit = 2.12, exp = 2.42, arp = 0.33, ap = 1, phys = 6.83, dps = 10.47, off = 2.27 },
+    hunterRanged = { kind = "ranged", main = 1, agi = 1, int = 0.81, spi = 0.21, ap = 0.34, rap = 0.34,
+        hit = 1.32, crit = 0.87, haste = 0.71, arp = 0.12, mp5 = 0.66, dps = 0.1, ranged = 3.29 },
+    -- no rows below 60 of its own: these hold there too
+    hunterMelee = { kind = "melee", main = 1, agi = 1, str = 0.38, int = 0.69, ap = 0.34, rap = 0.14,
+        hit = 2.32, crit = 1.13, haste = 0.83, exp = 1.84, arp = 0.15, mp5 = 0.22,
+        dps = 4.5, off = 1.08, ranged = 0.23 },
+    balance = { kind = "spell", main = 1, int = 0.23, spi = 0.02, sp = 1, arcane = 0.62,
+        nature = 0.38, pen = 1.8, hit = 1.15, crit = 0.72, haste = 1, mp5 = 0.08 },
+    elemental = { kind = "spell", main = 1, int = 0.19, spi = 0.02, sp = 1, fire = 0.31,
+        nature = 0.69, pen = 1.81, hit = 1.18, crit = 0.61, haste = 1.23, mp5 = 0.04 },
+    -- the mean of the simulation's single target and raid healing
+    healerDisc = { kind = "spell", level = "healerPriest", main = 1, heal = 1, int = 0.2, spi = 0.125,
+        mp5 = 0.3, crit = 0.59, haste = 0.125 },
+    healerPriest = { kind = "spell", main = 1, heal = 1, int = 0.325, spi = 0.275, mp5 = 0.6,
+        crit = 0.265, haste = 0.49 },
+    smite = { kind = "spell", main = 1, sp = 1, holy = 0.81, shadow = 0.19, int = 0.58, spi = 0.57,
+        hit = 0.37, crit = 0.32, haste = 0.43, mp5 = 1.46 },
 
-    -- ours, estimated
-    paladinTank = { kind = "melee", main = 1.15, sta = 1.15, str = 0.6, agi = 0.5, int = 0.3, ap = 0.25,
-        sp = 0.6, sdmg = 0.6, holy = 0.6, hit = 0.1, crit = 0.3, haste = 0.2, exp = 1.5,
-        def = 0.45, block = 0.63, dodge = 0.23, parry = 0.22, armor = 0.05, dps = 1.2 },
-    healerPaladin = { kind = "spell", main = 1, heal = 1, sp = 1, int = 0.35, mp5 = 0.6, crit = 0.4,
-        haste = 0.4, lvl = { int = 0.8, mp5 = 1.5 } },
-    healerShaman = { kind = "spell", main = 1, heal = 1, sp = 1, int = 0.3, spi = 0.1, mp5 = 0.6,
-        crit = 0.25, haste = 0.45, lvl = { int = 0.8, spi = 0.4, mp5 = 1.5 } },
-    healerDruid = { kind = "spell", main = 1, heal = 1, sp = 1, int = 0.3, spi = 0.25, mp5 = 0.6,
-        crit = 0.2, haste = 0.4, lvl = { int = 0.8, spi = 0.6, mp5 = 1.5 } },
+    -- Not simulated. The paladin tank is the planner's raid row per point; the
+    -- healers follow the priest's, with mana, crit and spirit moved to where the
+    -- published stat priorities for Forever put them (December 2026).
+    paladinTank = { kind = "melee", main = 1, sta = 1, str = 0.15, agi = 0.356, int = 0.3, ap = 0.075,
+        sp = 0.3, holy = 0.3, mp5 = 0.24, hit = 0.086, crit = 0.052, exp = 0.086, def = 0.69,
+        block = 0.067, dodge = 0.653, parry = 0.522, armor = 0.044, dps = 1.05 },
+    healerPaladin = { kind = "spell", main = 1, heal = 1, int = 0.4, spi = 0.15, mp5 = 0.6, crit = 0.45,
+        haste = 0.3 },
+    healerShaman = { kind = "spell", main = 1, heal = 1, int = 0.4, spi = 0.2, mp5 = 0.6, crit = 0.43,
+        haste = 0.4 },
+    healerDruid = { kind = "spell", main = 1, heal = 1, int = 0.35, spi = 0.3, mp5 = 0.6, crit = 0.25,
+        haste = 0.3 },
 }
 
--- Ours too: mage and warlock, one shape with the schools each tree casts.
-local function caster(spirit, schools)
-    local r = { kind = "spell", main = 1, int = 0.25, spi = 0.02, sp = 1, sdmg = 1, pen = 1.8,
-        hit = 1.2, crit = 0.7, haste = 1, mp5 = 0.05,
-        lvl = { int = 1.2, spi = spirit, mp5 = 1.5, hit = 1.35, crit = 0.5, haste = 0.5, ranged = 0.8 } }
+-- Not simulated either: mage and warlock. Of five mixes between the planner's
+-- raid row and the simulated casters this one put the eight best-in-slot sets
+-- highest (0.9 % of the items above them for mage, 1.8 % for warlock).
+local function caster(level, schools)
+    local r = { kind = "spell", level = level, main = 1, int = 0.35, spi = 0.02, sp = 1, pen = 1.8,
+        hit = 1.35, crit = 0.55, haste = 1, mp5 = 0.05 }
     for school, w in pairs(schools) do r[school] = w end
     return r
 end
-ROLES.arcane      = caster(0.5, { arcane = 1 })
-ROLES.fire        = caster(0.5, { fire = 1 })
-ROLES.frost       = caster(0.5, { frost = 1 })
-ROLES.affliction  = caster(0.2, { shadow = 1 })
-ROLES.demonology  = caster(0.2, { shadow = 0.8, fire = 0.2 })
-ROLES.destruction = caster(0.2, { shadow = 0.7, fire = 0.3 })
+ROLES.arcane      = caster("arcane", { arcane = 1 })
+ROLES.fire        = caster("fire", { fire = 1 })
+ROLES.frost       = caster("frost", { frost = 1 })
+ROLES.affliction  = caster("affliction", { shadow = 1 })
+ROLES.demonology  = caster("destruction", { shadow = 0.8, fire = 0.2 })
+ROLES.destruction = caster("destruction", { shadow = 0.7, fire = 0.3 })
 
 -- The roles of each tree, in the client's order of the trees. "Automatic"
--- takes the first one: a tree cannot say whether a druid means cat or bear.
+-- takes the first one: a tree cannot say whether a druid means cat or bear, or
+-- whether a priest heals.
 local TREES = {
     WARRIOR = { { "arms" }, { "fury" }, { "warriorTank" } },
     PALADIN = { { "healerPaladin" }, { "paladinTank" }, { "ret" } },
     HUNTER  = { { "hunterRanged" }, { "hunterRanged" }, { "hunterRanged", "hunterMelee" } },
     ROGUE   = { { "assassination" }, { "combat" }, { "subtlety" } },
-    PRIEST  = { { "healerPriest" }, { "healerPriest" }, { "shadow" } },
+    PRIEST  = { { "healerDisc", "smite" }, { "healerPriest", "smite" }, { "shadow" } },
     SHAMAN  = { { "elemental" }, { "enh" }, { "healerShaman" } },
     MAGE    = { { "arcane" }, { "fire" }, { "frost" } },
     WARLOCK = { { "affliction" }, { "demonology" }, { "destruction" } },
@@ -223,6 +235,7 @@ function Spec.Values()
     local extra = {
         cat = L["Cat form"], bear = L["Bear form"],
         hunterRanged = L["Ranged damage"], hunterMelee = L["Melee damage"],
+        healerDisc = L["Healer"], healerPriest = L["Healer"], smite = L["Damage"],
     }
     local out = { { value = "auto", text = L["Automatic"] } }
     local names = readTrees() or {}
@@ -251,37 +264,59 @@ end
 
 -- -------------------------------------------------------------- the score --
 
--- Each role as the client's stat name -> weight, made once per role and half
--- (levelling or at the cap).
-local flat = {}
+-- The row of a role for a level below the cap, or nil.
+local function levelRow(r, role, level)
+    local rows = Bags.SpecWeights[r.level or role]
+    for _, row in ipairs(rows or {}) do
+        if level <= row[1] then return row end
+    end
+    return nil
+end
 
-local function weights(role, capped)
-    local key = role .. (capped and "+" or "-")
-    local w = flat[key]
+-- Each role as the client's stat name -> weight per point, made once per role
+-- and level.
+local flat, flatLevel = {}, nil
+
+local function weights(role, level)
+    if flatLevel ~= level then flatLevel = level; wipe(flat) end
+    local w = flat[role]
     if w then return w end
     local r = ROLES[role]
     if not r then return nil end
+    local capped = level >= LEVEL_CAP
+    local row = not capped and levelRow(r, role, level) or nil
+    local from = row or r
+    local scale = level <= 10 and 2 / 52 or (math.min(level, LEVEL_CAP) - 8) / 52
     local function value(stat)
-        local over = not capped and r.lvl and r.lvl[stat]
-        return over or r[stat]
+        if stat == "power" then
+            local n = (from.sp or 0) + (from.heal or 0)
+            return n > 0 and n or nil
+        elseif stat == "fap" then
+            return r.fap and from.ap
+        elseif stat == "sta" and not from.sta then
+            -- who does not live off stamina still likes it better than nothing
+            return r.main * (capped and 0.02 or 0.12)
+        elseif stat == "hit" and from.spellHit then
+            return from.spellHit / (RATING_60.spellHit * scale)
+        end
+        local v = from[stat]
+        if v and row and RATING_60[stat] then v = v / (RATING_60[stat] * scale) end
+        return v
     end
-    w = { stats = {}, dps = value("dps") or 0.1, off = value("off") or 0,
-          ranged = value("ranged") or 0 }
+    w = { stats = {}, dps = from.dps or 0.1, off = from.off or 0, ranged = from.ranged or 0 }
     local function put(name, v)
         w.stats["ITEM_MOD_" .. name .. "_SHORT"] = v
         w.stats["ITEM_MOD_" .. name] = v
     end
     for stat, names in pairs(STATS) do
         local v = value(stat)
-        -- who does not live off stamina still likes it better than nothing
-        if not v and stat == "sta" then v = r.main * (capped and 0.02 or 0.12) end
         if v then
             for _, name in ipairs(names) do put(name, v) end
             if KIND[stat] then put(KIND[stat]:format(r.kind:upper()), v) end
         end
     end
-    if r.armor then w.stats[ARMOR] = r.armor end
-    flat[key] = w
+    if from.armor then w.stats[ARMOR] = from.armor end
+    flat[role] = w
     return w
 end
 
@@ -320,7 +355,7 @@ function Spec.Better(new, old, old2, hand, trinket)
     if role == "shadow" then
         return Bags.Shadow.Better(new, old, old2, hand == "ranged", trinket)
     end
-    local w = weights(role, UnitLevel("player") >= LEVEL_CAP)
+    local w = weights(role, UnitLevel("player"))
     if not w then return nil end
     local a, b = score(new, w, hand), score(old, w, hand)
     if trinket and ((a == 0 and not known(new)) or (b == 0 and not known(old))) then return nil end

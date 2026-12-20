@@ -215,6 +215,7 @@ Modules\Bags\Core.lua
 Modules\Bags\Tutorials.lua
 Modules\Bags\Items.lua
 Modules\Bags\ShadowGear.lua
+Modules\Bags\SpecWeights.lua
 Modules\Bags\SpecGear.lua
 Modules\Bags\Marks.lua
 Modules\Bags\Gold.lua
