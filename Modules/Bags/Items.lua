@@ -272,7 +272,8 @@ end
 -- level decides, but only while the piece does not lose more than it gains.
 -- A poor (grey) item is never an upgrade over something worn: it has neither
 -- attributes nor effects (the player, 2026-11-12).
--- For a shadow priest the shadow score decides first (ShadowGear.lua).
+-- What the piece is worth to the character's talent tree decides first
+-- (SpecGear.lua); the rules above are for who has no tree yet, or said "off".
 function Items.IsUpgrade(bagID, slotID, info)
     if not (info and type(info.itemID) == "number") then return false end
     local loc = Items.EquipLoc(info)
@@ -291,17 +292,14 @@ function Items.IsUpgrade(bagID, slotID, info)
     -- the main hand alone is the honest guess the data allows.
     local mine = stats(info.hyperlink or C_Container.GetContainerItemLink(bagID, slotID))
     local poor = info.quality == POOR
-    local shadow = Bags.Shadow.Active()
     for _, invSlot in ipairs(targets) do
         local w = wornLevel(invSlot)
         if w == false then return true end
         if not poor then
             local old = stats(GetInventoryItemLink("player", invSlot))
-            local better
-            if shadow then
-                local off = loc == "INVTYPE_2HWEAPON" and stats(GetInventoryItemLink("player", OFF)) or nil
-                better = Bags.Shadow.Better(mine, old, off, RANGED[loc], loc == "INVTYPE_TRINKET")
-            end
+            local off = loc == "INVTYPE_2HWEAPON" and stats(GetInventoryItemLink("player", OFF)) or nil
+            local hand = RANGED[loc] and "ranged" or invSlot == OFF and "off" or "dps"
+            local better = Bags.Spec.Better(mine, old, off, hand, loc == "INVTYPE_TRINKET")
             if better == nil then
                 local verdict, worse = statVerdict(mine, old)
                 better = verdict > 0 or (verdict == 0 and not worse and level > w)

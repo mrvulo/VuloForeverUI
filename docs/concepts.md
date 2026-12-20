@@ -181,13 +181,27 @@ These apply to every visible change, in every module.
   decides, but never when the piece loses more points than it gains (armour
   aside). A poor (grey) item never gets the arrow over something worn — the
   player's rule, 2026-11-12, after a grey dagger was marked better than a
-  blue caster mace with three effects. An empty slot always gets it. No
-  class or spec weights here: weapon damage counts for a caster too, the sum
-  rule keeps it from outweighing real stats. One exception, next point.
+  blue caster mace with three effects. An empty slot always gets it. This
+  rule has no spec in it and only speaks when the next point has no answer.
   Ranged weapons, wands and relics compare with slot 18 while
   `C_PaperDollInfo.IsRangedSlotShown()` (until 2026-12-12 wrongly the main hand).
-- **Shadow rating** (F-110, `ShadowGear.lua`, `upgradeShadow` auto / always /
-  off; priests only): the arrow asks `Shadow.Better` first. Score in points of
+- **Spec rating** (F-120, `SpecGear.lua`, `upgradeSpec[class]` auto / off /
+  "tree:role"; the player's call 2026-12-20, after gloves with spell power got
+  the arrow for a cat druid): the arrow follows the talent tree for EVERY
+  class. `Spec.Better` scores the client's stat list with weights per point of
+  each stat. Weights: WoWSims (MIT, commits in the file); mage, warlock,
+  protection paladin and the paladin, shaman and druid healers are our own
+  estimates. Below 60 melee keeps the level 60 numbers (rating and its worth
+  grow alike), casters get `lvl` values for mana and the wand. Not weighed:
+  hit caps (shadow only), weapon type and speed, set bonuses, effects the stat
+  list does not name. nil (no points yet, "off", an effect-only trinket) falls
+  back to the rule above. Points per tree are read as the client's talent
+  frame does (`C_Traits.GetGroupCurrencyInfo` per node group); the 7th return
+  of `GetSpecializationInfo` is used nowhere in this client and its spec table
+  is empty, so it is not trusted. A tree cannot say cat or bear: auto = cat,
+  bear is picked by hand; same for a melee hunter.
+- **Shadow rating** (F-110, `ShadowGear.lua`): the priest's shadow tree has a
+  score of its own, asked by `Spec.Better`. Score in points of
   spell damage from `C_Item.GetItemStats`; in build 71346 only five items
   carry spell damage or healing as an effect instead, so no tooltip text is
   parsed. Weights per level bracket below 60 are the player's own (from
@@ -198,9 +212,7 @@ These apply to every visible change, in every module.
   rank differently there. Hit counts up to 6 % (16 % at
   60) without the piece coming off. A two-hander is set against main AND off
   hand. nil (no caster value, or a trinket that is all effect) falls back to
-  the rule above. Auto = most talent points in tree 3 of
-  `C_SpecializationInfo.GetSpecializationInfo` (7th return); 0 points is not
-  cached, the talents may not be loaded yet.
+  the general rule. 0 points is not cached, the talents may not be loaded yet.
 - **Bags full helper** (`FullHelper.lua`, `fullHelper`): only on the
   client's "Inventory is full" while looting, looked at again 0.25 s later
   (a stack may have taken it, the QoL junk discard may have made room). Only

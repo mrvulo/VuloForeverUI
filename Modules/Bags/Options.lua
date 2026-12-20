@@ -259,7 +259,7 @@ local function bagsPage()
     end
     local cornerRows = {
         toggle("showUpgrades", L["Show upgrade arrows"],
-            L["A green arrow on gear with a higher item level than what you wear in that slot, if this character can wear it now."]),
+            L["A green arrow on gear that is better than what you wear in that slot, if this character can wear it now."]),
         corner("cornerUpgrade", L["Upgrade arrow"], function() return not d.showUpgrades end),
         corner("cornerLevel", L["Item level"], function() return not d.showItemLevel end),
         corner("cornerPin", L["Pin"], function() return not d.showPinned end),
@@ -267,14 +267,12 @@ local function bagsPage()
         corner("cornerSet", L["Set names"], function() return not d.showSetNames end),
         corner("cornerJunk", L["Junk C"], function() return d.markJunk == false end),
     }
-    if Bags.Shadow.IsPriest() then
-        table.insert(cornerRows, 3, dropdown("upgradeShadow", L["Rate gear for Shadow"], {
-            { value = "auto",   text = L["Automatic"] },
-            { value = "always", text = L["Always"] },
-            { value = "off",    text = L["Off"] },
-        }, { disabled = function() return not d.showUpgrades end,
-             tooltip = L["The upgrade arrow then goes by what a shadow priest gains: spell power, shadow damage, hit, crit, haste and mana, weighted for your level. \"Automatic\" does so while most of your talent points are in Shadow."] }))
-    end
+    table.insert(cornerRows, 3, { type = "dropdown", label = L["Rate gear for"], width = 240,
+        values = Bags.Spec.Values(),
+        get = Bags.Spec.Chosen,
+        set = function(_, v) Bags.Spec.Choose(v); Bags.Repaint() end,
+        disabled = function() return not d.showUpgrades end,
+        tooltip = L["The upgrade arrow goes by what your specialisation gains from a piece: strength and agility for a druid in cat form, spell power for a mage. \"Automatic\" takes the talent tree with the most points. Saved per class."] })
     local corners = section(L["Icon corners"], cornerRows)
 
     -- The view first, on its own: which way the window lays the bags out is the

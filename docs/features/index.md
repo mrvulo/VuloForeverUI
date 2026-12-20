@@ -116,6 +116,7 @@ jemand ohne den Code prüfen kann.
 | F-104 | Flaggenträger im Schlachtfeld als eigene Rahmen: im Edit Mode verschiebbar, im Modern-Look, Klick nimmt ins Ziel | Einheitenrahmen | gebaut | – |
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
 | F-109 | Rote Fehlermeldungen ausblenden: nur Abklingzeit/Ressourcen/Reichweite oder alle | Komfort | gebaut | – |
+| F-120 | Upgrade-Pfeil richtet sich bei jeder Klasse nach der Spezialisierung | Taschen | gebaut | – |
 | F-119 | Sammel-Symbol, Funkeln und Schwimmer: ein anderes Addon, das Objekte markiert, hat Vortritt | Komfort | gebaut | – |
 | F-114 | Taschen: Suche findet große Umlaute, Stapelteilen trifft nur den angeklickten Stapel, Gegenstände auf Bankfach-Knöpfe ziehen, markierter Schrott in der Kategorie Schrott | Taschen | gebaut | – |
 | F-118 | Cooldown Manager: Rahmen passt bei runden Symbolformen, „Rahmenstärke“ wirkt in jeder Form | Cooldown Manager | gebaut | – |
@@ -869,11 +870,18 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
 
+### F-120 Upgrade-Pfeil nach Spezialisierung
+- Angenommen du spielst einen Druiden mit den meisten Punkten in Wilder Kampf und „Ausrüstung bewerten für“ steht auf „Automatisch“ (Standard), **wenn** Handschuhe mit Zaubermacht in der Tasche liegen und du welche mit Stärke und Beweglichkeit trägst, **dann** haben sie keinen grünen Pfeil.
+- **Wenn** ein Teil mit mehr Stärke, Beweglichkeit oder Angriffskraft in der Tasche liegt als das angelegte, **dann** trägt es den Pfeil.
+- **Wenn** du umskillst oder die Talentverteilung wechselst, **dann** stimmen die Pfeile sofort für den neuen Baum.
+- **Wenn** du „Bärengestalt“ wählst, **dann** zählen Ausdauer und Rüstung mehr; die Wahl gilt nur für diese Klasse.
+- **Dann** gelten vor dem ersten Talentpunkt und bei „Aus“ die allgemeinen Regeln (Werte und Gegenstandsstufe); ein leerer Platz bekommt immer den Pfeil.
+
 ### F-110 Upgrade-Pfeil für Schattenpriester
-- Angenommen du spielst einen Priester mit den meisten Talentpunkten in Schatten und „Ausrüstung für Schatten bewerten“ steht auf „Automatisch“ (Standard), **wenn** ein Teil mit mehr Zaubermacht, Schattenschaden oder Treffer in der Tasche liegt als das angelegte, **dann** trägt es den grünen Pfeil, auch bei niedrigerer Gegenstandsstufe.
+- Angenommen du spielst einen Priester mit den meisten Talentpunkten in Schatten und „Ausrüstung bewerten für“ steht auf „Automatisch“ (Standard), **wenn** ein Teil mit mehr Zaubermacht, Schattenschaden oder Treffer in der Tasche liegt als das angelegte, **dann** trägt es den grünen Pfeil, auch bei niedrigerer Gegenstandsstufe.
 - **Dann** bekommt ein Teil mit reiner Heilung keinen Pfeil gegen ein Teil mit Schattenschaden, auch bei höherer Gegenstandsstufe.
 - **Wenn** ein Zauberstab in der Tasche liegt, **dann** wird er mit dem angelegten Zauberstab verglichen, nicht mit der Waffenhand (gilt für jede Klasse und jede Distanzwaffe).
-- **Wenn** du auf „Aus“ stellst, **dann** gelten sofort wieder die allgemeinen Regeln. Andere Klassen sehen die Einstellung nicht.
+- **Wenn** du auf „Aus“ stellst, **dann** gelten sofort wieder die allgemeinen Regeln.
 
 ### F-111 Kampfuhr: eigene Zeit im Kampf
 - Angenommen die Kampfuhr ist an, **wenn** du in den Kampf kommst, **dann** erscheint sie bei 0:00 und zählt gleichmäßig jede Sekunde; verlässt du den Kampf, verschwindet sie, auch wenn deine Gruppe noch kämpft.

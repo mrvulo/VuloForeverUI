@@ -1,8 +1,8 @@
 -- VuloForeverUI / Modules / Bags / ShadowGear
 --
 -- What a piece of gear is worth to a shadow priest, for the upgrade arrow.
--- Without it the arrow knows no spec: a healing ring with more points beats a
--- shadow damage ring, and hit counts no more than stamina.
+-- SpecGear.lua knows the spec and asks here for the shadow tree; this one has
+-- weights per level bracket and a hit cap of its own.
 --
 -- A score in points of spell damage: the client's stat list
 -- (C_Item.GetItemStats; on this client's gear spell power, shadow damage, hit
@@ -50,7 +50,6 @@ local HIT_60, CRIT_60, HASTE_60 = 8, 14, 10
 local MISS_LEVELLING, MISS_BOSS = 6, 16
 local LEVEL_CAP = 60
 local CR_SPELL_HIT = 8                  -- the client's CR_HIT_SPELL
-local SHADOW_TREE, TREES = 3, 3
 
 -- The client writes some stat names with _SHORT and some without.
 local function names(...)
@@ -137,37 +136,4 @@ function Shadow.Better(new, old, old2, ranged, trinket)
     if a == 0 and b == 0 then return nil end
     if trinket and (a == 0 or b == 0) then return nil end
     return a - b > 0.05
-end
-
--- --------------------------------------------------------------- the spec --
-
-local inShadow                          -- nil = ask again
-
-function Shadow.ForgetSpec() inShadow = nil end
-
-local function mostlyShadow()
-    if inShadow ~= nil then return inShadow end
-    local best, at, total = 0, nil, 0
-    for i = 1, TREES do
-        local ok, _, _, _, _, _, _, points = pcall(C_SpecializationInfo.GetSpecializationInfo, i)
-        points = ok and type(points) == "number" and ns.CanRead(points) and points or 0
-        total = total + points
-        if points > best then best, at = points, i end
-    end
-    -- no points yet, or the talents are not loaded: no answer to keep
-    if total == 0 then return false end
-    inShadow = at == SHADOW_TREE
-    return inShadow
-end
-
-function Shadow.IsPriest()
-    local _, class = UnitClass("player")
-    return class == "PRIEST"
-end
-
--- Does the arrow weigh for shadow right now?
-function Shadow.Active()
-    local mode = Bags.db().upgradeShadow
-    if mode == "off" or not Shadow.IsPriest() then return false end
-    return mode == "always" or mostlyShadow()
 end
