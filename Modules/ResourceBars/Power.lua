@@ -246,7 +246,9 @@ local function costStrip(frame)
     tex:SetTexture(RB.WHITE)
     frame.costStrip = tex
     -- The strip's frames sit above the fill; the texts must stay above them.
-    if frame.textHolder then frame.textHolder:SetFrameLevel(host:GetFrameLevel() + 1) end
+    if frame.textHolder then
+        frame.textHolder:SetFrameLevel(math.max(frame.textHolder:GetFrameLevel(), host:GetFrameLevel() + 1))
+    end
     return tex
 end
 

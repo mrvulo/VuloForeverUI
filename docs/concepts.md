@@ -259,6 +259,11 @@ These apply to every visible change, in every module.
 ## Resource Bars (`Modules/ResourceBars/`)
 
 - Tabs: Resources, Cast bar, Swing timer, XP bar, Dots.
+- **Spark clipped to the bar** (F-121, 2026-12-20): the spark art is 16 px
+  wide and twice the bar's height. Unclipped, a full bar had half of it over
+  the border, so a full bar looked longer than an empty one of equal width.
+  It sits on a frame clipped to the fill (fill + 3); texts over it (fill + 4).
+  No "full" test: that would read a value that may be secret.
 - **DoT bars** (`Dots.lua`, ids in `DotData.lua`): one row per dot the
   character knows; per row one client aura container on "target", filter
   HARMFUL|PLAYER, candidate `includeSpellIDs` = every id of that spell (allowed

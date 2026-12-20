@@ -71,7 +71,18 @@ function RB.BuildRegions(frame)
     -- The spark rides the end of the fill. It is anchored to the fill TEXTURE,
     -- not to a value: the texture is where the engine actually drew, which is
     -- the only place that stays right while a secret value moves it.
-    local spark = fill:CreateTexture(nil, "OVERLAY")
+    -- It sits on a frame clipped to the bar: the art is wider and taller than
+    -- the bar, and on a full bar half of it stood out over the border, so a
+    -- full bar looked longer than an empty one of the same width. Clipping is
+    -- the only way that needs no value -- deciding "full" would read it.
+    local sparkClip = CreateFrame("Frame", nil, fill)
+    sparkClip:SetAllPoints(fill)
+    sparkClip:SetClipsChildren(true)
+    local sparkHost = CreateFrame("Frame", nil, sparkClip)
+    sparkHost:SetAllPoints(sparkClip)
+    sparkHost:SetFrameLevel(fill:GetFrameLevel() + 3)
+    frame.sparkHost = sparkHost
+    local spark = sparkHost:CreateTexture(nil, "OVERLAY")
     spark:SetTexture("Interface\\CastingBar\\UI-CastingBar-Spark")
     spark:SetBlendMode("ADD")
     spark:SetWidth(16)
@@ -181,8 +192,10 @@ function RB.PaintLook(frame, bar)
     frame.spark:SetShown(bar.showSpark ~= false)
 
     -- Over the fill (the default) or under it, as the bar's setting says.
+    -- Over sits above the spark's frame (fill + 3) and the cost strip (fill + 2).
     local fillLevel = frame.fill:GetFrameLevel()
-    frame.textHolder:SetFrameLevel(bar.textLayer == "under" and math.max(0, fillLevel - 1) or fillLevel + 2)
+    frame.sparkHost:SetFrameLevel(fillLevel + 3)
+    frame.textHolder:SetFrameLevel(bar.textLayer == "under" and math.max(0, fillLevel - 1) or fillLevel + 4)
 
     UI.FontFor("resourcebars", frame.left, bar.fontSize or 11, "OUTLINE")
     UI.FontFor("resourcebars", frame.right, bar.fontSize or 11, "OUTLINE")
