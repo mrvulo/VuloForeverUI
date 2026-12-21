@@ -122,6 +122,7 @@ jemand ohne den Code prüfen kann.
 | F-124 | Cooldown Manager: „Leuchten, sobald bereit“ nur wenn wirkbar (Haltung, Gestalt, Ressource); Option „In jeder Haltung oder Gestalt leuchten“ | Cooldown Manager | gebaut | – |
 | F-125 | Minimap: Zeile mit den Biomen, in denen du stehst; Maus darüber zeigt Ausrüstung, deren Effekte ein Biom nennen | Minimap | gebaut | – |
 | F-126 | Minimap: jedes Biom in der Biom-Zeile in eigener Farbe, abschaltbar | Minimap | gebaut | – |
+| F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-120 | Upgrade-Pfeil richtet sich bei jeder Klasse nach der Spezialisierung | Taschen | gebaut | – |
 | F-119 | Sammel-Symbol, Funkeln und Schwimmer: ein anderes Addon, das Objekte markiert, hat Vortritt | Komfort | gebaut | – |
 | F-114 | Taschen: Suche findet große Umlaute, Stapelteilen trifft nur den angeklickten Stapel, Gegenstände auf Bankfach-Knöpfe ziehen, markierter Schrott in der Kategorie Schrott | Taschen | gebaut | – |
@@ -875,6 +876,13 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-127 Haltbarkeitswarnung rundet wie das Charakterfenster
+- Angenommen dein schlechtestes Teil steht bei 28,6 %, **dann** zeigt sein
+  Platz im Charakterfenster 29 % und die Warnung „Niedrige Haltbarkeit
+  (29%)“, nicht 28 %.
+- **Wenn** das schlechteste Teil gerundet genau auf der Schwelle liegt
+  (Schwelle 30, Teil 29,7 % → 30 %), **dann** erscheint keine Warnung.
 
 ### F-126 Biome in eigener Farbe
 - Angenommen „Jedes Biom einfärben“ ist an (Standard), **dann** steht jedes

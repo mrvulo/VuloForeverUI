@@ -257,6 +257,9 @@ local function createDurability()
 end
 
 -- The lowest percentage across the worn slots, or nil while nothing is worn.
+-- Rounded the way the character window's slot badges round it, so the warning
+-- and the badges never name two numbers for one item (28.6 % is 29 on both),
+-- and the thresholds compare that same whole number.
 local function lowestDurability()
     local lowest
     for slot = 1, 18 do
@@ -266,7 +269,7 @@ local function lowestDurability()
             if not lowest or pct < lowest then lowest = pct end
         end
     end
-    return lowest
+    return lowest and math.floor(lowest + 0.5)
 end
 
 -- The line variant is EDGE triggered: it says its word when the gear crosses
@@ -308,7 +311,7 @@ local function checkDurability()
     if db.enabled and lowest and lowest < db.threshold then
         createDurability()
         durabilitySettings()
-        durFrame.text:SetFormattedText(L["Low durability (%d%%)"], math.floor(lowest))
+        durFrame.text:SetFormattedText(L["Low durability (%d%%)"], lowest)
         durFrame:Show()
         durFrame.pulse:Play()
     elseif durFrame then
