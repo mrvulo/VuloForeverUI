@@ -60,6 +60,20 @@ local mod = ns:RegisterModule("minimapstyle", {
         biomeMode = "edge", biomePosition = "BOTTOM", biomeSize = 11,
         biomeOffsetX = 0, biomeOffsetY = -14, biomeScale = 1, biomeColor = true,
 
+        -- the readouts' lettering: "" follows the module font, outline as before
+        coordsFont = "", coordsOutline = "OUTLINE", coordsShadow = false,
+        coordsShadowOffset = 1, coordsShadowColor = { r = 0, g = 0, b = 0, a = 1 },
+        zoneFont   = "", zoneOutline   = "OUTLINE", zoneShadow   = false,
+        zoneShadowOffset = 1, zoneShadowColor = { r = 0, g = 0, b = 0, a = 1 },
+        clockFont  = "", clockOutline  = "OUTLINE", clockShadow  = false,
+        clockShadowOffset = 1, clockShadowColor = { r = 0, g = 0, b = 0, a = 1 },
+        fpsFont    = "", fpsOutline    = "OUTLINE", fpsShadow    = false,
+        fpsShadowOffset = 1, fpsShadowColor = { r = 0, g = 0, b = 0, a = 1 },
+        diffFont   = "", diffOutline   = "OUTLINE", diffShadow   = false,
+        diffShadowOffset = 1, diffShadowColor = { r = 0, g = 0, b = 0, a = 1 },
+        biomeFont  = "", biomeOutline  = "OUTLINE", biomeShadow  = false,
+        biomeShadowOffset = 1, biomeShadowColor = { r = 0, g = 0, b = 0, a = 1 },
+
         -- behaviour
         scrollZoom   = true,
         zoomReset    = 0,               -- seconds of quiet before zooming back out; 0 = off

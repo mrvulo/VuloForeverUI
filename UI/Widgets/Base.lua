@@ -74,6 +74,29 @@ function UI.TextShadow(fs, on)
     fs:SetFontObject(on and shadowObj or plainObj)
 end
 
+-- A shadow of a chosen distance and colour. Same reason as TextShadow: only a
+-- font object draws one, so each distinct look gets one font object of its
+-- own, made once and reused. Call BEFORE SetFont.
+local styledShadows, styledCount = {}, 0
+function UI.TextShadowStyle(fs, offset, color)
+    if not (fs and fs.SetFontObject) then return end
+    offset = tonumber(offset) or 1
+    if offset <= 0 then return UI.TextShadow(fs, false) end
+    local r, g, b, a = 0, 0, 0, 1
+    if type(color) == "table" then r, g, b, a = color.r or 0, color.g or 0, color.b or 0, color.a or 1 end
+    local id = ("%d:%.2f:%.2f:%.2f:%.2f"):format(offset, r, g, b, a)
+    local obj = styledShadows[id]
+    if not obj then
+        styledCount = styledCount + 1
+        obj = CreateFont("VuloForeverUIShadowFont" .. styledCount)
+        obj:SetFont(FONT_PATH, 12, "")
+        obj:SetShadowColor(r, g, b, a)
+        obj:SetShadowOffset(offset, -offset)
+        styledShadows[id] = obj
+    end
+    fs:SetFontObject(obj)
+end
+
 local slugKnown
 local function slugSupported()
     if slugKnown == nil then
@@ -92,7 +115,9 @@ end
 -- The flags with the smooth renderer added, for an outline on a client that
 -- has it. Text without an outline stays as it is.
 function UI.SmoothFlags(flags)
-    if type(flags) ~= "string" or not flags:find("OUTLINE", 1, true) or flags:find("SLUG", 1, true) then
+    -- MONOCHROME asks for hard pixel edges; smoothing them would undo it.
+    if type(flags) ~= "string" or not flags:find("OUTLINE", 1, true) or flags:find("SLUG", 1, true)
+        or flags:find("MONOCHROME", 1, true) then
         return flags
     end
     if not slugSupported() then return flags end

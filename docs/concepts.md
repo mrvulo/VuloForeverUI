@@ -311,6 +311,14 @@ These apply to every visible change, in every module.
   toggle `biomeColor`, on by default), written as |c codes into the text so
   the separator keeps the readout's colour; the tooltip heading always uses
   them, the gear column stays green/grey because it answers "works here".
+- **Readout lettering** (F-129): every readout of `Elements.lua` owns its
+  font (`<key>Font`, "" = module font), outline (`<key>Outline`, "NONE" =
+  plain) and shadow (`<key>Shadow`), offered by the shared `textRows`, so all
+  six stay alike. The shadow is a font object and goes on BEFORE SetFont;
+  distance and colour (`<key>ShadowOffset`, `<key>ShadowColor`) get one
+  cached font object per look via `ns.UI.TextShadowStyle`. Outline values add
+  the MONOCHROME variants, which `UI.SmoothFlags` leaves unsmoothed. Italic
+  or curved text is not a flag in this client: only an italic font file.
 
 ## Action Bars (`Modules/ActionBars/`)
 

@@ -124,6 +124,7 @@ jemand ohne den Code prüfen kann.
 | F-126 | Minimap: jedes Biom in der Biom-Zeile in eigener Farbe, abschaltbar | Minimap | gebaut | – |
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
+| F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
 | F-120 | Upgrade-Pfeil richtet sich bei jeder Klasse nach der Spezialisierung | Taschen | gebaut | – |
 | F-119 | Sammel-Symbol, Funkeln und Schwimmer: ein anderes Addon, das Objekte markiert, hat Vortritt | Komfort | gebaut | – |
 | F-114 | Taschen: Suche findet große Umlaute, Stapelteilen trifft nur den angeklickten Stapel, Gegenstände auf Bankfach-Knöpfe ziehen, markierter Schrott in der Kategorie Schrott | Taschen | gebaut | – |
@@ -877,6 +878,21 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-129 Schrift der Minimap-Texte
+- Angenommen du öffnest `/vfui → Minimap → Biom`, **dann** stehen dort unter
+  „Größe“ neu „Schriftart“ (Standard: Modulschrift), „Umrandung“ (Standard:
+  Umrandung) und „Schatten“ (Standard: aus); ebenso bei Koordinaten, Zone,
+  Uhr, Bildrate und Instanzschwierigkeit.
+- **Wenn** du eine andere Schriftart, „Keine“ Umrandung oder den Schatten
+  wählst, **dann** ändert sich nur dieser eine Text sofort; die Biom-Farben
+  bleiben.
+- **Wenn** „Schatten“ an ist, **dann** lassen sich „Schattenabstand“ (1–4)
+  und „Schattenfarbe“ (mit Deckkraft) einstellen; ausgeschaltet sind beide
+  grau.
+- **Wenn** du bei „Umrandung“ eine monochrome Variante wählst, **dann** hat
+  die Schrift harte, ungeglättete Pixelkanten.
+- Ohne etwas umzustellen sehen alle Texte aus wie vorher.
 
 ### F-128 Haltbarkeitswarnung wegklicken
 - Angenommen die Warnung „Niedrige Haltbarkeit“ steht im Bild, **wenn** du

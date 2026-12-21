@@ -94,23 +94,35 @@ end
 local DEFS = {
     { key = "coords", provider = coordsText, interval = 0.2,
       mode = "coordsMode", pos = "coordsPosition", size = "coordsSize",
-      ox = "coordsOffsetX", oy = "coordsOffsetY", scale = "coordsScale" },
+      ox = "coordsOffsetX", oy = "coordsOffsetY", scale = "coordsScale",
+      font = "coordsFont", outline = "coordsOutline", shadow = "coordsShadow",
+      shadowOffset = "coordsShadowOffset", shadowColor = "coordsShadowColor" },
     { key = "zone", provider = zoneText, interval = 1, colour = zoneColor,
       mode = "zoneMode", pos = "zonePosition", size = "zoneSize",
-      ox = "zoneOffsetX", oy = "zoneOffsetY", scale = "zoneScale" },
+      ox = "zoneOffsetX", oy = "zoneOffsetY", scale = "zoneScale",
+      font = "zoneFont", outline = "zoneOutline", shadow = "zoneShadow",
+      shadowOffset = "zoneShadowOffset", shadowColor = "zoneShadowColor" },
     { key = "clock", provider = clockText, interval = 1,
       mode = "clockMode", pos = "clockPosition", size = "clockSize",
-      ox = "clockOffsetX", oy = "clockOffsetY", scale = "clockScale" },
+      ox = "clockOffsetX", oy = "clockOffsetY", scale = "clockScale",
+      font = "clockFont", outline = "clockOutline", shadow = "clockShadow",
+      shadowOffset = "clockShadowOffset", shadowColor = "clockShadowColor" },
     { key = "fps", provider = fpsText, interval = 3,
       mode = "fpsMode", pos = "fpsPosition", size = "fpsSize",
-      ox = "fpsOffsetX", oy = "fpsOffsetY", scale = "fpsScale" },
+      ox = "fpsOffsetX", oy = "fpsOffsetY", scale = "fpsScale",
+      font = "fpsFont", outline = "fpsOutline", shadow = "fpsShadow",
+      shadowOffset = "fpsShadowOffset", shadowColor = "fpsShadowColor" },
     { key = "diff", provider = difficultyText, interval = 2,
       mode = "diffMode", pos = "diffPosition", size = "diffSize",
-      ox = "diffOffsetX", oy = "diffOffsetY", scale = "diffScale" },
+      ox = "diffOffsetX", oy = "diffOffsetY", scale = "diffScale",
+      font = "diffFont", outline = "diffOutline", shadow = "diffShadow",
+      shadowOffset = "diffShadowOffset", shadowColor = "diffShadowColor" },
     -- The only readout that takes the mouse: hovering it lists the gear.
     { key = "biome", provider = function() return MM.Biome.Text(db().biomeColor) end, interval = 1, tooltip = MM.Biome.ShowTooltip,
       mode = "biomeMode", pos = "biomePosition", size = "biomeSize",
-      ox = "biomeOffsetX", oy = "biomeOffsetY", scale = "biomeScale" },
+      ox = "biomeOffsetX", oy = "biomeOffsetY", scale = "biomeScale",
+      font = "biomeFont", outline = "biomeOutline", shadow = "biomeShadow",
+      shadowOffset = "biomeShadowOffset", shadowColor = "biomeShadowColor" },
 }
 
 local ticker, sinceLast = nil, {}
@@ -321,7 +333,19 @@ local function apply(def)
     end
     if not box then box = create(def) end
     local fs = box.text
-    fs:SetFont(ns.ModuleFontPath("minimapstyle"), d[def.size] or 11, "OUTLINE")
+    -- Shadow first: it is a font object, and a font object set after SetFont
+    -- would take the face back. Outline "NONE" is plain text; any outline
+    -- goes through the smooth renderer where the client has one.
+    if d[def.shadow] then
+        ns.UI.TextShadowStyle(fs, d[def.shadowOffset] or 1, d[def.shadowColor])
+    else
+        ns.UI.TextShadow(fs, false)
+    end
+    local outline = d[def.outline] or "OUTLINE"
+    outline = outline == "NONE" and "" or ns.UI.SmoothFlags(outline)
+    local face = ns.ModuleFontPath("minimapstyle")
+    if d[def.font] and d[def.font] ~= "" then face = ns.MediaFont(d[def.font], face) end
+    fs:SetFont(face, d[def.size] or 11, outline)
     box:SetScale(d[def.scale] or 1)
     -- The text sits on the same corner of the box as the box on the map, so
     -- it lands exactly where it sat when it was anchored to the map itself.
@@ -443,6 +467,16 @@ function Elements.Options(set, positions)
     local byKey = {}
     for _, def in ipairs(DEFS) do byKey[def.key] = def end
 
+    -- The usual three, plus the client's monochrome rendering: hard pixel
+    -- edges without smoothing, alone or under an outline.
+    local function outlineValues()
+        local v = ns.OutlineValues()
+        v[#v + 1] = { value = "MONOCHROME", text = L["Monochrome (sharp pixels)"] }
+        v[#v + 1] = { value = "OUTLINE, MONOCHROME", text = L["Outline, monochrome"] }
+        v[#v + 1] = { value = "THICKOUTLINE, MONOCHROME", text = L["Thick outline, monochrome"] }
+        return v
+    end
+
     local function textRows(key, label, modeValues, extra)
         local def = byKey[key]
         local off = function() local m = d[def.mode]; return m == "never" or m == "none" end
@@ -453,6 +487,20 @@ function Elements.Options(set, positions)
               get = function() return d[def.pos] end, set = set(def.pos) },
             { type = "slider", label = L["Size"], min = 6, max = 24, step = 1, disabled = off,
               get = function() return d[def.size] end, set = set(def.size) },
+            { type = "dropdown", label = L["Font"], disabled = off, width = 220,
+              values = ns.MediaFontValues({ value = "", text = L["Module font"] }),
+              get = function() return d[def.font] or "" end, set = set(def.font) },
+            { type = "dropdown", label = L["Outline"], values = outlineValues(), disabled = off,
+              get = function() return d[def.outline] or "OUTLINE" end, set = set(def.outline) },
+            { type = "toggle", label = L["Shadow"], disabled = off,
+              get = function() return d[def.shadow] end, set = set(def.shadow) },
+            { type = "slider", label = L["Shadow distance"], min = 1, max = 4, step = 1,
+              disabled = function() return off() or not d[def.shadow] end,
+              get = function() return d[def.shadowOffset] or 1 end, set = set(def.shadowOffset) },
+            { type = "color", label = L["Shadow colour"], hasAlpha = true,
+              disabled = function() return off() or not d[def.shadow] end,
+              get = function() return d[def.shadowColor] end,
+              set = function(r, g, b, a) set(def.shadowColor)(nil, { r = r, g = g, b = b, a = a or 1 }) end },
             { type = "slider", label = L["Scale"], min = 0.5, max = 2, step = 0.05, disabled = off,
               get = function() return d[def.scale] end, set = set(def.scale) },
             { type = "slider", label = L["X Offset"], min = -200, max = 200, step = 1, disabled = off,
