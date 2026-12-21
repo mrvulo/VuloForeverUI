@@ -1394,6 +1394,7 @@ ns:RegisterLocale("frFR", {
     ["Warn below"] = "Avertir sous",
     ["Show it once"] = "L'afficher une seule fois",
     ["|cffaaaaaaThe warning stays hidden during a fight: there is nothing you could do about it there.|r"] = "|cffaaaaaaL'avertissement reste masqué pendant un combat : vous n'y pourriez rien.|r",
+    ["|cffaaaaaaMiddle-click the warning to put it away for five minutes, or until the next reload.|r"] = "|cffaaaaaaClic du milieu sur l'avertissement pour le masquer cinq minutes, ou jusqu'au prochain rechargement.|r",
     ["Looting"] = "Butin",
     ["Loot everything in one click"] = "Tout piller en un clic",
     ["Hold shift while looting to open the window as usual."] = "Maintenez Maj pendant le pillage pour ouvrir la fenêtre comme d'habitude.",

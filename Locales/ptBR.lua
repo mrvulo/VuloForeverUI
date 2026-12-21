@@ -1388,6 +1388,7 @@ ns:RegisterLocale("ptBR", {
     ["Warn below"] = "Avisar abaixo de",
     ["Show it once"] = "Mostrar uma vez",
     ["|cffaaaaaaThe warning stays hidden during a fight: there is nothing you could do about it there.|r"] = "|cffaaaaaaO aviso fica oculto durante uma luta: não há nada que você possa fazer a respeito ali.|r",
+    ["|cffaaaaaaMiddle-click the warning to put it away for five minutes, or until the next reload.|r"] = "|cffaaaaaaClique com o botão do meio no aviso para escondê-lo por cinco minutos ou até o próximo recarregamento.|r",
     ["Looting"] = "Saque",
     ["Loot everything in one click"] = "Saquear tudo com um clique",
     ["Hold shift while looting to open the window as usual."] = "Segure Shift ao saquear para abrir a janela como de costume.",

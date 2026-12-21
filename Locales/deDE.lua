@@ -1394,6 +1394,7 @@ ns:RegisterLocale("deDE", {
     ["Warn below"] = "Warnen unter",
     ["Show it once"] = "Einmal anzeigen",
     ["|cffaaaaaaThe warning stays hidden during a fight: there is nothing you could do about it there.|r"] = "|cffaaaaaaIm Kampf bleibt die Warnung verborgen: dort könntest du ohnehin nichts dagegen tun.|r",
+    ["|cffaaaaaaMiddle-click the warning to put it away for five minutes, or until the next reload.|r"] = "|cffaaaaaaMittelklick auf die Warnung blendet sie für fünf Minuten aus, oder bis zum nächsten Neuladen.|r",
     ["Looting"] = "Plündern",
     ["Loot everything in one click"] = "Alles mit einem Klick plündern",
     ["Hold shift while looting to open the window as usual."] = "Beim Plündern Umschalt halten, um das Fenster wie gewohnt zu öffnen.",

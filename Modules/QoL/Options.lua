@@ -377,6 +377,7 @@ local function displayPage()
             QoL.Vendor.PreviewDurability()
         end },
         { type = "desc", text = L["|cffaaaaaaThe warning stays hidden during a fight: there is nothing you could do about it there.|r"] },
+        { type = "desc", text = L["|cffaaaaaaMiddle-click the warning to put it away for five minutes, or until the next reload.|r"] },
 
         { type = "header", text = L["Shared by all of them"] },
         dropdown(nil, "font", L["Font"], ns.MediaFontValues(), { width = 220 }),

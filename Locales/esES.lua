@@ -1394,6 +1394,7 @@ local T = {
     ["Warn below"] = "Avisar por debajo de",
     ["Show it once"] = "Mostrar una sola vez",
     ["|cffaaaaaaThe warning stays hidden during a fight: there is nothing you could do about it there.|r"] = "|cffaaaaaaEl aviso permanece oculto durante un combate: allí no podrías hacer nada al respecto.|r",
+    ["|cffaaaaaaMiddle-click the warning to put it away for five minutes, or until the next reload.|r"] = "|cffaaaaaaHaz clic central en el aviso para ocultarlo durante cinco minutos o hasta la próxima recarga.|r",
     ["Looting"] = "Botín",
     ["Loot everything in one click"] = "Saquear todo con un clic",
     ["Hold shift while looting to open the window as usual."] = "Mantén Mayús al saquear para abrir la ventana como de costumbre.",

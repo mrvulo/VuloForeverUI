@@ -1394,6 +1394,7 @@ ns:RegisterLocale("ruRU", {
     ["Warn below"] = "Предупреждать ниже",
     ["Show it once"] = "Показать один раз",
     ["|cffaaaaaaThe warning stays hidden during a fight: there is nothing you could do about it there.|r"] = "|cffaaaaaaВо время боя предупреждение скрыто: сделать с ним там все равно нечего.|r",
+    ["|cffaaaaaaMiddle-click the warning to put it away for five minutes, or until the next reload.|r"] = "|cffaaaaaaЩелчок средней кнопкой по предупреждению скрывает его на пять минут или до следующей перезагрузки.|r",
     ["Looting"] = "Добыча",
     ["Loot everything in one click"] = "Забирать все одним щелчком",
     ["Hold shift while looting to open the window as usual."] = "Удерживайте Shift при добыче, чтобы открыть окно как обычно.",

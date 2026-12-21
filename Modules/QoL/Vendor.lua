@@ -201,6 +201,19 @@ end
 
 local durFrame
 
+-- A middle click puts the warning away for a while (F-128). Kept in this file
+-- only, never saved: a reload ends it, as does a repair that lifts the gear
+-- back above the threshold. The other buttons pass through to the world below.
+local SNOOZE = 300
+local snoozeUntil = 0
+local checkDurability   -- defined below; the click and the timer call it
+
+local function snooze()
+    snoozeUntil = GetTime() + SNOOZE
+    durFrame:Hide()
+    C_Timer.After(SNOOZE + 0.1, function() checkDurability() end)
+end
+
 local function durabilitySettings()
     if not durFrame then return end
     local db = QoL.db().durability
@@ -222,7 +235,14 @@ local function createDurability()
     durFrame = CreateFrame("Frame", "VuloForeverUIDurabilityWarning", UIParent)
     durFrame:SetSize(240, 40)
     durFrame:SetFrameStrata("HIGH")
-    durFrame:EnableMouse(false)
+    -- Clicks only, no hover: a mouse-over frame in the middle of the screen
+    -- would eat the cursor on its way to the world.
+    durFrame:EnableMouse(true)
+    durFrame:SetMouseMotionEnabled(false)
+    if durFrame.SetPropagateMouseClicks then durFrame:SetPropagateMouseClicks(true) end
+    durFrame:SetScript("OnMouseUp", function(_, button)
+        if button == "MiddleButton" then snooze() end
+    end)
 
     local fs = durFrame:CreateFontString(nil, "OVERLAY")
     fs:SetPoint("CENTER")
@@ -278,7 +298,7 @@ end
 -- here would put the same word on the combat line a dozen times in a fight.
 local lineFired = false
 
-local function checkDurability()
+function checkDurability()
     local db = QoL.db().durability
     if not (db.enabled or db.line) then
         if durFrame then durFrame:Hide() end
@@ -308,7 +328,10 @@ local function checkDurability()
         end
     end
 
-    if db.enabled and lowest and lowest < db.threshold then
+    -- Back above the threshold: a later drop deserves a fresh warning.
+    if not (lowest and lowest < db.threshold) then snoozeUntil = 0 end
+
+    if db.enabled and lowest and lowest < db.threshold and GetTime() >= snoozeUntil then
         createDurability()
         durabilitySettings()
         durFrame.text:SetFormattedText(L["Low durability (%d%%)"], lowest)

@@ -123,6 +123,7 @@ jemand ohne den Code prüfen kann.
 | F-125 | Minimap: Zeile mit den Biomen, in denen du stehst; Maus darüber zeigt Ausrüstung, deren Effekte ein Biom nennen | Minimap | gebaut | – |
 | F-126 | Minimap: jedes Biom in der Biom-Zeile in eigener Farbe, abschaltbar | Minimap | gebaut | – |
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
+| F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-120 | Upgrade-Pfeil richtet sich bei jeder Klasse nach der Spezialisierung | Taschen | gebaut | – |
 | F-119 | Sammel-Symbol, Funkeln und Schwimmer: ein anderes Addon, das Objekte markiert, hat Vortritt | Komfort | gebaut | – |
 | F-114 | Taschen: Suche findet große Umlaute, Stapelteilen trifft nur den angeklickten Stapel, Gegenstände auf Bankfach-Knöpfe ziehen, markierter Schrott in der Kategorie Schrott | Taschen | gebaut | – |
@@ -876,6 +877,16 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-128 Haltbarkeitswarnung wegklicken
+- Angenommen die Warnung „Niedrige Haltbarkeit“ steht im Bild, **wenn** du
+  mit der mittleren Maustaste darauf klickst, **dann** ist sie sofort weg und
+  kommt frühestens nach 5 Minuten wieder, sofern dann noch nicht repariert ist.
+- **Wenn** du vorher `/reload` machst oder reparierst, **dann** gilt das
+  Wegklicken nicht mehr: nach dem Neuladen steht die Warnung gleich wieder da,
+  nach einer Reparatur erst beim nächsten Absinken unter die Schwelle.
+- Linke und rechte Maustaste auf der Warnung tun nichts Besonderes; mit der
+  Maus darüber erscheint kein Tooltip.
 
 ### F-127 Haltbarkeitswarnung rundet wie das Charakterfenster
 - Angenommen dein schlechtestes Teil steht bei 28,6 %, **dann** zeigt sein
