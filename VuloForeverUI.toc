@@ -112,6 +112,8 @@ Modules\Minimap\Style.lua
 Modules\Minimap\StyleLooks.lua
 Modules\Minimap\StyleApply.lua
 Modules\Minimap\StyleOptions.lua
+Modules\Minimap\BiomeData.lua
+Modules\Minimap\Biome.lua
 Modules\Minimap\Elements.lua
 Modules\Auras\Style.lua
 Modules\Auras\Bars.lua

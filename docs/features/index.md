@@ -120,6 +120,7 @@ jemand ohne den Code prüfen kann.
 | F-122 | Schwungtimer: Symbol des vorgemerkten Angriffs (Heldenhafter Stoß, Spalten, Zermalmen, Raptorstoß) auf der Waffenhand-Leiste | Ressourcenleisten | gebaut | – |
 | F-123 | Cooldown Manager: Feuernova ohne Feuertotem nach dem Einloggen und nach einem Totem, das außerhalb des Kampfes endet, richtig als nicht benutzbar | Cooldown Manager | gebaut | – |
 | F-124 | Cooldown Manager: „Leuchten, sobald bereit“ nur wenn wirkbar (Haltung, Gestalt, Ressource); Option „In jeder Haltung oder Gestalt leuchten“ | Cooldown Manager | gebaut | – |
+| F-125 | Minimap: Zeile mit den Biomen, in denen du stehst; Maus darüber zeigt Ausrüstung, deren Effekte ein Biom nennen | Minimap | gebaut | – |
 | F-120 | Upgrade-Pfeil richtet sich bei jeder Klasse nach der Spezialisierung | Taschen | gebaut | – |
 | F-119 | Sammel-Symbol, Funkeln und Schwimmer: ein anderes Addon, das Objekte markiert, hat Vortritt | Komfort | gebaut | – |
 | F-114 | Taschen: Suche findet große Umlaute, Stapelteilen trifft nur den angeklickten Stapel, Gegenstände auf Bankfach-Knöpfe ziehen, markierter Schrott in der Kategorie Schrott | Taschen | gebaut | – |
@@ -873,6 +874,23 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-125 Biom unter der Minimap
+- Angenommen du stehst in Dun Morogh, **dann** steht unter der Minimap (unter
+  der Uhr) „Wald und Grünland · Schneereich · Berge“, in jedem Minimap-Stil.
+- **Wenn** du in eine Unterzone oder Instanz wechselst, die zu einem anderen
+  Biom gehört (etwa Molten Core: Vulkanisch, Höhle oder Untergrund),
+  **dann** ändert sich die Zeile innerhalb einer Sekunde; ohne Biom ist sie
+  leer.
+- **Wenn** du mit der Maus über die Zeile fährst, **dann** listet ein Tooltip
+  deine getragene und eingepackte Ausrüstung, deren Effekte ein Biom nennen
+  (etwa Rune der Pflicht: Wald und Grünland), mit Symbol und Biom; grün,
+  was hier wirkt, grau der Rest, „in den Taschen“ für Eingepacktes.
+- **Wenn** du unter Minimap, Biom „Versteckt“ wählst, **dann** ist die Zeile
+  weg; Position, Größe und Versatz wirken wie bei der Uhr, im Bearbeitungsmodus
+  ist sie verschiebbar.
+- Auf deutschem, spanischem, französischem, portugiesischem und russischem
+  Client werden die Zonen ebenso erkannt.
 
 ### F-124 Leuchten nur wenn wirkbar, wahlweise in jeder Haltung
 - Angenommen ein Krieger hat Überwältigen mit „Leuchten, sobald bereit“ im

@@ -1,0 +1,134 @@
+-- VuloForeverUI / Modules / Minimap / Biome
+--
+-- The biomes you stand in, as a readout under the map, and on hover the gear
+-- you wear or carry whose effects name a biome.
+--
+-- THERE IS NO BIOME API. On Forever a biome is an area group of the game data
+-- (BiomeData.lua, generated from AreaGroupMember): a gear effect that says
+-- "doubled in Snowy areas" requires the zone OR the subzone to be in that
+-- group. The client has no question for "which group am I in", so the group
+-- members are turned into the client's own localized area names once
+-- (C_Map.GetAreaInfo) and the zone and subzone names are looked up in that.
+-- Plain strings, readable in a fight: nothing here touches a secret.
+local _, ns = ...
+local L = ns.L
+
+local MM = ns.MM
+local DATA = ns.BiomeData
+local Biome = {}
+MM.Biome = Biome
+
+local NAMES   -- built lazily: a locale key read at file scope bakes the language
+
+function Biome.Name(key)
+    if not NAMES then
+        NAMES = {
+            forest    = L["Forest and Grassland"],
+            marsh     = L["Marsh and Swamp"],
+            wasteland = L["Wasteland"],
+            snowy     = L["Snowy"],
+            mountain  = L["Mountainous"],
+            desert    = L["Desert"],
+            haunted   = L["Haunted"],
+            volcanic  = L["Volcanic"],
+            cavern    = L["Cavernous or Underground"],
+            city      = L["Strongholds and Cities"],
+        }
+    end
+    return NAMES[key] or key
+end
+
+-- Area name -> { biome = true }. Forever has twin area records under one name
+-- (two Desolaces, two Blasted Lands); the name joins them, as it should.
+local byName
+
+local function nameMap()
+    if byName then return byName end
+    byName = {}
+    for key, ids in pairs(DATA.AREAS) do
+        for _, id in ipairs(ids) do
+            local name = C_Map.GetAreaInfo(id)
+            if type(name) == "string" and name ~= "" then
+                byName[name] = byName[name] or {}
+                byName[name][key] = true
+            end
+        end
+    end
+    return byName
+end
+
+local function addArea(set, name)
+    if type(name) ~= "string" or name == "" then return end
+    local hit = nameMap()[name]
+    if hit then for key in pairs(hit) do set[key] = true end end
+end
+
+-- The zone's biomes and the subzone's together, the way the game checks them.
+-- In an instance the real zone text is the instance's own name.
+function Biome.Current()
+    local set = {}
+    addArea(set, GetRealZoneText())
+    addArea(set, GetZoneText())
+    addArea(set, GetSubZoneText())
+    return set
+end
+
+function Biome.Text()
+    local set, parts = Biome.Current(), {}
+    for _, key in ipairs(DATA.ORDER) do
+        if set[key] then parts[#parts + 1] = Biome.Name(key) end
+    end
+    if #parts == 0 then return nil end
+    return table.concat(parts, " \194\183 ")
+end
+
+-- Worn first, then the bags, each item once per place it sits.
+function Biome.Gear()
+    local out = {}
+    for slot = 1, 19 do
+        local id = GetInventoryItemID("player", slot)
+        if id and DATA.ITEMS[id] then
+            out[#out + 1] = { id = id, link = GetInventoryItemLink("player", slot), worn = true }
+        end
+    end
+    for bag = 0, (NUM_BAG_SLOTS or 4) + 1 do
+        for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
+            local info = C_Container.GetContainerItemInfo(bag, slot)
+            if info and DATA.ITEMS[info.itemID] then
+                out[#out + 1] = { id = info.itemID, link = info.hyperlink, worn = false }
+            end
+        end
+    end
+    return out
+end
+
+-- The hover card: where you are, then every piece that names a biome, green
+-- where it works right here.
+function Biome.ShowTooltip(owner)
+    local here = Biome.Current()
+    GameTooltip:SetOwner(owner, "ANCHOR_BOTTOM")
+    GameTooltip:SetText(L["Biome"])
+    GameTooltip:AddLine(Biome.Text() or L["No biome here"], 1, 1, 1, true)
+    GameTooltip:AddLine(" ")
+    local gear = Biome.Gear()
+    if #gear == 0 then
+        GameTooltip:AddLine(L["None of your gear names a biome."], 0.6, 0.6, 0.6, true)
+    else
+        GameTooltip:AddLine(L["Gear with biome effects"], 1, 0.82, 0)
+        for _, g in ipairs(gear) do
+            local active, named = false, {}
+            for _, key in ipairs(DATA.ITEMS[g.id]) do
+                named[#named + 1] = Biome.Name(key)
+                if here[key] then active = true end
+            end
+            local icon = C_Item.GetItemIconByID(g.id)
+            local item = g.link or C_Item.GetItemNameByID(g.id) or ("#" .. g.id)
+            local left = (icon and ("|T" .. icon .. ":14|t ") or "") .. item
+            if not g.worn then left = left .. "  |cff888888" .. L["in your bags"] .. "|r" end
+            local r, gg, b = 0.6, 0.6, 0.6
+            if active then r, gg, b = 0.3, 1, 0.3 end
+            GameTooltip:AddDoubleLine(left, table.concat(named, ", "), 1, 1, 1, r, gg, b)
+        end
+    end
+    GameTooltip:Show()
+end

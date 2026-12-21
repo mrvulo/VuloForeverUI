@@ -121,11 +121,13 @@ local BLIZZ_TEXT = {
 
 -- Which of our own readouts a style allows. Coordinates, framerate and
 -- difficulty have no counterpart in the client, so they add nothing twice --
--- but standard means hands off, and that includes ours.
+-- but standard means hands off, and that includes ours. The biome is the one
+-- exception: the client has nothing like it, and the player wants it on every
+-- map (2026-12-21).
 local OWN_TEXT = {
-    standard = {},
-    classic  = { coords = true, fps = true, diff = true },
-    modern   = { coords = true, zone = true, clock = true, fps = true, diff = true },
+    standard = { biome = true },
+    classic  = { coords = true, fps = true, diff = true, biome = true },
+    modern   = { coords = true, zone = true, clock = true, fps = true, diff = true, biome = true },
 }
 
 function MM.Allows(key)

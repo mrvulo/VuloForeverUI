@@ -1,9 +1,10 @@
 -- VuloForeverUI / Modules / Minimap / Elements
 --
 -- The readouts that sit on or beside the map: coordinates, the zone name, the
--- clock, a framerate and latency line, and the instance difficulty.
+-- clock, a framerate and latency line, the instance difficulty and the biome
+-- (Biome.lua).
 --
--- All five are the same thing wearing different text, so they are built from
+-- All six are the same thing wearing different text, so they are built from
 -- one description each and share a single ticker. Nothing here polls per frame:
 -- C_Map.GetPlayerMapPosition allocates about 1.8 KB per call, and a framerate
 -- that updates sixty times a second is unreadable anyway.
@@ -106,6 +107,10 @@ local DEFS = {
     { key = "diff", provider = difficultyText, interval = 2,
       mode = "diffMode", pos = "diffPosition", size = "diffSize",
       ox = "diffOffsetX", oy = "diffOffsetY", scale = "diffScale" },
+    -- The only readout that takes the mouse: hovering it lists the gear.
+    { key = "biome", provider = MM.Biome.Text, interval = 1, tooltip = MM.Biome.ShowTooltip,
+      mode = "biomeMode", pos = "biomePosition", size = "biomeSize",
+      ox = "biomeOffsetX", oy = "biomeOffsetY", scale = "biomeScale" },
 }
 
 local ticker, sinceLast = nil, {}
@@ -116,7 +121,7 @@ local frames = {}
 
 -- An example for our edit mode, for a readout that has nothing to say right now
 -- (the difficulty outside an instance, the coordinates where there are none).
-local SAMPLE = { coords = "45, 62", zone = "Zone", clock = "12:00", fps = "60 fps", diff = "5H" }
+local SAMPLE = { coords = "45, 62", zone = "Zone", clock = "12:00", fps = "60 fps", diff = "5H", biome = "Biome" }
 
 local editing = false
 
@@ -264,6 +269,7 @@ local function moverLabel(key)
     elseif key == "zone" then name = L["Zone Name"]
     elseif key == "clock" then name = L["Clock"]
     elseif key == "fps" then name = L["Framerate"]
+    elseif key == "biome" then name = L["Biome"]
     else name = L["Instance Difficulty"] end
     return L["Minimap: %s"]:format(name)
 end
@@ -283,6 +289,11 @@ local function create(def)
     box:SetSize(40, 14)
     box.text = box:CreateFontString(nil, "OVERLAY")
     frames[def.key] = box
+    if def.tooltip then
+        box:EnableMouse(true)
+        box:SetScript("OnEnter", function(self) def.tooltip(self) end)
+        box:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    end
 
     box.mover = ns:CreateMover(box, {
         key      = "minimap_" .. def.key,
@@ -485,5 +496,8 @@ function Elements.Options(set, positions)
               get = function() return d.fpsShowMS end, set = set("fpsShowMS") },
         }),
         textRows("diff", L["Instance Difficulty"], showHide),
+        textRows("biome", L["Biome"], showHide, {
+            { type = "desc", text = L["|cffaaaaaaThe biomes you stand in, from the zone and the subzone. Hover over the line for your gear whose effects name a biome; green works right here.|r"] },
+        }),
     }
 end

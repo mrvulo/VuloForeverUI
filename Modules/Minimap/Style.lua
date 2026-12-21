@@ -38,7 +38,7 @@ local mod = ns:RegisterModule("minimapstyle", {
         borderColor = { r = .067, g = .067, b = .067 },
         borderClassColor = false,
 
-        -- The five readouts. Each one has the same five settings, so they are
+        -- The six readouts. Each one has the same five settings, so they are
         -- named the same way and Elements.lua walks them by key.
         coordsMode = "never", coordsPosition = "BOTTOM", coordsSize = 11,
         coordsOffsetX = 0, coordsOffsetY = 0, coordsScale = 1, coordsPrecision = 0,
@@ -55,6 +55,10 @@ local mod = ns:RegisterModule("minimapstyle", {
 
         diffMode = "none", diffPosition = "TOPLEFT", diffSize = 11,
         diffOffsetX = 0, diffOffsetY = 0, diffScale = 1,
+
+        -- under the clock, which hangs at the bottom edge too
+        biomeMode = "edge", biomePosition = "BOTTOM", biomeSize = 11,
+        biomeOffsetX = 0, biomeOffsetY = -14, biomeScale = 1,
 
         -- behaviour
         scrollZoom   = true,
