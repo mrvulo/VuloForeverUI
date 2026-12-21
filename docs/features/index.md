@@ -117,6 +117,8 @@ jemand ohne den Code prüfen kann.
 | F-105 | Countdown im Beitrittsfenster des Schlachtfelds: wie lange man noch Zeit zum Betreten hat | Komfort | gebaut | – |
 | F-109 | Rote Fehlermeldungen ausblenden: nur Abklingzeit/Ressourcen/Reichweite oder alle | Komfort | gebaut | – |
 | F-121 | Ressourcenleisten: der Funke bleibt im Balken, volle und leere Leisten sind gleich lang | Ressourcenleisten | gebaut | – |
+| F-122 | Schwungtimer: Symbol des vorgemerkten Angriffs (Heldenhafter Stoß, Spalten, Zermalmen, Raptorstoß) auf der Waffenhand-Leiste | Ressourcenleisten | gebaut | – |
+| F-123 | Cooldown Manager: Feuernova ohne Feuertotem nach dem Einloggen und nach einem Totem, das außerhalb des Kampfes endet, richtig als nicht benutzbar | Cooldown Manager | gebaut | – |
 | F-120 | Upgrade-Pfeil richtet sich bei jeder Klasse nach der Spezialisierung | Taschen | gebaut | – |
 | F-119 | Sammel-Symbol, Funkeln und Schwimmer: ein anderes Addon, das Objekte markiert, hat Vortritt | Komfort | gebaut | – |
 | F-114 | Taschen: Suche findet große Umlaute, Stapelteilen trifft nur den angeklickten Stapel, Gegenstände auf Bankfach-Knöpfe ziehen, markierter Schrott in der Kategorie Schrott | Taschen | gebaut | – |
@@ -870,6 +872,25 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-122 Symbol des vorgemerkten Angriffs
+- Angenommen ein Krieger mit Heldenhafter Stoß, „Symbol des vorgemerkten
+  Angriffs“ steht auf „In der Mitte“, **wenn** du im Kampf Heldenhafter Stoß
+  drückst, **dann** erscheint sein Symbol mitten auf der Waffenhand-Leiste,
+  so hoch wie die Leiste, und verschwindet mit dem Schlag, der ihn auslöst.
+- **Wenn** du „Am rechten Ende“ wählst, **dann** sitzt das Symbol am rechten
+  Ende und die Restzeit rückt um eine Symbolbreite nach links.
+- Dasselbe für Spalten, Zermalmen (Bärengestalt) und Raptorstoß, in jedem
+  Rang, auch einem niedrigen von der Aktionsleiste.
+- **Wenn** „Aus“ gewählt ist oder die Klasse keinen solchen Angriff kennt,
+  **dann** gibt es kein Symbol und die Restzeit steht am üblichen Platz.
+
+### F-123 Feuernova ohne Feuertotem
+- Angenommen Feuernova liegt im Cooldown Manager mit „Nur wenn wirkbar“,
+  **wenn** du dich ohne Feuertotem einloggst, **dann** ist das Symbol nach
+  spätestens zwei Sekunden ausgeblendet.
+- **Wenn** ein Feuertotem außerhalb des Kampfes abläuft, **dann** verschwindet
+  das Symbol gleich mit dem Totem und kommt mit dem nächsten Feuertotem wieder.
 
 ### F-121 Funke bleibt im Balken
 - Angenommen Manaleiste und Schwungtimer haben dieselbe Breite und Höhe und

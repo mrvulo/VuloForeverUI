@@ -902,6 +902,10 @@ local T = {
     ["|cffaaaaaaWhether a cast can be interrupted is a secret on this client, so the client picks between the two colours itself and the addon never learns which one it took.|r"] = "|cffaaaaaaSi un lanzamiento se puede interrumpir es un secreto en este cliente, así que el cliente elige él mismo entre los dos colores y el addon nunca sabe cuál ha tomado.|r",
     ["|cffaaaaaaThere is no combat log on this client, so these bars are driven by the client's own swing event instead -- one bar per weapon, each shown while that weapon is between swings.|r"] = "|cffaaaaaaEn este cliente no hay registro de combate, así que estas barras se rigen por el evento de golpe del propio cliente: una barra por arma, cada una visible mientras esa arma está entre golpes.|r",
     ["Colour it when the target is out of reach"] = "Colorear cuando el objetivo está fuera de alcance",
+    ["Queued attack icon"] = "Icono del ataque en espera",
+    ["In the middle"] = "En el centro",
+    ["At the right end"] = "En el extremo derecho",
+    ["Shows the icon of the attack that waits for your next swing, such as Heroic Strike, Cleave, Maul or Raptor Strike."] = "Muestra el icono del ataque que espera a tu siguiente golpe, como Golpe heroico, Rajar, Magullar o Golpe de raptor.",
     ["Out of reach color"] = "Color de fuera de alcance",
     -- Cast bar styles
     ["Cast bar style"] = "Estilo de la barra de lanzamiento",

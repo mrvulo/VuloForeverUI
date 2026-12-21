@@ -897,6 +897,10 @@ ns:RegisterLocale("ptBR", {
     ["|cffaaaaaaWhether a cast can be interrupted is a secret on this client, so the client picks between the two colours itself and the addon never learns which one it took.|r"] = "|cffaaaaaaSe um lançamento pode ser interrompido é um segredo neste cliente, então o próprio cliente escolhe entre as duas cores e o addon nunca descobre qual foi usada.|r",
     ["|cffaaaaaaThere is no combat log on this client, so these bars are driven by the client's own swing event instead -- one bar per weapon, each shown while that weapon is between swings.|r"] = "|cffaaaaaaNão há registro de combate neste cliente, então estas barras são movidas pelo evento de golpe do próprio cliente -- uma barra por arma, cada uma exibida enquanto aquela arma está entre golpes.|r",
     ["Colour it when the target is out of reach"] = "Colorir quando o alvo estiver fora de alcance",
+    ["Queued attack icon"] = "Ícone do ataque na fila",
+    ["In the middle"] = "No meio",
+    ["At the right end"] = "Na ponta direita",
+    ["Shows the icon of the attack that waits for your next swing, such as Heroic Strike, Cleave, Maul or Raptor Strike."] = "Mostra o ícone do ataque que espera o seu próximo golpe, como Golpe Heroico, Fender, Malho ou Golpe do Raptor.",
     ["Out of reach color"] = "Cor de fora de alcance",
     -- Cast bar styles
     ["Cast bar style"] = "Estilo da barra de lançamento",

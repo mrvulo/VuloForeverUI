@@ -292,6 +292,14 @@ local function swingPage()
             toggle(key, "showRange", L["Colour it when the target is out of reach"]),
             color(key, "outOfRangeColor", L["Out of reach color"]),
         }
+        if key == "swingMain" then
+            rows[#rows + 1] = rowsFor(key).dropdown("queuedIcon", L["Queued attack icon"], {
+                { value = "middle", text = L["In the middle"] },
+                { value = "right",  text = L["At the right end"] },
+                { value = "off",    text = L["Off"] },
+            }, { width = 200, subKey = key .. "queuedIcon",
+                 tooltip = L["Shows the icon of the attack that waits for your next swing, such as Heroic Strike, Cleave, Maul or Raptor Strike."] })
+        end
         for _, row in ipairs(lookRows(key)) do rows[#rows + 1] = row end
         page[#page + 1] = section(key, rows)
     end

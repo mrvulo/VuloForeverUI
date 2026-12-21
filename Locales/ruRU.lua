@@ -902,6 +902,10 @@ ns:RegisterLocale("ruRU", {
     ["|cffaaaaaaWhether a cast can be interrupted is a secret on this client, so the client picks between the two colours itself and the addon never learns which one it took.|r"] = "|cffaaaaaaМожно ли прервать заклинание, в этом клиенте скрыто, поэтому клиент сам выбирает между двумя цветами, а аддон никогда не узнает, какой был выбран.|r",
     ["|cffaaaaaaThere is no combat log on this client, so these bars are driven by the client's own swing event instead -- one bar per weapon, each shown while that weapon is between swings.|r"] = "|cffaaaaaaВ этом клиенте нет журнала боя, поэтому эти полосы управляются собственным событием удара клиента — по одной полосе на оружие, каждая показывается, пока это оружие между ударами.|r",
     ["Colour it when the target is out of reach"] = "Окрашивать, когда цель вне досягаемости",
+    ["Queued attack icon"] = "Значок ожидающей атаки",
+    ["In the middle"] = "Посередине",
+    ["At the right end"] = "У правого края",
+    ["Shows the icon of the attack that waits for your next swing, such as Heroic Strike, Cleave, Maul or Raptor Strike."] = "Показывает значок атаки, которая ждёт вашего следующего удара, например «Удар героя», «Рассекающий удар», «Трепка» или «Удар ящера».",
     ["Out of reach color"] = "Цвет вне досягаемости",
     -- Cast bar styles
     ["Cast bar style"] = "Стиль полосы заклинания",

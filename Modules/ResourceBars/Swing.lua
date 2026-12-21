@@ -110,6 +110,7 @@ function Swing.Start(swingType, duration)
 
     RB.SetLeftText(key, nil, labelFor(key))
     Swing.ApplyRangeColor(key)
+    if key == "swingMain" then Swing.PaintQueued() end
     RB.SetActive(key, true)
     hideLater(key, duration)
 end
@@ -160,6 +161,110 @@ function Swing.WatchRange()
     end
 end
 
+-- ---------------------------------------------------------------- queued --
+
+-- The attack that waits for the next swing, as an icon on the main hand bar.
+-- Every rank of the four next-swing attacks, from Forever's own spell table
+-- (SpellName, product wowf). The client answers "is this one queued" per
+-- spell id, and that answer may be secret, so each known rank gets its own
+-- texture and the engine folds its alpha from the answer: no OR of two
+-- secrets is ever needed, and only one attack can wait at a time anyway.
+local QUEUED_SPELLS = {
+    { 78, 284, 285, 1608, 11564, 11565, 11566, 11567, 25286 },  -- Heroic Strike
+    { 845, 7369, 11608, 11609, 20569 },                          -- Cleave
+    { 6807, 6808, 6809, 8972, 9745, 9880, 9881 },                -- Maul
+    { 2973, 14260, 14261, 14262, 14263, 14264, 14265, 14266 },   -- Raptor Strike
+}
+
+local queuedKnown   -- the ranks this character knows, dropped on SPELLS_CHANGED
+
+-- The book keeps only the top rank, and a lower one placed on a bar can still
+-- be queued -- so a family the character knows at all brings every rank.
+-- Asking about a rank it does not have only ever answers "not queued".
+local function familyKnown(ids)
+    local isKnown = C_SpellBook and C_SpellBook.IsSpellKnown
+    for _, id in ipairs(ids) do
+        if isKnown then
+            local ok, known = pcall(isKnown, id)
+            if ok and ns.CanRead(known) and known == true then return true end
+        end
+    end
+    local name = C_Spell.GetSpellName(ids[1])
+    return type(name) == "string" and ns.CanRead(name) and C_Spell.GetSpellInfo(name) ~= nil
+end
+
+local function knownQueued()
+    if queuedKnown then return queuedKnown end
+    local out = {}
+    for _, ids in ipairs(QUEUED_SPELLS) do
+        if familyKnown(ids) then
+            for _, id in ipairs(ids) do out[#out + 1] = id end
+        end
+    end
+    queuedKnown = out
+    return out
+end
+
+local function queuedHolder(frame)
+    if frame.queuedHolder then return frame.queuedHolder end
+    local holder = CreateFrame("Frame", nil, frame)
+    holder.tex = {}
+    frame.queuedHolder = holder
+    return holder
+end
+
+function Swing.PaintQueued()
+    local frame = RB.frames.swingMain
+    local holder = frame and frame.queuedHolder
+    if not (holder and holder:IsShown() and C_Spell.IsCurrentSpell) then return end
+    for _, tex in ipairs(holder.tex) do
+        if tex.spellID then ns.AlphaFromBool(tex, C_Spell.IsCurrentSpell(tex.spellID)) end
+    end
+end
+
+-- Place and size: in the middle or at the right end, as tall as the bar. At
+-- the right end the time moves left by one icon, so the two never overlap.
+function Swing.LayoutQueued()
+    local frame, bar = RB.frames.swingMain, RB.Bar("swingMain")
+    if not (frame and bar) then return end
+    local where = bar.queuedIcon or "middle"
+    local ids = (where ~= "off") and knownQueued() or {}
+    local size = bar.height
+    local holder = queuedHolder(frame)
+    -- Above the spark (fill + 3), level with the texts, which it never covers.
+    holder:SetFrameLevel(frame.fill:GetFrameLevel() + 4)
+    holder:ClearAllPoints()
+    holder:SetSize(size, size)
+    if where == "right" then
+        holder:SetPoint("RIGHT", frame, "RIGHT", 0, 0)
+    else
+        holder:SetPoint("CENTER", frame, "CENTER", 0, 0)
+    end
+    holder:SetShown(#ids > 0)
+
+    frame.right:ClearAllPoints()
+    frame.right:SetPoint("RIGHT", frame, "RIGHT", (where == "right" and #ids > 0) and -(size + 4) or -4, 0)
+
+    for i, id in ipairs(ids) do
+        local tex = holder.tex[i]
+        if not tex then
+            tex = holder:CreateTexture(nil, "ARTWORK")
+            tex:SetAllPoints(holder)
+            tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            holder.tex[i] = tex
+        end
+        tex:SetTexture(C_Spell.GetSpellTexture(id))
+        tex.spellID = id
+        tex:SetAlpha(0)
+        tex:Show()
+    end
+    for i = #ids + 1, #holder.tex do
+        holder.tex[i].spellID = nil
+        holder.tex[i]:Hide()
+    end
+    Swing.PaintQueued()
+end
+
 -- ---------------------------------------------------------------- events --
 
 function Swing.UpdateAll()
@@ -190,6 +295,11 @@ function Swing.RegisterEvents(mod)
         Swing.SetRange(swingType, isInRange, checksRange)
     end)
     mod:RegisterEvent("PLAYER_REGEN_DISABLED", Swing.WatchRange)
+    mod:RegisterEvent("CURRENT_SPELL_CAST_CHANGED", function() Swing.PaintQueued() end)
+    mod:RegisterEvent("SPELLS_CHANGED", function()
+        queuedKnown = nil
+        Swing.LayoutQueued()
+    end)
     -- Out of combat nothing swings, so the three bars go away together --
     -- which is also the fallback for a duration we could not read a length
     -- from and therefore could not schedule a hide for.

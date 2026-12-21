@@ -264,6 +264,15 @@ These apply to every visible change, in every module.
   the border, so a full bar looked longer than an empty one of equal width.
   It sits on a frame clipped to the fill (fill + 3); texts over it (fill + 4).
   No "full" test: that would read a value that may be secret.
+- **Queued attack icon** (F-122, `Swing.lua`, `swingMain.queuedIcon` =
+  middle | right | off): every rank of Heroic Strike, Cleave, Maul and Raptor
+  Strike (ids from Forever's SpellName table), for each attack the character
+  knows at all (the book keeps only the top rank), gets
+  its own texture on the main hand bar; each alpha is folded from
+  `C_Spell.IsCurrentSpell(id)`, so a secret answer is never read and no OR of
+  secrets is needed. Repainted on CURRENT_SPELL_CAST_CHANGED and every swing;
+  the known list is rebuilt on SPELLS_CHANGED. At the right end the time moves
+  left by one icon.
 - **DoT bars** (`Dots.lua`, ids in `DotData.lua`): one row per dot the
   character knows; per row one client aura container on "target", filter
   HARMFUL|PLAYER, candidate `includeSpellIDs` = every id of that spell (allowed
@@ -329,6 +338,9 @@ These apply to every visible change, in every module.
   frame between bar and button; the button folds `IsSpellUsable`, the gate
   the cooldown's `IsZero`, and the alphas multiply. The slot stays — the
   bar cannot close up on a secret. Preview fades instead of hiding.
+  Usability is asked again on PLAYER_TOTEM_UPDATE and 2 s after login
+  (F-123): a spell that needs a totem (Fire Nova) changes state without
+  SPELL_UPDATE_USABLE.
   The row menu root is at the 18 rows a menu shows unscrolled: further
   yes/no settings go into flyouts as a title plus three radios (`triRows`).
 - **Buff phase in combat** (`BuffPhase.lua`, the player's call 2026-11-28):

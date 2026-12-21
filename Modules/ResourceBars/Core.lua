@@ -144,7 +144,8 @@ RB.EXTRA_DEFAULTS = {
         uninterruptibleColor = { r = 0.6, g = 0.6, b = 0.6 },
         showShield     = true,
     },
-    swingMain   = { showRange = true, outOfRangeColor = { r = 0.8, g = 0.25, b = 0.25 } },
+    -- queuedIcon: "middle" | "right" | "off" -- the attack waiting for the next swing
+    swingMain   = { showRange = true, outOfRangeColor = { r = 0.8, g = 0.25, b = 0.25 }, queuedIcon = "middle" },
     swingOff    = { showRange = true, outOfRangeColor = { r = 0.8, g = 0.25, b = 0.25 } },
     swingRanged = { showRange = true, outOfRangeColor = { r = 0.8, g = 0.25, b = 0.25 } },
     xp = {
@@ -249,6 +250,7 @@ end
 function RB.StyleAll()
     RB.Each(function(key) RB.StyleBar(key) end)
     RB.Swing.WatchRange()
+    RB.Swing.LayoutQueued()
 end
 
 function RB.UpdateAll()

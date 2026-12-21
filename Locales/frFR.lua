@@ -902,6 +902,10 @@ ns:RegisterLocale("frFR", {
     ["|cffaaaaaaWhether a cast can be interrupted is a secret on this client, so the client picks between the two colours itself and the addon never learns which one it took.|r"] = "|cffaaaaaaSavoir si une incantation peut être interrompue est un secret sur ce client : le client choisit lui-même entre les deux couleurs et l'addon ne sait jamais laquelle a été prise.|r",
     ["|cffaaaaaaThere is no combat log on this client, so these bars are driven by the client's own swing event instead -- one bar per weapon, each shown while that weapon is between swings.|r"] = "|cffaaaaaaIl n'y a pas de journal de combat sur ce client ; ces barres sont donc pilotées par l'événement de coup du client lui-même : une barre par arme, chacune affichée tant que cette arme est entre deux coups.|r",
     ["Colour it when the target is out of reach"] = "La colorer quand la cible est hors de portée",
+    ["Queued attack icon"] = "Icône de l'attaque en attente",
+    ["In the middle"] = "Au milieu",
+    ["At the right end"] = "À l'extrémité droite",
+    ["Shows the icon of the attack that waits for your next swing, such as Heroic Strike, Cleave, Maul or Raptor Strike."] = "Affiche l'icône de l'attaque qui attend votre prochain coup, comme Frappe héroïque, Enchaînement, Mutiler ou Attaque du raptor.",
     ["Out of reach color"] = "Couleur hors de portée",
     -- Cast bar styles
     ["Cast bar style"] = "Style de la barre d'incantation",

@@ -902,6 +902,10 @@ ns:RegisterLocale("deDE", {
     ["|cffaaaaaaWhether a cast can be interrupted is a secret on this client, so the client picks between the two colours itself and the addon never learns which one it took.|r"] = "|cffaaaaaaOb ein Zauber unterbrechbar ist, ist auf diesem Client geheim. Der Client wählt deshalb selbst zwischen den beiden Farben, und das Addon erfährt nie, welche es wurde.|r",
     ["|cffaaaaaaThere is no combat log on this client, so these bars are driven by the client's own swing event instead -- one bar per weapon, each shown while that weapon is between swings.|r"] = "|cffaaaaaaAuf diesem Client gibt es kein Kampfprotokoll, deshalb treibt das Schwing-Ereignis des Clients diese Balken -- ein Balken je Waffe, sichtbar solange diese Waffe zwischen zwei Schwingen ist.|r",
     ["Colour it when the target is out of reach"] = "Färben, wenn das Ziel außer Reichweite ist",
+    ["Queued attack icon"] = "Symbol des vorgemerkten Angriffs",
+    ["In the middle"] = "In der Mitte",
+    ["At the right end"] = "Am rechten Ende",
+    ["Shows the icon of the attack that waits for your next swing, such as Heroic Strike, Cleave, Maul or Raptor Strike."] = "Zeigt das Symbol des Angriffs, der auf deinen nächsten Schlag wartet, etwa Heldenhafter Stoß, Spalten, Zermalmen oder Raptorstoß.",
     ["Out of reach color"] = "Farbe außer Reichweite",
     -- Cast bar styles
     ["Cast bar style"] = "Stil des Zauberbalkens",
