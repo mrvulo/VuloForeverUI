@@ -827,6 +827,10 @@ end
 function mod:OnEnable()
     self:RegisterEvent("PLAYER_ENTERING_WORLD", function()
         buildAll()
+        -- Right after logging in the client still calls a spell usable that
+        -- needs a totem (Fire Nova without a fire totem), and no
+        -- SPELL_UPDATE_USABLE follows once it knows better: ask once more.
+        C_Timer.After(2, CM.RequestRefresh)
     end)
     -- A new spell, a talent change or a spec change all change what the bars
     -- should show; the icons are rebuilt from the saved list either way.
@@ -876,6 +880,9 @@ function mod:OnEnable()
     -- Power gained or spent, a target that makes a spell usable: "only while
     -- castable" asks the client again.
     self:RegisterEvent("SPELL_UPDATE_USABLE", function() CM.RequestRefresh() end)
+    -- A totem that ends outside combat changes what is usable (Fire Nova
+    -- needs a fire totem) without SPELL_UPDATE_USABLE.
+    self:RegisterEvent("PLAYER_TOTEM_UPDATE", function() CM.RequestRefresh() end)
     -- An aura on us drives the active phase and the stack glow; a bag change
     -- drives the item count. Both are cheap refreshes, both coalesced.
     self:RegisterEvent("UNIT_AURA", function(_, unit)
