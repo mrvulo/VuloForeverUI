@@ -119,6 +119,7 @@ jemand ohne den Code prüfen kann.
 | F-121 | Ressourcenleisten: der Funke bleibt im Balken, volle und leere Leisten sind gleich lang | Ressourcenleisten | gebaut | – |
 | F-122 | Schwungtimer: Symbol des vorgemerkten Angriffs (Heldenhafter Stoß, Spalten, Zermalmen, Raptorstoß) auf der Waffenhand-Leiste | Ressourcenleisten | gebaut | – |
 | F-123 | Cooldown Manager: Feuernova ohne Feuertotem nach dem Einloggen und nach einem Totem, das außerhalb des Kampfes endet, richtig als nicht benutzbar | Cooldown Manager | gebaut | – |
+| F-124 | Cooldown Manager: „Leuchten, sobald bereit“ nur wenn wirkbar (Haltung, Gestalt, Ressource); Option „In jeder Haltung oder Gestalt leuchten“ | Cooldown Manager | gebaut | – |
 | F-120 | Upgrade-Pfeil richtet sich bei jeder Klasse nach der Spezialisierung | Taschen | gebaut | – |
 | F-119 | Sammel-Symbol, Funkeln und Schwimmer: ein anderes Addon, das Objekte markiert, hat Vortritt | Komfort | gebaut | – |
 | F-114 | Taschen: Suche findet große Umlaute, Stapelteilen trifft nur den angeklickten Stapel, Gegenstände auf Bankfach-Knöpfe ziehen, markierter Schrott in der Kategorie Schrott | Taschen | gebaut | – |
@@ -872,6 +873,19 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-124 Leuchten nur wenn wirkbar, wahlweise in jeder Haltung
+- Angenommen ein Krieger hat Überwältigen mit „Leuchten, sobald bereit“ im
+  Cooldown Manager, **wenn** die Abklingzeit vorbei ist und du in
+  Kampfhaltung mit genug Wut stehst, **dann** leuchtet das Symbol.
+- **Wenn** du in Verteidigungshaltung wechselst oder die Wut nicht reicht,
+  **dann** erlischt das Leuchten und kommt in Kampfhaltung mit genug Wut
+  wieder.
+- **Wenn** „In jeder Haltung oder Gestalt leuchten“ an ist (Leiste unter
+  Leuchten oder je Zauber), **dann** leuchtet es nach der Abklingzeit in jeder
+  Haltung und auch ohne genug Wut.
+- Ein Druide in Bärengestalt sieht dasselbe für Katzen-Fähigkeiten.
+- Die globale Abklingzeit löscht das Leuchten weiterhin nicht.
 
 ### F-122 Symbol des vorgemerkten Angriffs
 - Angenommen ein Krieger mit Heldenhafter Stoß, „Symbol des vorgemerkten

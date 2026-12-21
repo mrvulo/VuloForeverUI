@@ -151,6 +151,7 @@ CM.BAR_DEFAULTS = {
     countSize   = 11,
     countColor  = { r = 1, g = 1, b = 1 },
     readyGlow   = false,
+    readyGlowAnyForm = false,    -- ready glow also in a stance/form it cannot be cast in
     glowType    = "pixel",       -- none | pixel | shine | proc
     glowColor   = { r = 1, g = 0.86, b = 0.32 },
     procGlow    = false,         -- the client says the spell lit up

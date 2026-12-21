@@ -1055,6 +1055,13 @@ local function paintIcon(bar, icon, entry)
         CM.Glow.Set(icon, "main", glowType, glowColor, full)
     elseif CM.Val(bar, entry, "readyGlow") and type(isZero) ~= "nil" then
         CM.Glow.Set(icon, "main", glowType, glowColor, isZero)
+        -- Ready means castable too: in the right stance or form and with the
+        -- power for it. "In any stance" leaves that out, as a cue to switch.
+        if rkind == "spell" and not CM.Val(bar, entry, "readyGlowAnyForm") then
+            local usable = C_Spell.IsSpellUsable(rid)
+            if type(usable) == "nil" then usable = false end
+            CM.Glow.Gate(icon, "main", usable)
+        end
     else
         CM.Glow.Set(icon, "main", "none")
     end

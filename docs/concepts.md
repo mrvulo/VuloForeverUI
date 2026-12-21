@@ -341,6 +341,13 @@ These apply to every visible change, in every module.
   Usability is asked again on PLAYER_TOTEM_UPDATE and 2 s after login
   (F-123): a spell that needs a totem (Fire Nova) changes state without
   SPELL_UPDATE_USABLE.
+- **Ready glow = off cooldown AND usable** (F-124, the player's call
+  2026-12-21): each icon's glow slot has a gate frame between button and
+  glows (`Glow.lua`, `gateOf`); "ready" folds into the glow textures, "usable"
+  (`IsSpellUsable`: stance, form, power) into the gate, and the alphas
+  multiply. The glow frames' own alpha belongs to their pulse animation, so
+  the gate is a separate frame. `readyGlowAnyForm` (bar or row) leaves the
+  gate open: a cue to switch stance or form.
   The row menu root is at the 18 rows a menu shows unscrolled: further
   yes/no settings go into flyouts as a title plus three radios (`triRows`).
 - **Buff phase in combat** (`BuffPhase.lua`, the player's call 2026-11-28):

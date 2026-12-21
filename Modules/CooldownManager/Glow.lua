@@ -273,13 +273,29 @@ local function keyOf(icon, slot, kind)
     return slot .. ":" .. tostring(kind) .. (shape and shape.ring and (":" .. shape.key) or "")
 end
 
-local function widget(icon, key, kind)
+-- One frame per slot between the button and its glows, the size of the
+-- button. A second secret answer folds into ITS alpha ("ready" on the glow,
+-- "usable" on the gate) and the two multiply -- an AND the engine computes.
+-- The glow frames' own alpha is taken by their pulse, so it cannot carry it.
+local function gateOf(icon, slot)
+    icon.glowGates = icon.glowGates or {}
+    local g = icon.glowGates[slot]
+    if not g then
+        g = CreateFrame("Frame", nil, icon.button)
+        g:SetAllPoints(icon.button)
+        g:SetFrameLevel(icon.button:GetFrameLevel() or 1)
+        icon.glowGates[slot] = g
+    end
+    return g
+end
+
+local function widget(icon, key, kind, slot)
     local w = icon.glows[key]
     if w then return w end
     local build = BUILD[kind]
     if not build then return nil end
     if kind == "pixel" and icon.shape and icon.shape.ring then build = buildRing end
-    w = build(icon.button, icon.shape)
+    w = build(gateOf(icon, slot), icon.shape)
     icon.glows[key] = w
     return w
 end
@@ -296,8 +312,10 @@ function Glow.Set(icon, slot, kind, color, state, strength)
             if w.anim and w.anim:IsPlaying() then w.anim:Stop() end
         end
     end
+    -- Open unless the caller closes it again with Glow.Gate after this call.
+    if icon.glowGates and icon.glowGates[slot] then icon.glowGates[slot]:SetAlpha(1) end
     if kind == nil or kind == "none" then return end
-    local w = widget(icon, mine, kind)
+    local w = widget(icon, mine, kind, slot)
     if not w then return end
     if w.anim and not w.anim:IsPlaying() then w.anim:Play() end
     local r, g, b = 1, 1, 1
@@ -306,6 +324,13 @@ function Glow.Set(icon, slot, kind, color, state, strength)
         t:SetVertexColor(r, g, b)
         ns.AlphaFromBool(t, state, strength or 0.9, 0)
     end
+end
+
+-- A second condition on a slot just set: `state` (plain or secret) folds
+-- into the gate's alpha, so the glow shows only when both are true.
+function Glow.Gate(icon, slot, state)
+    local g = icon.glowGates and icon.glowGates[slot]
+    if g then ns.AlphaFromBool(g, state, 1, 0) end
 end
 
 -- Take a slot down for good, for an icon that has left the bar.
