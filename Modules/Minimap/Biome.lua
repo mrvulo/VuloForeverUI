@@ -38,6 +38,28 @@ function Biome.Name(key)
     return NAMES[key] or key
 end
 
+-- One colour per biome, picked to read as the land itself and to stay apart
+-- from each other on a dark map edge. Hex for |c codes; the separator between
+-- two names keeps the readout's own colour.
+local COLORS = {
+    forest    = "66cc55",   -- leaf green
+    marsh     = "9cb35a",   -- olive bog
+    wasteland = "c9a26b",   -- dusty ochre
+    snowy     = "b8e6ff",   -- ice blue
+    mountain  = "aab2bf",   -- stone grey
+    desert    = "eed58f",   -- sand
+    haunted   = "b98cff",   -- ghost violet
+    volcanic  = "ff6a33",   -- ember
+    cavern    = "7fb0aa",   -- damp slate
+    city      = "ffd24a",   -- banner gold
+}
+
+function Biome.Colored(key)
+    local hex = COLORS[key]
+    if not hex then return Biome.Name(key) end
+    return "|cff" .. hex .. Biome.Name(key) .. "|r"
+end
+
 -- Area name -> { biome = true }. Forever has twin area records under one name
 -- (two Desolaces, two Blasted Lands); the name joins them, as it should.
 local byName
@@ -73,10 +95,11 @@ function Biome.Current()
     return set
 end
 
-function Biome.Text()
+function Biome.Text(colored)
     local set, parts = Biome.Current(), {}
+    local name = colored and Biome.Colored or Biome.Name
     for _, key in ipairs(DATA.ORDER) do
-        if set[key] then parts[#parts + 1] = Biome.Name(key) end
+        if set[key] then parts[#parts + 1] = name(key) end
     end
     if #parts == 0 then return nil end
     return table.concat(parts, " \194\183 ")
@@ -103,12 +126,13 @@ function Biome.Gear()
 end
 
 -- The hover card: where you are, then every piece that names a biome, green
--- where it works right here.
+-- where it works right here. The heading line wears the biome colours; the
+-- gear column keeps green / grey, which says "works here", not which biome.
 function Biome.ShowTooltip(owner)
     local here = Biome.Current()
     GameTooltip:SetOwner(owner, "ANCHOR_BOTTOM")
     GameTooltip:SetText(L["Biome"])
-    GameTooltip:AddLine(Biome.Text() or L["No biome here"], 1, 1, 1, true)
+    GameTooltip:AddLine(Biome.Text(true) or L["No biome here"], 1, 1, 1, true)
     GameTooltip:AddLine(" ")
     local gear = Biome.Gear()
     if #gear == 0 then

@@ -121,6 +121,7 @@ jemand ohne den Code prüfen kann.
 | F-123 | Cooldown Manager: Feuernova ohne Feuertotem nach dem Einloggen und nach einem Totem, das außerhalb des Kampfes endet, richtig als nicht benutzbar | Cooldown Manager | gebaut | – |
 | F-124 | Cooldown Manager: „Leuchten, sobald bereit“ nur wenn wirkbar (Haltung, Gestalt, Ressource); Option „In jeder Haltung oder Gestalt leuchten“ | Cooldown Manager | gebaut | – |
 | F-125 | Minimap: Zeile mit den Biomen, in denen du stehst; Maus darüber zeigt Ausrüstung, deren Effekte ein Biom nennen | Minimap | gebaut | – |
+| F-126 | Minimap: jedes Biom in der Biom-Zeile in eigener Farbe, abschaltbar | Minimap | gebaut | – |
 | F-120 | Upgrade-Pfeil richtet sich bei jeder Klasse nach der Spezialisierung | Taschen | gebaut | – |
 | F-119 | Sammel-Symbol, Funkeln und Schwimmer: ein anderes Addon, das Objekte markiert, hat Vortritt | Komfort | gebaut | – |
 | F-114 | Taschen: Suche findet große Umlaute, Stapelteilen trifft nur den angeklickten Stapel, Gegenstände auf Bankfach-Knöpfe ziehen, markierter Schrott in der Kategorie Schrott | Taschen | gebaut | – |
@@ -874,6 +875,17 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-126 Biome in eigener Farbe
+- Angenommen „Jedes Biom einfärben“ ist an (Standard), **dann** steht jedes
+  Biom in der Zeile unter der Minimap in seiner Farbe: Wald grün, Marschen
+  oliv, Ödland ocker, Schnee eisblau, Berge steingrau, Wüste sandgelb,
+  Heimgesucht violett, Vulkanisch glutorange, Höhle schiefergrün, Städte gold;
+  der Punkt dazwischen bleibt in der Textfarbe.
+- **Wenn** du mit der Maus über die Zeile fährst, **dann** trägt die erste
+  Zeile des Tooltips dieselben Farben; die Ausrüstungsliste bleibt grün/grau.
+- **Wenn** du unter Minimap, Biom „Jedes Biom einfärben“ ausschaltest,
+  **dann** ist die Zeile sofort wieder einfarbig.
 
 ### F-125 Biom unter der Minimap
 - Angenommen du stehst in Dun Morogh, **dann** steht unter der Minimap (unter

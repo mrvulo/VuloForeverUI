@@ -108,7 +108,7 @@ local DEFS = {
       mode = "diffMode", pos = "diffPosition", size = "diffSize",
       ox = "diffOffsetX", oy = "diffOffsetY", scale = "diffScale" },
     -- The only readout that takes the mouse: hovering it lists the gear.
-    { key = "biome", provider = MM.Biome.Text, interval = 1, tooltip = MM.Biome.ShowTooltip,
+    { key = "biome", provider = function() return MM.Biome.Text(db().biomeColor) end, interval = 1, tooltip = MM.Biome.ShowTooltip,
       mode = "biomeMode", pos = "biomePosition", size = "biomeSize",
       ox = "biomeOffsetX", oy = "biomeOffsetY", scale = "biomeScale" },
 }
@@ -497,6 +497,9 @@ function Elements.Options(set, positions)
         }),
         textRows("diff", L["Instance Difficulty"], showHide),
         textRows("biome", L["Biome"], showHide, {
+            { type = "toggle", label = L["Colour each biome"],
+              tooltip = L["Each biome in its own colour: green forest, blue snow, sandy desert, gold cities."],
+              get = function() return d.biomeColor end, set = set("biomeColor") },
             { type = "desc", text = L["|cffaaaaaaThe biomes you stand in, from the zone and the subzone. Hover over the line for your gear whose effects name a biome; green works right here.|r"] },
         }),
     }

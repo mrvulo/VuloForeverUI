@@ -974,6 +974,8 @@ ns:RegisterLocale("ruRU", {
     ["Volcanic"] = "Вулканическая местность",
     ["Cavernous or Underground"] = "Пещеры и подземелья",
     ["Strongholds and Cities"] = "Крепости и города",
+    ["Colour each biome"] = "Окрашивать каждый биом",
+    ["Each biome in its own colour: green forest, blue snow, sandy desert, gold cities."] = "Каждый биом своим цветом: зелёный лес, голубой снег, песочная пустыня, золотые города.",
     ["Hide the game's own clock"] = "Скрыть собственные часы игры",
     ["Hide while mounted"] = "Скрывать верхом",
     ["Hide without a target"] = "Скрывать без цели",

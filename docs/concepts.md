@@ -307,6 +307,10 @@ These apply to every visible change, in every module.
   bagged gear naming a biome, green where it works here. Allowed in every
   style, standard included: the client has nothing like it. Rerun the
   generator after a patch.
+  Each biome has a fixed colour of its own (F-126, `COLORS` in `Biome.lua`,
+  toggle `biomeColor`, on by default), written as |c codes into the text so
+  the separator keeps the readout's colour; the tooltip heading always uses
+  them, the gear column stays green/grey because it answers "works here".
 
 ## Action Bars (`Modules/ActionBars/`)
 

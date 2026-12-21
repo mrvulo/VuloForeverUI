@@ -58,7 +58,7 @@ local mod = ns:RegisterModule("minimapstyle", {
 
         -- under the clock, which hangs at the bottom edge too
         biomeMode = "edge", biomePosition = "BOTTOM", biomeSize = 11,
-        biomeOffsetX = 0, biomeOffsetY = -14, biomeScale = 1,
+        biomeOffsetX = 0, biomeOffsetY = -14, biomeScale = 1, biomeColor = true,
 
         -- behaviour
         scrollZoom   = true,

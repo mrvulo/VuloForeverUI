@@ -974,6 +974,8 @@ ns:RegisterLocale("frFR", {
     ["Volcanic"] = "Volcanique",
     ["Cavernous or Underground"] = "Caverneux ou souterrain",
     ["Strongholds and Cities"] = "Bastions et villes",
+    ["Colour each biome"] = "Colorer chaque biome",
+    ["Each biome in its own colour: green forest, blue snow, sandy desert, gold cities."] = "Chaque biome dans sa propre couleur : forêt verte, neige bleue, désert sable, cités dorées.",
     ["Hide the game's own clock"] = "Masquer l'horloge du jeu",
     ["Hide while mounted"] = "Masquer en monture",
     ["Hide without a target"] = "Masquer sans cible",

@@ -974,6 +974,8 @@ ns:RegisterLocale("deDE", {
     ["Volcanic"] = "Vulkanisch",
     ["Cavernous or Underground"] = "Höhle oder Untergrund",
     ["Strongholds and Cities"] = "Festungen und Städte",
+    ["Colour each biome"] = "Jedes Biom einfärben",
+    ["Each biome in its own colour: green forest, blue snow, sandy desert, gold cities."] = "Jedes Biom in eigener Farbe: grüner Wald, blauer Schnee, sandige Wüste, goldene Städte.",
     ["Hide the game's own clock"] = "Uhr des Spiels ausblenden",
     ["Hide while mounted"] = "Ausblenden, solange beritten",
     ["Hide without a target"] = "Ausblenden ohne Ziel",
