@@ -1,17 +1,13 @@
-## 0.33.1
+## 0.34.0
 
 **New**
 
-- **Minimap** — each biome in the biome line has a colour of its own: green
-  forest, ice-blue snow, sandy desert, gold cities. "Colour each biome" turns
-  it off.
-- **Minimap** — every text around the minimap (biome, clock, zone,
-  coordinates, framerate, difficulty) has its own font, outline (also
-  monochrome) and shadow with distance and colour.
-- **Quality of Life** — middle-click the durability warning to put it away for
-  five minutes, or until the next reload.
-
-**Fixed**
-
-- **Quality of Life** — the durability warning names the same percentage as
-  the slot in the character window (29 % on both, not 28 % in the warning).
+- **Minimap** — your biome gear as icons under the biome line, no hovering
+  needed. Green edge: you wear it and it works here. Gold edge: it is in your
+  bags and would work here; a click puts it on. Blue edge: what you wore
+  before, offered once the biome piece no longer works; a click puts it back.
+  Nothing is swapped without your click, and nothing in a fight. "Show biome
+  gear as icons" and "Icon size" are under Minimap → Biome.
+- **Minimap** — set bonuses that name a biome count too: Rotmender's Raiment,
+  Krol'dok Battlegear and Violet Sorcerer's Vestments show in the icons and
+  in the tooltip of the biome line.
