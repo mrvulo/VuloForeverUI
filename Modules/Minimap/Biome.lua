@@ -105,6 +105,49 @@ function Biome.Text(colored)
     return table.concat(parts, " \194\183 ")
 end
 
+-- The biomes of a list as one text, and whether one of them is here.
+function Biome.Names(keys)
+    local named = {}
+    for _, key in ipairs(keys) do named[#named + 1] = Biome.Name(key) end
+    return table.concat(named, ", ")
+end
+
+function Biome.IsHere(keys, here)
+    for _, key in ipairs(keys) do
+        if here[key] then return true end
+    end
+    return false
+end
+
+-- The worn sets whose bonus names a biome: { id, worn, need, biomes, slot },
+-- slot being the first worn piece. The bonus counts from `need` pieces on.
+function Biome.Sets()
+    local out = {}
+    for id, set in pairs(DATA.SETS) do
+        local pieces = {}
+        for _, item in ipairs(set.items) do pieces[item] = true end
+        local worn, first = 0, nil
+        for slot = 1, 19 do
+            local item = GetInventoryItemID("player", slot)
+            if item and pieces[item] then
+                worn = worn + 1
+                first = first or slot
+            end
+        end
+        if worn > 0 then
+            out[#out + 1] = { id = id, worn = worn, need = set.need, biomes = set.biomes, slot = first }
+        end
+    end
+    table.sort(out, function(a, b) return a.id < b.id end)
+    return out
+end
+
+function Biome.SetName(set)
+    local name = C_Item.GetItemSetInfo(set.id)
+    if type(name) == "string" and name ~= "" then return name end
+    return GetInventoryItemLink("player", set.slot) or ("#" .. set.id)
+end
+
 -- Worn first, then the bags, each item once per place it sits.
 function Biome.Gear()
     local out = {}
@@ -134,24 +177,26 @@ function Biome.ShowTooltip(owner)
     GameTooltip:SetText(L["Biome"])
     GameTooltip:AddLine(Biome.Text(true) or L["No biome here"], 1, 1, 1, true)
     GameTooltip:AddLine(" ")
-    local gear = Biome.Gear()
-    if #gear == 0 then
+    local gear, sets = Biome.Gear(), Biome.Sets()
+    if #gear == 0 and #sets == 0 then
         GameTooltip:AddLine(L["None of your gear names a biome."], 0.6, 0.6, 0.6, true)
     else
         GameTooltip:AddLine(L["Gear with biome effects"], 1, 0.82, 0)
         for _, g in ipairs(gear) do
-            local active, named = false, {}
-            for _, key in ipairs(DATA.ITEMS[g.id]) do
-                named[#named + 1] = Biome.Name(key)
-                if here[key] then active = true end
-            end
+            local biomes = DATA.ITEMS[g.id]
             local icon = C_Item.GetItemIconByID(g.id)
             local item = g.link or C_Item.GetItemNameByID(g.id) or ("#" .. g.id)
             local left = (icon and ("|T" .. icon .. ":14|t ") or "") .. item
             if not g.worn then left = left .. "  |cff888888" .. L["in your bags"] .. "|r" end
             local r, gg, b = 0.6, 0.6, 0.6
-            if active then r, gg, b = 0.3, 1, 0.3 end
-            GameTooltip:AddDoubleLine(left, table.concat(named, ", "), 1, 1, 1, r, gg, b)
+            if Biome.IsHere(biomes, here) then r, gg, b = 0.3, 1, 0.3 end
+            GameTooltip:AddDoubleLine(left, Biome.Names(biomes), 1, 1, 1, r, gg, b)
+        end
+        for _, set in ipairs(sets) do
+            local r, gg, b = 0.6, 0.6, 0.6
+            if set.worn >= set.need and Biome.IsHere(set.biomes, here) then r, gg, b = 0.3, 1, 0.3 end
+            GameTooltip:AddDoubleLine(("%s  |cff888888%d/%d|r"):format(Biome.SetName(set), math.min(set.worn, set.need), set.need),
+                Biome.Names(set.biomes), 1, 1, 1, r, gg, b)
         end
     end
     GameTooltip:Show()

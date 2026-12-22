@@ -311,6 +311,19 @@ These apply to every visible change, in every module.
   toggle `biomeColor`, on by default), written as |c codes into the text so
   the separator keeps the readout's colour; the tooltip heading always uses
   them, the gear column stays green/grey because it answers "works here".
+- **Biome gear row** (F-130, `BiomeBar.lua`, the player's wish 2026-12-22:
+  "simple"): icons at the biome readout, green = worn and works here, gold =
+  in the bags and would work here, blue = what a click took off, offered once
+  the biome piece no longer works here. Never an automatic swap, no scoring,
+  no rules editor, no creature types: gold says "works here", not "better".
+  The note of what came off is per character (`VuloForeverUICharDB.biomeBack`),
+  written only when the piece is really worn (a click may end in the client's
+  bind question) and dropped when the player fills the slot otherwise; a slot
+  borrowed by the riding trinket or the fishing outfit is left alone. Of a
+  family that allows one worn piece (runes, seals) the new one takes the
+  slot of the old. Set
+  bonuses are `SETS` in the data (pieces needed), one icon per set. The row
+  hangs on the readout's frame, so it moves, scales and hides with it.
 - **Readout lettering** (F-129): every readout of `Elements.lua` owns its
   font (`<key>Font`, "" = module font), outline (`<key>Outline`, "NONE" =
   plain) and shadow (`<key>Shadow`), offered by the shared `textRows`, so all

@@ -2,7 +2,8 @@
 -- Do not edit by hand: run the generator again after a patch.
 --
 -- AREAS: biome -> area ids (AreaGroupMember). ITEMS: item id -> the biomes
--- its effects name (the area requirement or the tooltip text).
+-- its effects name (the area requirement or the tooltip text). SETS: set id ->
+-- the pieces its biome bonus needs, the biomes, the pieces.
 local _, ns = ...
 
 ns.BiomeData = {
@@ -115,5 +116,10 @@ ns.BiomeData = {
         [279892] = { "forest" },
         [286556] = { "desert" },
         [287043] = { "forest" },
+    },
+    SETS = {
+        [2133] = { need = 4, biomes = { "wasteland", "haunted" }, items = { 271207, 271214, 286978, 286979, 286980 } },
+        [2134] = { need = 4, biomes = { "city" }, items = { 273044, 273051, 286987, 286988, 286989 } },
+        [2135] = { need = 4, biomes = { "city" }, items = { 275005, 275006, 287012, 287013, 287014 } },
     },
 }

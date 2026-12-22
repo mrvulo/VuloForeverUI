@@ -83,6 +83,13 @@ local function difficultyText()
     return difficultyName
 end
 
+-- The icon row under it (BiomeBar.lua) looks again when this changes.
+local function biomeText()
+    local text = MM.Biome.Text(db().biomeColor)
+    MM.BiomeBar.Note(text)
+    return text
+end
+
 -- ---------------------------------------------------------------------------
 -- The elements themselves
 --
@@ -118,7 +125,7 @@ local DEFS = {
       font = "diffFont", outline = "diffOutline", shadow = "diffShadow",
       shadowOffset = "diffShadowOffset", shadowColor = "diffShadowColor" },
     -- The only readout that takes the mouse: hovering it lists the gear.
-    { key = "biome", provider = function() return MM.Biome.Text(db().biomeColor) end, interval = 1, tooltip = MM.Biome.ShowTooltip,
+    { key = "biome", provider = biomeText, interval = 1, tooltip = MM.Biome.ShowTooltip,
       mode = "biomeMode", pos = "biomePosition", size = "biomeSize",
       ox = "biomeOffsetX", oy = "biomeOffsetY", scale = "biomeScale",
       font = "biomeFont", outline = "biomeOutline", shadow = "biomeShadow",
@@ -130,6 +137,7 @@ local ticker, sinceLast = nil, {}
 -- Per readout: a small frame of ours on the map (the thing our edit mode drags)
 -- with the text inside it. frames[key] is that frame, frames[key].text the text.
 local frames = {}
+function Elements.Box(key) return frames[key] end
 
 -- An example for our edit mode, for a readout that has nothing to say right now
 -- (the difficulty outside an instance, the coordinates where there are none).
@@ -422,6 +430,7 @@ function Elements.Apply()
         ns:CancelTicker(ticker)
         ticker = nil
     end
+    MM.BiomeBar.Refresh(true)
 end
 
 -- Mouseover elements come and go with the cursor.
@@ -548,6 +557,13 @@ function Elements.Options(set, positions)
             { type = "toggle", label = L["Colour each biome"],
               tooltip = L["Each biome in its own colour: green forest, blue snow, sandy desert, gold cities."],
               get = function() return d.biomeColor end, set = set("biomeColor") },
+            { type = "toggle", label = L["Show biome gear as icons"],
+              tooltip = L["Green edge: you wear it and it works here.\nGold edge: in your bags and would work here; a click puts it on.\nBlue edge: what you wore before; a click puts it back.\n\nNothing is swapped without your click, and nothing can be swapped in a fight."],
+              disabled = function() return d.biomeMode == "none" end,
+              get = function() return d.biomeGear end, set = set("biomeGear") },
+            { type = "slider", label = L["Icon size"], min = 14, max = 36, step = 1,
+              disabled = function() return d.biomeMode == "none" or not d.biomeGear end,
+              get = function() return d.biomeGearSize end, set = set("biomeGearSize") },
             { type = "desc", text = L["|cffaaaaaaThe biomes you stand in, from the zone and the subzone. Hover over the line for your gear whose effects name a biome; green works right here.|r"] },
         }),
     }

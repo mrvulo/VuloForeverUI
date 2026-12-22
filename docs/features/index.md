@@ -125,6 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
+| F-130 | Minimap: Biom-Ausrüstung als Symbolreihe unter der Biom-Zeile (angelegt, in den Taschen, vorher getragen), Anlegen und Zurücktauschen per Klick; Set-Boni mit Biom | Minimap | gebaut | – |
 | F-120 | Upgrade-Pfeil richtet sich bei jeder Klasse nach der Spezialisierung | Taschen | gebaut | – |
 | F-119 | Sammel-Symbol, Funkeln und Schwimmer: ein anderes Addon, das Objekte markiert, hat Vortritt | Komfort | gebaut | – |
 | F-114 | Taschen: Suche findet große Umlaute, Stapelteilen trifft nur den angeklickten Stapel, Gegenstände auf Bankfach-Knöpfe ziehen, markierter Schrott in der Kategorie Schrott | Taschen | gebaut | – |
@@ -878,6 +879,32 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-130 Biom-Ausrüstung als Symbolreihe
+- Angenommen du trägst ein Teil, dessen Effekt hier wirkt (etwa Rune der
+  Pflicht im Wald), **dann** steht unter der Biom-Zeile sein Symbol mit
+  grünem Rand, ohne dass du mit der Maus darüberfährst.
+- Angenommen ein solches Teil liegt in deinen Taschen und du kannst es tragen,
+  **dann** steht sein Symbol dort mit goldenem Rand; der Tooltip nennt das
+  Biom und das Teil, das es ersetzt.
+- **Wenn** du auf ein goldenes Symbol klickst, **dann** ist das Teil angelegt
+  und sein Rand grün. Bei Ringen und Schmuckstücken weicht zuerst ein leerer
+  Platz, dann ein Biom-Teil, das hier nichts bringt, sonst das mit der
+  niedrigeren Gegenstandsstufe.
+- **Wenn** du danach in ein Biom wechselst, in dem es nicht wirkt, **dann**
+  steht dein vorheriges Teil mit blauem Rand da; ein Klick legt es wieder an.
+  Das gilt auch nach /reload. Hast du den Platz selbst neu belegt, kommt kein
+  Angebot.
+- **Wenn** du im Kampf bist, **dann** sind goldene und blaue Symbole grau und
+  ein Klick bewirkt nichts.
+- Angenommen du trägst 4 Teile von Rotmender's Raiment (Heimgesucht, Ödland),
+  Krol'dok Battlegear oder Violet Sorcerer's Vestments (Städte), **dann**
+  zählt der Set-Bonus als ein Symbol, und der Tooltip der Biom-Zeile nennt das
+  Set mit „4/4“.
+- **Wenn** du unter Minimap, Biom „Biom-Ausrüstung als Symbole zeigen“
+  ausschaltest, **dann** ist die Reihe sofort weg; „Symbolgröße“ ändert sie
+  sofort.
+- Ohne deinen Klick wird nie etwas getauscht.
 
 ### F-129 Schrift der Minimap-Texte
 - Angenommen du öffnest `/vfui → Minimap → Biom`, **dann** stehen dort unter

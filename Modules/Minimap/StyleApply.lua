@@ -141,6 +141,7 @@ function mod:OnEnable()
         end)
     end
     self:RegisterEvent("PLAYER_ENTERING_WORLD", function() self:Apply() end)
+    MM.BiomeBar.Enable(self)
     -- the Camelot skin rebuilds itself when this CVar flips, undoing our work
     self:RegisterEvent("CVAR_UPDATE", function(_, name)
         if name == "rotateMinimap" then ns.NextFrame(function() self:Apply() end) end
