@@ -95,6 +95,31 @@ local spareCounts, spareSlots = {}, {}
 local stackGuid, stackId, stackCount = {}, {}, {}
 local present, unread = {}, {}
 
+-- What the character wears, the equipped bags included, is no news when it
+-- comes off: it is learned here as if it lay in a bag, and counted with the
+-- rest, so neither half of the test below sees a change of clothes.
+local wornLoc
+
+local function learnWorn(inv, counts)
+    if wornLoc then wornLoc:SetEquipmentSlot(inv)
+    else wornLoc = ItemLocation:CreateFromEquipmentSlot(inv) end
+    if not C_Item.DoesItemExist(wornLoc) then return end
+    local id = GetInventoryItemID("player", inv)
+    if type(id) ~= "number" then return end
+    local count = tonumber(C_Item.GetStackCount(wornLoc)) or 1
+    counts[id] = (counts[id] or 0) + count
+    local guid = readGuid(wornLoc)
+    if guid then known[guid] = math.max(known[guid] or 0, count) end
+end
+
+local function scanWorn(counts)
+    for inv = 1, 19 do learnWorn(inv, counts) end
+    for bag = 1, (NUM_BAG_SLOTS or 4) do
+        local ok, inv = pcall(C_Container.ContainerIDToInventoryID, bag)
+        if ok and type(inv) == "number" then learnWorn(inv, counts) end
+    end
+end
+
 -- One pass over the bags. A stack is new when the bags have not held it
 -- before, or when it grew -- AND the player owns more of that item than at
 -- the last pass. The second half keeps the bookkeeping quiet: a split makes a
@@ -135,6 +160,7 @@ function Marks.Scan()
     -- nothing and keeps the old snapshot: replacing it would make the next
     -- full scan mark everything the player owns.
     if next(counts) == nil then return end
+    scanWorn(counts)
 
     wipe(present)
     local judge = primed and now >= quietUntil

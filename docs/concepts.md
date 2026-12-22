@@ -121,6 +121,10 @@ These apply to every visible change, in every module.
   hand) is what gets the "C", is sorted last and sold;
   `Categories.IsJunk` (any grey, or marked) is the "Junk" shelf and the faded
   icon. No third copy.
+- **"New" means the player did not have it** (`Marks.lua`, the player's call
+  2026-12-22): loot, a purchase, a reward. What comes off the character --
+  gear or an equipped bag -- is learned by every scan and never marked
+  (F-131).
 - **Splitting a stack** keeps the stack that was clicked (bag, slot, GUID) and
   checks it again at "Okay": slots are pooled and move under an open popup.
 - **Slot colours:** quality ring for uncommon and better; profession bags
