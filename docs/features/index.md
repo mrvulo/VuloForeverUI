@@ -889,6 +889,9 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** du VuloBiom ausschaltest und neu lädst, **dann** ist die eigene
   Biom-Zeile mit ihren Einstellungen wieder da.
 
+- **Wenn** hier etwas an den Biomen geändert und committet wird, **dann** hat
+  VuloBiom dieselbe Änderung, ohne dass jemand daran denken muss.
+
 ### F-131 Was dir schon gehört, ist nicht neu
 - **Wenn** du ein angelegtes Teil ausziehst oder gegen eines aus der Tasche
   tauschst, auch gleich nach dem Einloggen und mehrmals hin und her, **dann**

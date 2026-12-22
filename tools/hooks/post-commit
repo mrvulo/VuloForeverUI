@@ -1,0 +1,31 @@
+#!/bin/sh
+# VuloBiom, our small addon with nothing but the biomes, carries copies of the
+# biome files. A commit here that changes them is carried over at once: copy,
+# run its checker, commit there. Nothing is pushed. Never fails the commit.
+root=$(git rev-parse --show-toplevel) || exit 0
+biom="$root/../VuloBiom"
+[ -f "$biom/tools/sync.py" ] || exit 0
+[ "$(git symbolic-ref --short -q HEAD)" = "master" ] || exit 0
+
+files="Modules/Minimap/BiomeData.lua Modules/Minimap/Biome.lua Modules/Minimap/BiomeBar.lua
+Modules/Minimap/Style.lua Media/Masks/iconring.tga Media/Masks/iconmask.tga Locales"
+# what is not committed here yet does not go out either
+git diff --quiet HEAD -- $files || { echo "VuloBiom: biome files with open changes here, not carried over"; exit 0; }
+subject=$(git log -1 --format=%s)
+
+# git hands a hook its own repository in the environment; the next calls are for the other one
+unset $(git rev-parse --local-env-vars)
+cd "$biom" || exit 0
+if python3 tools/sync.py --check >/dev/null 2>&1; then exit 0; fi
+if [ -n "$(git status --porcelain)" ]; then
+    echo "VuloBiom: has open changes of its own, not carried over. Later: python3 tools/sync.py"
+    exit 0
+fi
+if python3 tools/sync.py && node tools/check.js; then
+    git add Shared Media && git commit -q -m "$subject" && echo "VuloBiom: carried over, $(git log -1 --format=%h)"
+else
+    # its tree was clean before, so this only takes back the copies just written
+    git checkout -q -- Shared Media
+    echo "VuloBiom: NOT carried over (see above), left as it was"
+fi
+exit 0

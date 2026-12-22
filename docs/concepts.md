@@ -335,8 +335,9 @@ These apply to every visible change, in every module.
   hangs on the readout's frame, so it moves, scales and hides with it.
 - **VuloBiom** (F-132, `~/addons/VuloBiom`, the player's wish 2026-12-22): a
   small addon of its own with the biome line and the gear row. It carries
-  copies of `BiomeData.lua`, `Biome.lua` and `BiomeBar.lua`; after a change
-  to one of them run its `tools/sync.py`. Loaded beside us it shows the
+  copies of `BiomeData.lua`, `Biome.lua` and `BiomeBar.lua`; the
+  post-commit hook carries a change over and commits it there, and its
+  `tools/sync.py` complains about a new setting or a changed default. Loaded beside us it shows the
   biomes and our line stays off (`MM.BiomeElsewhere`).
 - **Readout lettering** (F-129): every readout of `Elements.lua` owns its
   font (`<key>Font`, "" = module font), outline (`<key>Outline`, "NONE" =

@@ -895,5 +895,17 @@ console.log('\n== taint traps ==');
     else { console.log('  see docs/concepts.md, "Engine rules that broke things before"'); hardFail = true; }
 }
 
+// ---- VuloBiom: the small addon that carries copies of the biome files ----------
+// A warning only: the post-commit hook carries a change over once it is committed.
+{
+    const sync = path.join(ROOT, '..', 'VuloBiom', 'tools', 'sync.py');
+    if (fs.existsSync(sync)) {
+        console.log('\n== VuloBiom copies ==');
+        const r = require('child_process').spawnSync('python3', [sync, '--check'], { encoding: 'utf8' });
+        console.log(r.status === 0 ? 'clean' : '  WARN ' + ((r.stdout || '') + (r.stderr || '')).trim()
+            + '\n  copied over by the next commit (tools/hooks/post-commit)');
+    }
+}
+
 console.log('\n' + (hardFail ? 'RESULT: FAIL' : 'RESULT: OK (warnings above, if any)'));
 process.exit(hardFail ? 1 : 0);
