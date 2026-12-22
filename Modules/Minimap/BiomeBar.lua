@@ -28,8 +28,9 @@ local Bar = {}
 MM.BiomeBar = Bar
 
 local GAP = 6
-local MASK = "Interface\\AddOns\\" .. ns.NAME .. "\\Media\\Masks\\csquare_mask.tga"
-local MARGIN = 10 / 108    -- the mask leaves 10 of its 128 px empty on every side
+local ART = "Interface\\AddOns\\" .. ns.NAME .. "\\Media\\Masks\\"
+local SHEET, RING_MIN, RING_MAX = 256, 12, 48     -- tools/gen_iconring.py
+local MASK_MARGIN = 2 / 60                        -- 2 of 64 px empty on every side
 local MAX = 10
 local EQUIP_WAIT = 60      -- a click may sit in the client's bind question
 
@@ -279,10 +280,29 @@ local function showTooltip(b)
     GameTooltip:Show()
 end
 
-local function grow(t, f, by)
-    t:ClearAllPoints()
-    t:SetPoint("TOPLEFT", f, "TOPLEFT", -by, by)
-    t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", by, -by)
+-- One ring per size in screen pixels lies on the sheet, in order. Shown one
+-- texel per pixel it is not scaled at all: the edge is as thick on the right as
+-- on the left and the corners are smooth. Beyond the largest that one grows.
+local ringCoords
+
+local function setRing(tex, side)
+    if not ringCoords then
+        ringCoords = {}
+        local x, y = 0, 0
+        for n = RING_MIN, RING_MAX do
+            if x + n + 2 > SHEET then x, y = 0, y + n + 1 end
+            ringCoords[n] = { (x + 1) / SHEET, (x + 1 + n) / SHEET, (y + 1) / SHEET, (y + 1 + n) / SHEET }
+            x = x + n + 2
+        end
+    end
+    local c = ringCoords[math.max(RING_MIN, math.min(RING_MAX, side))]
+    tex:SetTexCoord(c[1], c[2], c[3], c[4])
+end
+
+-- Placed by us to the pixel: the client's own rounding moved single edges.
+local function exact(tex)
+    if tex.SetSnapToPixelGrid then tex:SetSnapToPixelGrid(false) end
+    if tex.SetTexelSnappingBias then tex:SetTexelSnappingBias(0) end
 end
 
 local function button(i)
@@ -292,14 +312,14 @@ local function button(i)
     b.icon = b:CreateTexture(nil, "ARTWORK")
     b.icon:SetAllPoints()
     b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    -- Rounded, with a thin edge: the coloured shape lies behind the icon and
-    -- looks out by one pixel. The ring texture the bags use has a thickness of
-    -- its own and all but vanishes at this size.
-    b.rim = b:CreateTexture(nil, "BACKGROUND")
-    b.rim:SetTexture(MASK)
+    -- Rounded by a mask whose edge runs under the ring.
+    b.ring = b:CreateTexture(nil, "OVERLAY")
+    b.ring:SetTexture(ART .. "iconring.tga")
+    b.ring:SetAllPoints()
     b.mask = b:CreateMaskTexture()
-    b.mask:SetTexture(MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    b.mask:SetTexture(ART .. "iconmask.tga", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     b.icon:AddMaskTexture(b.mask)
+    exact(b.icon); exact(b.ring); exact(b.mask)
     b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
     b:GetHighlightTexture():AddMaskTexture(b.mask)
     b:RegisterForClicks("LeftButtonUp")
@@ -313,6 +333,9 @@ local function button(i)
 end
 
 -- Outside the map the row continues away from it, on the map it stays on it.
+-- shiftX, shiftY: the step onto whole screen pixels, see settlePixels.
+local shiftX, shiftY = 0, 0
+
 local function anchor(box)
     local d = db()
     local pos = d.biomePosition or "BOTTOM"
@@ -321,10 +344,50 @@ local function anchor(box)
     local side = pos:find("LEFT") and "LEFT" or pos:find("RIGHT") and "RIGHT" or ""
     row:ClearAllPoints()
     if above then
-        row:SetPoint("BOTTOM" .. side, box, "TOP" .. side, 0, GAP)
+        row:SetPoint("BOTTOM" .. side, box, "TOP" .. side, shiftX, GAP + shiftY)
     else
-        row:SetPoint("TOP" .. side, box, "BOTTOM" .. side, 0, -GAP)
+        row:SetPoint("TOP" .. side, box, "BOTTOM" .. side, shiftX, shiftY - GAP)
     end
+end
+
+-- The readout is as wide as its text and hangs centred, so the row under it
+-- begins somewhere inside a pixel. Measured and pushed onto the next whole one.
+local function settlePixels(box)
+    local px = ns:Pixel(row, 1)
+    local x, y = row:GetLeft(), row:GetBottom()
+    if not (x and y) or px <= 0 then return end
+    local dx = math.floor(x / px + 0.5) * px - x
+    local dy = math.floor(y / px + 0.5) * px - y
+    if math.abs(dx) < px * 0.02 and math.abs(dy) < px * 0.02 then return end
+    shiftX, shiftY = shiftX + dx, shiftY + dy
+    -- each push is under a pixel; what piled up over many texts goes again
+    shiftX, shiftY = math.fmod(shiftX, px), math.fmod(shiftY, px)
+    anchor(box)
+end
+
+-- Sizes and gaps in whole screen pixels. Again after a change of scale.
+local function layout()
+    local n = math.min(#entries, MAX)
+    if n == 0 or not row.box then return end
+    local px = ns:Pixel(row, 1)
+    local side = math.max(RING_MIN, math.floor((db().biomeGearSize or 20) / px + 0.5))
+    local gap = math.floor(GAP / px + 0.5)
+    anchor(row.box)
+    row:SetSize((n * side + (n - 1) * gap) * px, side * px)
+    for i = 1, n do
+        local b = buttons[i]
+        if b then
+            b:SetSize(side * px, side * px)
+            b:ClearAllPoints()
+            b:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", (i - 1) * (side + gap) * px, 0)
+            setRing(b.ring, side)
+            local out = (side - 1) * px * MASK_MARGIN - px / 2     -- the mask's edge half a pixel under the ring
+            b.mask:ClearAllPoints()
+            b.mask:SetPoint("TOPLEFT", b, "TOPLEFT", -out, out)
+            b.mask:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", out, -out)
+        end
+    end
+    settlePixels(row.box)
 end
 
 local function paint(box, force)
@@ -345,29 +408,16 @@ local function paint(box, force)
     if not row then
         row = CreateFrame("Frame", nil, box)
         row:EnableMouse(false)
-    end
-    local size = db().biomeGearSize or 20
-    if not same then
-        anchor(box)
-        row:SetSize(n * size + (n - 1) * GAP, size)
+        row.box = box
+        ns.PixelLayout(row, layout)
     end
     for i = 1, n do
         local b, e = button(i), entries[i]
         b.entry = e
         if not same then
-            -- only on a change: re-anchoring under the mouse makes the tooltip blink
-            b:SetSize(size, size)
-            b:ClearAllPoints()
-            b:SetPoint("LEFT", row, "LEFT", (i - 1) * (size + GAP), 0)
             b.icon:SetTexture(C_Item.GetItemIconByID(e.id))
             local c = EDGE[e.kind]
-            b.rim:SetVertexColor(c[1], c[2], c[3], 1)
-            ns.PixelLayout(b, function(f)
-                local px = ns:Pixel(f, 1)
-                local side = f:GetWidth()
-                grow(f.mask, f, side * MARGIN)
-                grow(f.rim, f, (side + 2 * px) * MARGIN + px)
-            end, "edges")
+            b.ring:SetVertexColor(c[1], c[2], c[3], 1)
         end
         local off = fighting and e.kind ~= "worn"
         b.icon:SetDesaturated(off)
@@ -382,6 +432,9 @@ local function paint(box, force)
         buttons[i]:Hide()
     end
     row:Show()
+    -- only on a change: re-anchoring under the mouse makes the tooltip blink.
+    -- Otherwise the text above may still have changed its width.
+    if same then settlePixels(box) else layout() end
 end
 
 -- ---------------------------------------------------------------------------

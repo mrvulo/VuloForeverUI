@@ -327,7 +327,11 @@ These apply to every visible change, in every module.
   family that allows one worn piece (runes, seals) the new one takes the
   slot of the old. Set
   bonuses are `SETS` in the data (pieces needed), one icon per set. The row
-  has rounded icons with a one-pixel edge (the player's call, 2026-12-22). It
+  has rounded icons with a thin edge, equally thick all round (the player's
+  call, 2026-12-22): sizes, gaps and the row's place are whole screen pixels,
+  and the ring comes unscaled from a sheet with one ring per size
+  (`tools/gen_iconring.py`). A mask or ring shrunk from 128 px and placed
+  between pixels gave 1 px on one side and 2 on the other. It
   hangs on the readout's frame, so it moves, scales and hides with it.
 - **VuloBiom** (F-132, `~/addons/VuloBiom`, the player's wish 2026-12-22): a
   small addon of its own with the biome line and the gear row. It carries

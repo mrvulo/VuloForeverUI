@@ -905,7 +905,8 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 ### F-130 Biom-Ausrüstung als Symbolreihe
 - Angenommen du trägst ein Teil, dessen Effekt hier wirkt (etwa Rune der
   Pflicht im Wald), **dann** steht unter der Biom-Zeile sein abgerundetes
-  Symbol mit dünnem (ein Pixel) grünem Rand, ohne dass du mit der Maus darüberfährst.
+  Symbol mit dünnem grünem Rand, auf allen vier Seiten gleich dick und mit
+  glatten Ecken, in jeder „Symbolgröße“, ohne dass du mit der Maus darüberfährst.
 - Angenommen ein solches Teil liegt in deinen Taschen und du kannst es tragen,
   **dann** steht sein Symbol dort mit goldenem Rand; der Tooltip nennt das
   Biom und das Teil, das es ersetzt.
