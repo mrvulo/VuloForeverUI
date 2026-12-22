@@ -1,10 +1,11 @@
 -- VuloForeverUI / Modules / Minimap / BiomeBar
 --
 -- A row of item icons at the biome readout: what works in the biome you stand
--- in, seen without hovering anything.
+-- in, and in an instance what is stronger against the creatures there, seen
+-- without hovering anything.
 --
 -- VuloBiom, the small addon with nothing but the biomes, carries a copy of this
--- file, Biome.lua and BiomeData.lua (its tools/sync.py): change them here, and
+-- file, Biome.lua and the two data files (its tools/sync.py): change them here, and
 -- keep them to ns, MM.mod.db, MM.Elements.Box and the helpers used below.
 --
 --   green edge   worn, and its effect works here (a set counts as one icon)
@@ -23,7 +24,6 @@ local L = ns.L
 
 local MM = ns.MM
 local Biome = MM.Biome
-local DATA = ns.BiomeData
 local Bar = {}
 MM.BiomeBar = Bar
 
@@ -40,8 +40,8 @@ local EDGE = {
     back = { 0.45, 0.75, 1.00 },
 }
 
--- Two-handers are left out on purpose: they take the off hand off as well, and
--- one click could not put both back. No biome item is one so far.
+-- A two-hander is offered only while the off hand is empty: it takes that one
+-- off as well, and one click could not put both back.
 local SLOTS = {
     INVTYPE_HEAD = { 1 }, INVTYPE_NECK = { 2 }, INVTYPE_SHOULDER = { 3 },
     INVTYPE_CHEST = { 5 }, INVTYPE_ROBE = { 5 }, INVTYPE_WAIST = { 6 },
@@ -49,6 +49,25 @@ local SLOTS = {
     INVTYPE_HAND = { 10 }, INVTYPE_FINGER = { 11, 12 }, INVTYPE_TRINKET = { 13, 14 },
     INVTYPE_CLOAK = { 15 }, INVTYPE_WEAPON = { 16 }, INVTYPE_WEAPONMAINHAND = { 16 },
 }
+local RANGED = { INVTYPE_RANGED = true, INVTYPE_RANGEDRIGHT = true, INVTYPE_THROWN = true, INVTYPE_RELIC = true }
+
+local OFFHAND = { INVTYPE_SHIELD = true, INVTYPE_HOLDABLE = true, INVTYPE_WEAPONOFFHAND = true }
+
+local function isTwoHander(id)
+    local _, _, _, loc = C_Item.GetItemInfoInstant(id)
+    return loc == "INVTYPE_2HWEAPON"
+end
+
+local function slotsFor(id)
+    local _, _, _, loc = C_Item.GetItemInfoInstant(id)
+    if loc == "INVTYPE_2HWEAPON" then return not GetInventoryItemID("player", 17) and { 16 } or nil end
+    if loc and OFFHAND[loc] then
+        local main = GetInventoryItemID("player", 16)
+        return not (main and isTwoHander(main)) and { 17 } or nil
+    end
+    if loc and RANGED[loc] then return C_PaperDollInfo.IsRangedSlotShown() and { 18 } or nil end
+    return loc and SLOTS[loc]
+end
 
 local row, buttons = nil, {}
 local entries = {}
@@ -147,7 +166,7 @@ local function targetSlot(slots, here, new)
     for _, inv in ipairs(slots) do
         local id = GetInventoryItemID("player", inv)
         if not (id and borrowed(inv, id)) then
-            local biomes = id and DATA.ITEMS[id]
+            local biomes = Biome.OfWorn(inv)
             local rank = not id and 0 or not biomes and 2 or Biome.IsHere(biomes, here) and 3 or 1
             local level = id and wornLevel(inv) or 0
             if not best or rank < bestRank or (rank == bestRank and level < bestLevel) then
@@ -163,7 +182,7 @@ local function idOf(link)
 end
 
 local function collect()
-    local here = Biome.Current()
+    local here = Biome.Here()
     local out, worn = {}, {}
     settle()
 
@@ -171,7 +190,7 @@ local function collect()
         local id = GetInventoryItemID("player", inv)
         if id then
             worn[id] = true
-            local biomes = DATA.ITEMS[id]
+            local biomes = Biome.OfWorn(inv)
             if biomes and Biome.IsHere(biomes, here) then
                 out[#out + 1] = { kind = "worn", id = id, inv = inv, biomes = biomes }
             end
@@ -179,8 +198,14 @@ local function collect()
     end
     for _, set in ipairs(Biome.Sets()) do
         if set.worn >= set.need and Biome.IsHere(set.biomes, here) then
-            out[#out + 1] = { kind = "worn", id = GetInventoryItemID("player", set.slot), inv = set.slot,
-                              biomes = set.biomes, set = set }
+            -- one icon per piece: the set goes onto the one its first piece has
+            local entry
+            for _, e in ipairs(out) do if e.inv == set.slot then entry = e end end
+            if not entry then
+                entry = { kind = "worn", id = GetInventoryItemID("player", set.slot), inv = set.slot }
+                out[#out + 1] = entry
+            end
+            entry.set = set
         end
     end
 
@@ -189,8 +214,10 @@ local function collect()
     -- a level-up only the item id still matches.
     local wanted = {}
     for inv, note in pairs(notes()) do
-        local biomes = DATA.ITEMS[note.on]
-        if GetInventoryItemID("player", inv) == note.on and not (biomes and Biome.IsHere(biomes, here)) then
+        local biomes = Biome.OfWorn(inv)
+        if GetInventoryItemID("player", inv) == note.on and not (biomes and Biome.IsHere(biomes, here))
+            -- a two-hander would take off what came into the off hand since
+            and not (inv == 16 and GetInventoryItemID("player", 17) and isTwoHander(idOf(note.was))) then
             wanted[#wanted + 1] = { inv = inv, link = note.was, id = idOf(note.was) }
         end
     end
@@ -201,20 +228,20 @@ local function collect()
         for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
             local id = C_Container.GetContainerItemID(bag, slot)
             if id then
-                local biomes = DATA.ITEMS[id]
+                local link = C_Item.IsEquippableItem(id) and C_Container.GetContainerItemLink(bag, slot)
+                local biomes = link and Biome.Of(id, link)
                 if biomes and id ~= parked and not worn[id] and not listed[id]
                     and Biome.IsHere(biomes, here) and usable(id) then
-                    local slots = SLOTS[select(4, C_Item.GetItemInfoInstant(id)) or ""]
+                    local slots = slotsFor(id)
                     local inv = slots and targetSlot(slots, here, id)
                     if inv then
                         listed[id] = true
                         out[#out + 1] = { kind = "bag", id = id, inv = inv, biomes = biomes, bag = bag, slot = slot,
-                                          link = C_Container.GetContainerItemLink(bag, slot) }
+                                          link = link }
                     end
                 end
                 for _, w in ipairs(wanted) do
                     if w.id == id and not w.exact then
-                        local link = C_Container.GetContainerItemLink(bag, slot)
                         w.exact = link == w.link
                         if w.exact or not w.bag then w.bag, w.slot, w.found = bag, slot, link end
                     end
@@ -261,10 +288,16 @@ local function showTooltip(b)
         GameTooltip:SetBagItem(e.bag, e.slot)
     end
     GameTooltip:AddLine(" ")
-    if e.set then
-        GameTooltip:AddLine(L["Set bonus works here: %s"]:format(Biome.Names(e.biomes)), 0.3, 1, 0.3, true)
-    elseif e.biomes then
-        GameTooltip:AddLine(L["Works here: %s"]:format(Biome.Names(e.biomes)), 0.3, 1, 0.3, true)
+    if e.kind ~= "back" then
+        local function says(keys, place, creature)
+            local places, kinds = Biome.Split(keys, Biome.Here())
+            if #places > 0 then GameTooltip:AddLine(place:format(Biome.Names(places)), 0.3, 1, 0.3, true) end
+            if #kinds > 0 then GameTooltip:AddLine(creature:format(Biome.Names(kinds)), 0.3, 1, 0.3, true) end
+        end
+        if e.biomes then says(e.biomes, L["Works here: %s"], L["Bonus against creatures here: %s"]) end
+        if e.set then
+            says(e.set.biomes, L["Set bonus works here: %s"], L["Set bonus against creatures here: %s"])
+        end
     else
         GameTooltip:AddLine(L["You wore this before."], 0.45, 0.75, 1, true)
     end
@@ -395,7 +428,7 @@ local function paint(box, force)
     local parts = {}
     for i = 1, n do
         local e = entries[i]
-        parts[i] = e.kind .. e.id .. ":" .. e.inv
+        parts[i] = e.kind .. e.id .. ":" .. e.inv .. (e.set and "s" or "")
     end
     local sig = table.concat(parts, " ")
     local same = sig == signature and not force
@@ -468,6 +501,13 @@ function Bar.Note(text)
 end
 
 function Bar.Enable(mod)
+    -- comes in bursts, so only while an item was seen without its data
+    mod:RegisterEvent("GET_ITEM_INFO_RECEIVED", function()
+        if Biome.waiting then
+            Biome.waiting = false
+            Bar.Queue()
+        end
+    end)
     fighting = InCombatLockdown()
     for _, event in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP",
                              "PLAYER_ENTERING_WORLD" }) do

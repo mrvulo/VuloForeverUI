@@ -7,7 +7,7 @@ biom="$root/../VuloBiom"
 [ -f "$biom/tools/sync.py" ] || exit 0
 [ "$(git symbolic-ref --short -q HEAD)" = "master" ] || exit 0
 
-files="Modules/Minimap/BiomeData.lua Modules/Minimap/Biome.lua Modules/Minimap/BiomeBar.lua
+files="Modules/Minimap/BiomeData.lua Modules/Minimap/CreatureData.lua Modules/Minimap/Biome.lua Modules/Minimap/BiomeBar.lua
 Modules/Minimap/Style.lua Media/Masks/iconring.tga Media/Masks/iconmask.tga Locales"
 # what is not committed here yet does not go out either
 git diff --quiet HEAD -- $files || { echo "VuloBiom: biome files with open changes here, not carried over"; exit 0; }

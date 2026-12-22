@@ -113,6 +113,7 @@ Modules\Minimap\StyleLooks.lua
 Modules\Minimap\StyleApply.lua
 Modules\Minimap\StyleOptions.lua
 Modules\Minimap\BiomeData.lua
+Modules\Minimap\CreatureData.lua
 Modules\Minimap\Biome.lua
 Modules\Minimap\BiomeBar.lua
 Modules\Minimap\Elements.lua

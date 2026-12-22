@@ -125,6 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
+| F-133 | Minimap: in Dungeons und Raids zeigen Symbolreihe und Tooltip der Biom-Zeile auch Ausrüstung mit Bonus gegen die Gegnerarten dort (Untote, Dämonen …) | Minimap | gebaut | – |
 | F-132 | Minimap: neben dem eigenen kleinen Addon VuloBiom zeigt immer VuloForeverUI die Biome, VuloBiom hält still | Minimap | gebaut | – |
 | F-131 | Taschen: ausgezogene Ausrüstung, abgelegte Taschen und aus der Bank Geholtes gelten nicht als neu | Taschen | gebaut | – |
 | F-130 | Minimap: Biom-Ausrüstung als Symbolreihe unter der Biom-Zeile (angelegt, in den Taschen, vorher getragen), Anlegen und Zurücktauschen per Klick; Set-Boni mit Biom | Minimap | gebaut | – |
@@ -881,6 +882,26 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-133 Ausrüstung gegen die Gegner im Dungeon
+- Angenommen du bist in Stratholme und trägst etwas mit Bonus gegen Untote
+  (etwa Siegel der Morgendämmerung), **dann** steht sein Symbol mit grünem
+  Rand unter der Biom-Zeile; liegt es in der Tasche, mit goldenem Rand, und
+  ein Klick legt es an.
+- **Wenn** du mit der Maus über das Symbol fährst, **dann** steht dort „Bonus
+  gegen Gegner hier: Untote“; der Tooltip der Biom-Zeile nennt „Gegner hier:
+  Untote, Humanoide“, die häufigste Art zuerst.
+- **Wenn** du die Instanz verlässt, **dann** verschwinden diese Symbole; hast
+  du dort etwas angelegt, steht dein voriges Teil mit blauem Rand da.
+- Das gilt auch für Angriffskraft oder Zauberschaden gegen eine Art als Wert
+  auf dem Teil und für Sets ab der nötigen Teilezahl.
+- In der offenen Welt gibt es nur Biome. Ein Zweihänder wird nur angeboten,
+  wenn die Schildhand leer ist, auch als blaues Symbol; Schilde und
+  Nebenhand-Teile nur ohne Zweihänder.
+- Ohne Gegnerdaten sind noch Archimonde's Fall und Manor Mistmantle: dort
+  gelten nur Biome.
+- **Wenn** du unter Minimap, Biom „Ausrüstung gegen die Gegner hier“
+  ausschaltest, **dann** zählen sofort nur noch Biome.
 
 ### F-132 VuloForeverUI geht vor VuloBiom
 - Angenommen VuloBiom und VuloForeverUI sind beide an, **dann** gibt es genau
