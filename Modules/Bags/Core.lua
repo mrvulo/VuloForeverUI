@@ -361,9 +361,14 @@ function mod:OnEnable()
     self:RegisterEvent("QUEST_ACCEPTED", function() Bags.Repaint() end)
 
     self:RegisterEvent("BANKFRAME_OPENED", function()
+        -- learn what lies in the bank before the first item comes out of it;
+        -- once more a moment later, should its content arrive after the event
+        Bags.Marks.Scan()
+        C_Timer.After(0.3, function() if mod.active then Bags.Marks.Scan() end end)
         if Bags.Bank and Bags.Bank.Serves() then Bags.Bank.Open() end
     end)
     self:RegisterEvent("BANKFRAME_CLOSED", function()
+        Bags.Marks.Scan()
         if Bags.Bank then Bags.Bank.VisitEnded() end
         if Bags.BankView then Bags.BankView.Release() end
     end)

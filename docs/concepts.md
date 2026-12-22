@@ -123,8 +123,8 @@ These apply to every visible change, in every module.
   icon. No third copy.
 - **"New" means the player did not have it** (`Marks.lua`, the player's call
   2026-12-22): loot, a purchase, a reward. What comes off the character --
-  gear or an equipped bag -- is learned by every scan and never marked
-  (F-131).
+  gear or an equipped bag -- is learned by every scan and never marked, and
+  so is what lies in the bank while the player stands at it (F-131).
 - **Splitting a stack** keeps the stack that was clicked (bag, slot, GUID) and
   checks it again at "Okay": slots are pooled and move under an open popup.
 - **Slot colours:** quality ring for uncommon and better; profession bags
@@ -327,6 +327,7 @@ These apply to every visible change, in every module.
   family that allows one worn piece (runes, seals) the new one takes the
   slot of the old. Set
   bonuses are `SETS` in the data (pieces needed), one icon per set. The row
+  has rounded icons with a one-pixel edge (the player's call, 2026-12-22). It
   hangs on the readout's frame, so it moves, scales and hides with it.
 - **Readout lettering** (F-129): every readout of `Elements.lua` owns its
   font (`<key>Font`, "" = module font), outline (`<key>Outline`, "NONE" =

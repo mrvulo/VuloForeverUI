@@ -125,7 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
-| F-131 | Taschen: ausgezogene Ausrüstung und abgelegte Taschen gelten nicht als neu | Taschen | gebaut | – |
+| F-131 | Taschen: ausgezogene Ausrüstung, abgelegte Taschen und aus der Bank Geholtes gelten nicht als neu | Taschen | gebaut | – |
 | F-130 | Minimap: Biom-Ausrüstung als Symbolreihe unter der Biom-Zeile (angelegt, in den Taschen, vorher getragen), Anlegen und Zurücktauschen per Klick; Set-Boni mit Biom | Minimap | gebaut | – |
 | F-120 | Upgrade-Pfeil richtet sich bei jeder Klasse nach der Spezialisierung | Taschen | gebaut | – |
 | F-119 | Sammel-Symbol, Funkeln und Schwimmer: ein anderes Addon, das Objekte markiert, hat Vortritt | Komfort | gebaut | – |
@@ -881,7 +881,7 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
 
-### F-131 Ausgezogene Ausrüstung ist nicht neu
+### F-131 Was dir schon gehört, ist nicht neu
 - **Wenn** du ein angelegtes Teil ausziehst oder gegen eines aus der Tasche
   tauschst, auch gleich nach dem Einloggen und mehrmals hin und her, **dann**
   bekommt es in der Tasche keinen hellblauen „Neu“-Rand und landet nicht im
@@ -889,12 +889,15 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** du etwas plünderst, kaufst oder als Questbelohnung bekommst,
   **dann** ist es weiter als neu markiert; auch ein zweites Exemplar von
   etwas, das du trägst.
+- **Wenn** du an der Bank etwas herausnimmst, einen ganzen Stapel, einen Teil
+  davon oder auf einen Stapel in der Tasche, **dann** ist es nicht als neu
+  markiert; was du nach dem Schließen der Bank plünderst, schon.
 - Der dunklere blaue Rand der Seltenheit „Selten“ bleibt, wo er hingehört.
 
 ### F-130 Biom-Ausrüstung als Symbolreihe
 - Angenommen du trägst ein Teil, dessen Effekt hier wirkt (etwa Rune der
-  Pflicht im Wald), **dann** steht unter der Biom-Zeile sein Symbol mit
-  grünem Rand, ohne dass du mit der Maus darüberfährst.
+  Pflicht im Wald), **dann** steht unter der Biom-Zeile sein abgerundetes
+  Symbol mit dünnem (ein Pixel) grünem Rand, ohne dass du mit der Maus darüberfährst.
 - Angenommen ein solches Teil liegt in deinen Taschen und du kannst es tragen,
   **dann** steht sein Symbol dort mit goldenem Rand; der Tooltip nennt das
   Biom und das Teil, das es ersetzt.

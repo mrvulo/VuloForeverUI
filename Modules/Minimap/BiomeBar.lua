@@ -24,6 +24,8 @@ local Bar = {}
 MM.BiomeBar = Bar
 
 local GAP = 6
+local MASK = "Interface\\AddOns\\VuloForeverUI\\Media\\Masks\\csquare_mask.tga"
+local MARGIN = 10 / 108    -- the mask leaves 10 of its 128 px empty on every side
 local MAX = 10
 local EQUIP_WAIT = 60      -- a click may sit in the client's bind question
 
@@ -273,6 +275,12 @@ local function showTooltip(b)
     GameTooltip:Show()
 end
 
+local function grow(t, f, by)
+    t:ClearAllPoints()
+    t:SetPoint("TOPLEFT", f, "TOPLEFT", -by, by)
+    t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", by, -by)
+end
+
 local function button(i)
     local b = buttons[i]
     if b then return b end
@@ -280,8 +288,16 @@ local function button(i)
     b.icon = b:CreateTexture(nil, "ARTWORK")
     b.icon:SetAllPoints()
     b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    b.edges = ns.MakeEdges(b, "OVERLAY")
+    -- Rounded, with a thin edge: the coloured shape lies behind the icon and
+    -- looks out by one pixel. The ring texture the bags use has a thickness of
+    -- its own and all but vanishes at this size.
+    b.rim = b:CreateTexture(nil, "BACKGROUND")
+    b.rim:SetTexture(MASK)
+    b.mask = b:CreateMaskTexture()
+    b.mask:SetTexture(MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    b.icon:AddMaskTexture(b.mask)
     b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    b:GetHighlightTexture():AddMaskTexture(b.mask)
     b:RegisterForClicks("LeftButtonUp")
     b:SetScript("OnClick", function(self) put(self.entry) end)
     b:SetScript("OnEnter", showTooltip)
@@ -341,7 +357,13 @@ local function paint(box, force)
             b:SetPoint("LEFT", row, "LEFT", (i - 1) * (size + GAP), 0)
             b.icon:SetTexture(C_Item.GetItemIconByID(e.id))
             local c = EDGE[e.kind]
-            ns.PixelLayout(b, function(f) ns.LayoutEdges(f.edges, f, 2, c[1], c[2], c[3], 1) end, "edges")
+            b.rim:SetVertexColor(c[1], c[2], c[3], 1)
+            ns.PixelLayout(b, function(f)
+                local px = ns:Pixel(f, 1)
+                local side = f:GetWidth()
+                grow(f.mask, f, side * MARGIN)
+                grow(f.rim, f, (side + 2 * px) * MARGIN + px)
+            end, "edges")
         end
         local off = fighting and e.kind ~= "worn"
         b.icon:SetDesaturated(off)

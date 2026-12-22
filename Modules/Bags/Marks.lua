@@ -18,6 +18,7 @@ Bags.Marks = Marks
 
 local known = {}       -- guid -> stack count at the last scan it was in (whole session)
 local totals = {}      -- itemID -> count at the last scan
+local bankTotals       -- the same for the bank, nil when the last scan could not see it
 local slotGuid = {}    -- [bag][slot] -> guid, from the last scan
 local fresh = {}       -- guid -> when it became new
 local primed = false   -- the first scan only fills `known`
@@ -109,7 +110,7 @@ local function learnWorn(inv, counts)
     local count = tonumber(C_Item.GetStackCount(wornLoc)) or 1
     counts[id] = (counts[id] or 0) + count
     local guid = readGuid(wornLoc)
-    if guid then known[guid] = math.max(known[guid] or 0, count) end
+    if guid then known[guid] = count end
 end
 
 local function scanWorn(counts)
@@ -118,6 +119,33 @@ local function scanWorn(counts)
         local ok, inv = pcall(C_Container.ContainerIDToInventoryID, bag)
         if ok and type(inv) == "number" then learnWorn(inv, counts) end
     end
+end
+
+-- The bank, while the player stands at it: what lies there is known, so taking
+-- it out is no news either. Asked of the client, as Context.lua does. nil away
+-- from the bank.
+local PIT = Enum.PlayerInteractionType or {}
+
+local function scanBank()
+    local ask, open = C_PlayerInteractionManager.IsInteractingWithNpcOfType, false
+    for _, t in ipairs({ PIT.Banker or false, PIT.CharacterBanker or false }) do
+        if t and ask(t) then open = true end
+    end
+    if not open then return nil end
+    local held = {}
+    for _, bag in ipairs(Bags.BankBags()) do
+        for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
+            local id = C_Container.GetContainerItemID(bag, slot)
+            local loc = type(id) == "number" and ns.BagSlotLocation(bag, slot)
+            if loc and C_Item.DoesItemExist(loc) then
+                local count = tonumber(C_Item.GetStackCount(loc)) or 1
+                held[id] = (held[id] or 0) + count
+                local guid = readGuid(loc)
+                if guid then known[guid] = count end
+            end
+        end
+    end
+    return held
 end
 
 -- One pass over the bags. A stack is new when the bags have not held it
@@ -162,13 +190,24 @@ function Marks.Scan()
     if next(counts) == nil then return end
     scanWorn(counts)
 
+    -- Part of a bank stack comes out as a stack of its own or tops up one in
+    -- the bags: only the sum over both tells it from loot. Compared only
+    -- between two passes that both saw the bank.
+    local held = scanBank()
+    local both = held and bankTotals
+    local function grew(id)
+        local have, before = counts[id], totals[id] or 0
+        if both then have, before = have + (held[id] or 0), before + (bankTotals[id] or 0) end
+        return have > before
+    end
+
     wipe(present)
     local judge = primed and now >= quietUntil
     for i = 1, n do
         local guid, id, count = stackGuid[i], stackId[i], stackCount[i]
         if judge then
             local before = known[guid]
-            if (before == nil or count > before) and counts[id] > (totals[id] or 0) then
+            if (before == nil or count > before) and grew(id) then
                 fresh[guid] = now
             end
         end
@@ -185,6 +224,7 @@ function Marks.Scan()
     for id in pairs(unread) do counts[id] = totals[id] end
     spareCounts, spareSlots = totals, slotGuid
     totals, slotGuid = counts, slots
+    bankTotals = held
     -- An empty scan primes nothing: at a fresh login the addon loads before
     -- the client has filled the bags, and a snapshot of nothing made every
     -- item the player owns "just picked up" at the first bag update.
