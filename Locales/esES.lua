@@ -982,6 +982,7 @@ local T = {
     ["Takes the place of %s"] = "Sustituye a %s",
     ["Not possible in a fight."] = "No es posible en combate.",
     ["Click to put it on."] = "Haz clic para equiparlo.",
+    ["|cffffd100VuloBiom shows the biomes now. Its settings are under /vulobiom; the ones here apply again once it is switched off.|r"] = "|cffffd100VuloBiom muestra ahora los biomas. Sus ajustes están en /vulobiom; los de aquí vuelven a valer cuando se desactive.|r",
     ["Colour each biome"] = "Colorear cada bioma",
     ["Each biome in its own colour: green forest, blue snow, sandy desert, gold cities."] = "Cada bioma con su propio color: bosque verde, nieve azul, desierto arena, ciudades doradas.",
     ["Shadow distance"] = "Distancia de la sombra",

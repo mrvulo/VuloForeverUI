@@ -3,6 +3,10 @@
 -- A row of item icons at the biome readout: what works in the biome you stand
 -- in, seen without hovering anything.
 --
+-- VuloBiom, the small addon with nothing but the biomes, carries a copy of this
+-- file, Biome.lua and BiomeData.lua (its tools/sync.py): change them here, and
+-- keep them to ns, MM.mod.db, MM.Elements.Box and the helpers used below.
+--
 --   green edge   worn, and its effect works here (a set counts as one icon)
 --   gold edge    in the bags and would work here; a click puts it on
 --   blue edge    what a click took off, once the piece it made room for no
@@ -12,7 +16,7 @@
 -- not the same as the better item, and only the player knows which one is.
 --
 -- Equipping is refused in a fight, so the icons go grey for its length. What
--- came off is kept per character (VuloForeverUICharDB.biomeBack, slot ->
+-- came off is kept per character (<addon>CharDB.biomeBack, slot ->
 -- { was = link, on = item id }), so a /reload loses nothing.
 local _, ns = ...
 local L = ns.L
@@ -24,7 +28,7 @@ local Bar = {}
 MM.BiomeBar = Bar
 
 local GAP = 6
-local MASK = "Interface\\AddOns\\VuloForeverUI\\Media\\Masks\\csquare_mask.tga"
+local MASK = "Interface\\AddOns\\" .. ns.NAME .. "\\Media\\Masks\\csquare_mask.tga"
 local MARGIN = 10 / 108    -- the mask leaves 10 of its 128 px empty on every side
 local MAX = 10
 local EQUIP_WAIT = 60      -- a click may sit in the client's bind question
@@ -55,7 +59,7 @@ local lastText, signature
 local function db() return MM.mod.db end
 
 local function notes()
-    local c = _G.VuloForeverUICharDB
+    local c = _G[ns.NAME .. "CharDB"]
     if type(c) ~= "table" then return {} end
     if type(c.biomeBack) ~= "table" then c.biomeBack = {} end
     return c.biomeBack

@@ -130,7 +130,14 @@ local OWN_TEXT = {
     modern   = { coords = true, zone = true, clock = true, fps = true, diff = true, biome = true },
 }
 
+-- VuloBiom, our small addon with nothing but the biomes, takes over where it
+-- is loaded: two lines saying the same would lie on top of each other.
+function MM.BiomeElsewhere()
+    return C_AddOns.IsAddOnLoaded("VuloBiom") and true or false
+end
+
 function MM.Allows(key)
+    if key == "biome" and MM.BiomeElsewhere() then return false end
     return (OWN_TEXT[mod.db.style] or OWN_TEXT.standard)[key] and true or false
 end
 

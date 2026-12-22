@@ -125,6 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
+| F-132 | Minimap: ist das eigene kleine Addon VuloBiom geladen, zeigt es die Biome und die Biom-Zeile hier bleibt aus | Minimap | gebaut | – |
 | F-131 | Taschen: ausgezogene Ausrüstung, abgelegte Taschen und aus der Bank Geholtes gelten nicht als neu | Taschen | gebaut | – |
 | F-130 | Minimap: Biom-Ausrüstung als Symbolreihe unter der Biom-Zeile (angelegt, in den Taschen, vorher getragen), Anlegen und Zurücktauschen per Klick; Set-Boni mit Biom | Minimap | gebaut | – |
 | F-120 | Upgrade-Pfeil richtet sich bei jeder Klasse nach der Spezialisierung | Taschen | gebaut | – |
@@ -880,6 +881,13 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-132 VuloBiom übernimmt die Biome
+- Angenommen VuloBiom und VuloForeverUI sind beide an, **dann** gibt es genau
+  eine Biom-Zeile und eine Symbolreihe, die von VuloBiom; unter Minimap, Biom
+  steht hier ein Hinweis auf `/vulobiom`.
+- **Wenn** du VuloBiom ausschaltest und neu lädst, **dann** ist die eigene
+  Biom-Zeile mit ihren Einstellungen wieder da.
 
 ### F-131 Was dir schon gehört, ist nicht neu
 - **Wenn** du ein angelegtes Teil ausziehst oder gegen eines aus der Tasche
