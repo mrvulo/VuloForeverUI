@@ -1,13 +1,14 @@
-## 0.34.0
+## 0.34.1
 
-**New**
+**Changed**
 
-- **Minimap** — your biome gear as icons under the biome line, no hovering
-  needed. Green edge: you wear it and it works here. Gold edge: it is in your
-  bags and would work here; a click puts it on. Blue edge: what you wore
-  before, offered once the biome piece no longer works; a click puts it back.
-  Nothing is swapped without your click, and nothing in a fight. "Show biome
-  gear as icons" and "Icon size" are under Minimap → Biome.
-- **Minimap** — set bonuses that name a biome count too: Rotmender's Raiment,
-  Krol'dok Battlegear and Violet Sorcerer's Vestments show in the icons and
-  in the tooltip of the biome line.
+- **Minimap** — the biome gear icons are rounded, with a thin edge that is
+  equally thick on all four sides at every icon size.
+- **Minimap** — the biome line is also available as a small addon of its own,
+  VuloBiom. You only need one of them; with both installed VuloBiom shows the
+  biomes and the line here stays off, so nothing appears twice.
+
+**Fixed**
+
+- **Bags** — gear you take off, bags you unequip and items you take out of the
+  bank are no longer marked as new. Loot, purchases and rewards still are.
