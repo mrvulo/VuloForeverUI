@@ -125,7 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
-| F-132 | Minimap: ist das eigene kleine Addon VuloBiom geladen, zeigt es die Biome und die Biom-Zeile hier bleibt aus | Minimap | gebaut | – |
+| F-132 | Minimap: neben dem eigenen kleinen Addon VuloBiom zeigt immer VuloForeverUI die Biome, VuloBiom hält still | Minimap | gebaut | – |
 | F-131 | Taschen: ausgezogene Ausrüstung, abgelegte Taschen und aus der Bank Geholtes gelten nicht als neu | Taschen | gebaut | – |
 | F-130 | Minimap: Biom-Ausrüstung als Symbolreihe unter der Biom-Zeile (angelegt, in den Taschen, vorher getragen), Anlegen und Zurücktauschen per Klick; Set-Boni mit Biom | Minimap | gebaut | – |
 | F-120 | Upgrade-Pfeil richtet sich bei jeder Klasse nach der Spezialisierung | Taschen | gebaut | – |
@@ -882,13 +882,14 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
 
-### F-132 VuloBiom übernimmt die Biome
+### F-132 VuloForeverUI geht vor VuloBiom
 - Angenommen VuloBiom und VuloForeverUI sind beide an, **dann** gibt es genau
-  eine Biom-Zeile und eine Symbolreihe, die von VuloBiom; unter Minimap, Biom
-  steht hier ein Hinweis auf `/vulobiom`.
-- **Wenn** du VuloBiom ausschaltest und neu lädst, **dann** ist die eigene
-  Biom-Zeile mit ihren Einstellungen wieder da.
-
+  eine Biom-Zeile und eine Symbolreihe, die von VuloForeverUI mit den
+  Einstellungen unter Minimap, Biom; ist sie dort versteckt, bleibt sie es.
+- **Wenn** du dann `/vulobiom` eingibst, **dann** sagt der Chat, dass
+  VuloForeverUI die Biome zeigt und wo die Einstellungen stehen.
+- **Wenn** du VuloForeverUI ausschaltest und neu lädst, **dann** zeigt VuloBiom
+  die Biome.
 - **Wenn** hier etwas an den Biomen geändert und committet wird, **dann** hat
   VuloBiom dieselbe Änderung, ohne dass jemand daran denken muss.
 

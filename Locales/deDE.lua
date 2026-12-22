@@ -982,7 +982,6 @@ ns:RegisterLocale("deDE", {
     ["Takes the place of %s"] = "Ersetzt %s",
     ["Not possible in a fight."] = "Im Kampf nicht möglich.",
     ["Click to put it on."] = "Klicken zum Anlegen.",
-    ["|cffffd100VuloBiom shows the biomes now. Its settings are under /vulobiom; the ones here apply again once it is switched off.|r"] = "|cffffd100VuloBiom zeigt jetzt die Biome. Seine Einstellungen stehen unter /vulobiom; die hier gelten wieder, sobald es ausgeschaltet ist.|r",
     ["Colour each biome"] = "Jedes Biom einfärben",
     ["Each biome in its own colour: green forest, blue snow, sandy desert, gold cities."] = "Jedes Biom in eigener Farbe: grüner Wald, blauer Schnee, sandige Wüste, goldene Städte.",
     ["Shadow distance"] = "Schattenabstand",

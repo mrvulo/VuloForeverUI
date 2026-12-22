@@ -565,8 +565,6 @@ function Elements.Options(set, positions)
               disabled = function() return d.biomeMode == "none" or not d.biomeGear end,
               get = function() return d.biomeGearSize end, set = set("biomeGearSize") },
             { type = "desc", text = L["|cffaaaaaaThe biomes you stand in, from the zone and the subzone. Hover over the line for your gear whose effects name a biome; green works right here.|r"] },
-            -- last: a nil in the middle would end the list there
-            MM.BiomeElsewhere() and { type = "desc", text = L["|cffffd100VuloBiom shows the biomes now. Its settings are under /vulobiom; the ones here apply again once it is switched off.|r"] } or nil,
         }),
     }
 end

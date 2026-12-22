@@ -982,7 +982,6 @@ ns:RegisterLocale("ruRU", {
     ["Takes the place of %s"] = "Заменит %s",
     ["Not possible in a fight."] = "Невозможно в бою.",
     ["Click to put it on."] = "Щёлкните, чтобы надеть.",
-    ["|cffffd100VuloBiom shows the biomes now. Its settings are under /vulobiom; the ones here apply again once it is switched off.|r"] = "|cffffd100Биомы теперь показывает VuloBiom. Его настройки: /vulobiom; здешние снова действуют, когда он выключен.|r",
     ["Colour each biome"] = "Окрашивать каждый биом",
     ["Each biome in its own colour: green forest, blue snow, sandy desert, gold cities."] = "Каждый биом своим цветом: зелёный лес, голубой снег, песочная пустыня, золотые города.",
     ["Shadow distance"] = "Смещение тени",

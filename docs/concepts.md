@@ -337,8 +337,9 @@ These apply to every visible change, in every module.
   small addon of its own with the biome line and the gear row. It carries
   copies of `BiomeData.lua`, `Biome.lua` and `BiomeBar.lua`; the
   post-commit hook carries a change over and commits it there, and its
-  `tools/sync.py` complains about a new setting or a changed default. Loaded beside us it shows the
-  biomes and our line stays off (`MM.BiomeElsewhere`).
+  `tools/sync.py` complains about a new setting or a changed default. Loaded beside us it does
+  nothing at all, whatever our settings say (the player's call, 2026-12-22);
+  only 0.34.1 still stepped aside for it (`MM.BiomeElsewhere`, gone since).
 - **Readout lettering** (F-129): every readout of `Elements.lua` owns its
   font (`<key>Font`, "" = module font), outline (`<key>Outline`, "NONE" =
   plain) and shadow (`<key>Shadow`), offered by the shared `textRows`, so all
