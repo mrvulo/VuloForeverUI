@@ -762,6 +762,7 @@ ns:RegisterLocale("ptBR", {
     ["Rename"] = "Renomear",
     ["Deposit filters"] = "Filtros de depósito",
     ["Right-click for name and deposit filters."] = "Clique com o botão direito para nome e filtros de depósito.",
+    ["Not logged in yet, gold unknown:"] = "Ainda não conectados, ouro desconhecido:",
     ["This session"] = "Esta sessão",
     ["Pinned"] = "Fixados",
     ["Recent"] = "Recentes",

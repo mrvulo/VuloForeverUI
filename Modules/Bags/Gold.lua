@@ -25,15 +25,71 @@ local function global()
     return t
 end
 
+-- The whole name is the key: names are unique across realms, first names are
+-- not even unique on one account. The realm is only a field of the entry.
 local function me()
-    local name = UnitName("player")
-    if type(name) ~= "string" then return nil end
-    return name .. " - " .. ns.RealmName()
+    return ns.PlayerFullName()
 end
 
 -- The list and this character's name in it.
 function Gold.Store()
     return global(), me()
+end
+
+-- How a character is written in the tooltips: "First Surname - Realm", the name
+-- in the colour of its class, a gold mark before the one logged in. An entry
+-- from an older build has the realm in its key and no class. The realm
+-- is the exact one, only without the "CAMWOW" they all start with:
+-- "EU5 Realm 6 PvP".
+function Gold.Label(name, entry, own)
+    entry = type(entry) == "table" and entry or nil
+    local realm = entry and entry.realm
+    if type(realm) ~= "string" then
+        local first, old = name:match("^(.-) %- (.+)$")
+        if first then name, realm = first, old end
+    end
+    name = ns.ClassColored(name, entry and entry.class)
+    if type(realm) == "string" and realm ~= "" then
+        name = name .. "|cff999999 - " .. (realm:match("^CAMWOW (.+)$") or realm) .. "|r"
+    end
+    return own and ("|cffffd100»|r " .. name) or name
+end
+
+-- The account's characters that are not in the list yet, by name. Their gold is
+-- unknown until they log in once, and the list says so instead of leaving them
+-- out. Without a surname a name is not a whole one and names nobody.
+local MAX_MISSING = 8
+
+local function addMissing(lines, t, key)
+    local missing = {}
+    for name in pairs(ns.AccountCharacters()) do
+        if not t[name] and name ~= key and name:find(" ", 1, true) then
+            missing[#missing + 1] = name
+        end
+    end
+    if #missing == 0 then return end
+    table.sort(missing)
+    lines[#lines + 1] = " "
+    lines[#lines + 1] = { L["Not logged in yet, gold unknown:"], 0.6, 0.6, 0.6 }
+    for i = 1, math.min(#missing, MAX_MISSING) do
+        lines[#lines + 1] = { missing[i], 0.6, 0.6, 0.6 }
+    end
+    if #missing > MAX_MISSING then
+        lines[#lines + 1] = { L["... and %d more"]:format(#missing - MAX_MISSING), 0.6, 0.6, 0.6 }
+    end
+end
+
+-- Older builds wrote "First - Realm", one entry for every character with that
+-- first name. It goes when one of them gets an entry of its own.
+local function dropOld(t, key)
+    local first = key:match("^(%S+)%s")
+    if not first then return end
+    local prefix = first .. " - "
+    for name in pairs(t) do
+        if name == first or (type(name) == "string" and name:sub(1, #prefix) == prefix) then
+            t[name] = nil
+        end
+    end
 end
 
 -- This character's own entry, made when it is not there yet. The currencies
@@ -42,7 +98,15 @@ function Gold.Entry()
     local t, key = global(), me()
     if not (t and key) then return nil end
     local entry = t[key]
-    if type(entry) ~= "table" then entry = {}; t[key] = entry end
+    if type(entry) ~= "table" then
+        dropOld(t, key)
+        entry = {}
+        t[key] = entry
+    end
+    local realm = ns.RealmName()
+    if realm ~= "" then entry.realm = realm end
+    local _, class = UnitClass("player")
+    if type(class) == "string" and ns.CanRead(class) then entry.class = class end
     return entry
 end
 
@@ -109,16 +173,17 @@ function Gold.Lines()
         local list = {}
         for name, entry in pairs(t) do
             if type(entry) == "table" and type(entry.money) == "number" then
-                list[#list + 1] = { name = name, money = entry.money }
+                list[#list + 1] = { name = name, label = Gold.Label(name, entry, name == key), money = entry.money }
                 total = total + entry.money
             end
         end
-        table.sort(list, function(a, b) return a.money > b.money end)
+        table.sort(list, function(a, b)
+            if a.money ~= b.money then return a.money > b.money end
+            return a.name < b.name
+        end)
         chars = #list
         for _, row in ipairs(list) do
-            local label = row.name
-            if label == key then label = "|cffffd100" .. label .. "|r" end
-            lines[#lines + 1] = { label, right = Gold.Text(row.money) }
+            lines[#lines + 1] = { row.label, right = Gold.Text(row.money) }
         end
     end
     if chars > 1 then
@@ -128,6 +193,7 @@ function Gold.Lines()
     if change then
         lines[#lines + 1] = { L["This session"], right = change }
     end
+    if t then addMissing(lines, t, key) end
     return lines
 end
 

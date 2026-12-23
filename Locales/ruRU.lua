@@ -767,6 +767,7 @@ ns:RegisterLocale("ruRU", {
     ["Rename"] = "Переименовать",
     ["Deposit filters"] = "Фильтры вклада",
     ["Right-click for name and deposit filters."] = "Щелкните правой кнопкой для названия и фильтров вклада.",
+    ["Not logged in yet, gold unknown:"] = "Ещё не входили, золото неизвестно:",
     ["This session"] = "В этом сеансе",
     ["Pinned"] = "Закрепленные",
     ["Recent"] = "Недавние",

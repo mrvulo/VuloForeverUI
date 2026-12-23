@@ -443,17 +443,87 @@ function ns:ApplyDefaults(target, defaults)
 end
 
 
--- The realm this character is on. The Forever client has started answering
--- GetRealmName() with "" for the whole session, which split every
--- account-wide list keyed by realm into a second, nameless copy of each
--- character. The last real name is kept account-wide and stands in while
--- the client says nothing. "" only when no name was ever seen.
+-- This character's whole name, "First Surname". UnitName answers in two values,
+-- and the first alone is no key: several characters of one account share it.
+-- nil while the client still answers with its placeholder.
+function ns.PlayerFullName()
+    local name, surname = UnitName("player")
+    if not ns.CanRead(name) or type(name) ~= "string" or name == ""
+        or name == _G.UNKNOWNOBJECT then return nil end
+    if not ns.CanRead(surname) or type(surname) ~= "string" or surname == "" then return name end
+    local c = Constants and Constants.CharacterNameSeparatorConsts
+    return name .. (c and c.CHARACTERNAME_SURNAME_SEPARATOR or " ") .. surname
+end
+
+-- The client knows every character of the account, logged in with the suite or
+-- not: the mail field's own autocomplete offers them. Its answers are prefix
+-- matches, so it is asked once per first letter. Returns full name -> whether
+-- it is on this realm. Asked once per session; an empty answer is asked again.
+local LETTERS = {
+    "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m",
+    "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z",
+    "ä", "ö", "ü", "å", "æ", "ø", "é", "è", "á", "à", "í", "ó", "ú", "ñ", "ç",
+}
+local accountCharacters
+
+function ns.AccountCharacters()
+    if accountCharacters then return accountCharacters end
+    local found = {}
+    local ac = _G.C_AutoComplete
+    local flag = Enum.AutoCompleteEntryFlag and Enum.AutoCompleteEntryFlag.AccountCharacter
+    local prio = Enum.AutoCompletePriority
+    if not (ac and ac.GetAutoCompleteResults and flag and prio) then return found end
+    for _, letter in ipairs(LETTERS) do
+        local ok, results = pcall(ac.GetAutoCompleteResults, letter, 50, 1, true, flag, 0)
+        if ok and type(results) == "table" then
+            for _, res in ipairs(results) do
+                local name, same = res.name, res.priority == prio.AccountCharacterSameRealm
+                if (same or res.priority == prio.AccountCharacter)
+                    and type(name) == "string" and name ~= "" and name ~= _G.UNKNOWNOBJECT then
+                    -- "First Surname-Realm" loses the realm, "First-Surname" the hyphen
+                    if name:find(" ", 1, true) then
+                        name = name:match("^[^-]+")
+                    else
+                        name = name:gsub("-", " ", 1)
+                    end
+                    found[name] = found[name] or same
+                end
+            end
+        end
+    end
+    if next(found) then accountCharacters = found end
+    return found
+end
+
+-- The names of realms the client gives no name for, by the realm number in the
+-- player's GUID (2026-12-23).
+local REALM_NAMES = {
+    [6939] = "CAMWOW EU4 Realm 5 PvE",
+    [6948] = "CAMWOW EU5 Realm 6 PvP",
+}
+
+local function realmID()
+    local guid = UnitGUID("player")
+    if not ns.CanRead(guid) or type(guid) ~= "string" then return nil end
+    return tonumber(guid:match("^Player%-(%d+)%-"))
+end
+
+-- The realm this character is on. The Forever client answers GetRealmName()
+-- with "" for whole sessions, so a real name is kept account-wide -- PER REALM
+-- NUMBER: one name for all of them put a character of the PvP realm on the PvE
+-- one. "" when nothing is known; never the name of another realm.
 function ns.RealmName()
     local g = ns.db and ns.db.global
+    local id = realmID()
+    local known = g and type(g.realms) == "table" and g.realms or nil
     local r = GetRealmName()
-    if type(r) == "string" and r ~= "" and ns.CanRead(r) then
-        if g then g.realm = r end
+    if ns.CanRead(r) and type(r) == "string" and r ~= "" then
+        if g and id then
+            if not known then known = {}; g.realms = known end
+            known[id] = r
+        end
         return r
     end
-    return (g and type(g.realm) == "string") and g.realm or ""
+    if not id then return "" end
+    return known and known[id] or REALM_NAMES[id] or ""
 end

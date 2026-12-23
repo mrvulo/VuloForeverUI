@@ -104,14 +104,15 @@ function Currency.Tooltip(id)
     if not info then return nil end
     local all, me = Bags.Gold.Store()
     local own = amount(info) or 0
-    local list, total = { { name = me or UnitName("player"), amount = own, own = true } }, own
+    local name = me or UnitName("player")
+    local list, total = { { name = name, label = Bags.Gold.Label(name, me and all and all[me], true), amount = own } }, own
     -- one purse for the whole account: every character would say the same
     if not info.isAccountWide then
-        for name, entry in pairs(all or {}) do
-            local n = name ~= me and type(entry) == "table"
+        for other, entry in pairs(all or {}) do
+            local n = other ~= me and type(entry) == "table"
                 and type(entry.currencies) == "table" and entry.currencies[id]
             if type(n) == "number" and n > 0 then
-                list[#list + 1] = { name = name, amount = n }
+                list[#list + 1] = { name = other, label = Bags.Gold.Label(other, entry), amount = n }
                 total = total + n
             end
         end
@@ -122,8 +123,7 @@ function Currency.Tooltip(id)
     end)
     local lines = {}
     for _, row in ipairs(list) do
-        local label = row.own and ("|cffffd100" .. row.name .. "|r") or row.name
-        lines[#lines + 1] = { label, right = number(row.amount) }
+        lines[#lines + 1] = { row.label, right = number(row.amount) }
     end
     if #list > 1 then lines[#lines + 1] = { L["Total"], right = number(total) } end
     return info.name, lines

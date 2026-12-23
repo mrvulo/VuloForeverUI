@@ -114,40 +114,16 @@ local function recordMe()
     r[realm] = type(r[realm]) == "table" and r[realm] or {}
     -- a placeholder written by an earlier build goes again
     if _G.UNKNOWNOBJECT then r[realm][_G.UNKNOWNOBJECT] = nil end
-    local name = UnitName("player")
+    local name = ns.PlayerFullName()
     if not realName(name) then return end
-    local _, classFile = UnitClass("player")
-    r[realm][name] = { class = classFile, faction = UnitFactionGroup("player") }
-end
-
--- The client knows every character of the account, logged in with the suite or
--- not: the mail field's own autocomplete offers them. Its answers are prefix
--- matches, so it is asked once per first letter; the priority marks the ones on
--- this realm, and those are the only ones mail reaches.
-local LETTERS = {
-    "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m",
-    "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z",
-    "ä", "ö", "ü", "å", "æ", "ø", "é", "è", "á", "à", "í", "ó", "ú", "ñ", "ç",
-}
-
-local function accountCharacters()
-    local found = {}
-    local ac = _G.C_AutoComplete
-    local flag = Enum.AutoCompleteEntryFlag and Enum.AutoCompleteEntryFlag.AccountCharacter
-    local sameRealm = Enum.AutoCompletePriority and Enum.AutoCompletePriority.AccountCharacterSameRealm
-    if not (ac and ac.GetAutoCompleteResults and flag and sameRealm) then return found end
-    for _, letter in ipairs(LETTERS) do
-        local ok, results = pcall(ac.GetAutoCompleteResults, letter, 50, 1, true, flag, 0)
-        if ok and type(results) == "table" then
-            for _, res in ipairs(results) do
-                local name = res.name
-                if res.priority == sameRealm and realName(name) then
-                    found[(name:match("^[^-]+"))] = true
-                end
-            end
+    -- older builds kept first names only, and those reach nobody
+    if name:find(" ", 1, true) then
+        for known in pairs(r[realm]) do
+            if type(known) == "string" and not known:find(" ", 1, true) then r[realm][known] = nil end
         end
     end
-    return found
+    local _, classFile = UnitClass("player")
+    r[realm][name] = { class = classFile, faction = UnitFactionGroup("player") }
 end
 
 -- The other characters mail from this one can reach, sorted by name: the
@@ -156,11 +132,15 @@ end
 local function myCharacters()
     local here = roster()[realmName()]
     if type(here) ~= "table" then here = {} end
-    local names = accountCharacters()
+    local names = {}
+    -- mail reaches the characters on this realm only
+    for name, sameRealm in pairs(ns.AccountCharacters()) do
+        if sameRealm then names[name] = true end
+    end
     for name in pairs(here) do names[name] = true end
 
     local out = {}
-    local me = UnitName("player")
+    local me = ns.PlayerFullName()
     local faction = UnitFactionGroup("player")
     for name in pairs(names) do
         local info = type(here[name]) == "table" and here[name] or nil
@@ -202,13 +182,6 @@ local function fill(name)
     box:SetCursorPosition(#name)
 end
 
-local function classColored(name, classFile)
-    local c = ns.ClassColor and ns.ClassColor(classFile)
-    if not c then return name end
-    local function hex(v) return math.floor((v or 1) * 255 + 0.5) end
-    return string.format("|cff%02x%02x%02x%s|r", hex(c.r), hex(c.g), hex(c.b), name)
-end
-
 local function typedName()
     local box = _G.SendMailNameEditBox
     local text = box and box:GetText()
@@ -228,7 +201,7 @@ local function generate(_, root)
         for _, e in ipairs(names) do
             local name = type(e) == "table" and e.name or e
             shown[name:lower()] = true
-            local text = (color and type(e) == "table") and classColored(name, e.class) or name
+            local text = (color and type(e) == "table") and ns.ClassColored(name, e.class) or name
             root:CreateButton(text, function() fill(name) end)
         end
     end

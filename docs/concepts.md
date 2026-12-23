@@ -82,6 +82,7 @@ These apply to every visible change, in every module.
 | A client CVar belongs to the account or to the character, our profiles to a class. The player's own value is kept with `ns.HeldCVars` (it asks the client which of the two and stores it there), never in the profile. | Gathering icon, fishing, nameplates: the next character kept OUR values as the player's, 2026-12-18. | — |
 | `GetActionInfo` on a macro that shows a spell returns the SPELL's id (third return `"spell"`), not the macro's number. Use `ns.ActionContent(slot)`; the macro's name is `C_ActionBar.GetActionText(slot)`. | Bar setups saved such macros as empty and cleared the button on load, 2026-12-18. | — |
 | A position set to `nil` is filled again from the shipped profile at the next login. Where `Shipped.lua` has a place, "back to the client's" is stored as `false`. | "Reset this frame" on the player and target frame did not last, 2026-12-18. | — |
+| A character's key is `ns.PlayerFullName()`, never `UnitName("player")` alone, and a remembered realm name counts only for its own realm number (`ns.RealmName()`). | Every "Vulo ..." shared one line in the gold list, and a character of the PvP realm was listed on the PvE one, 2026-12-23. | — |
 | `PLAYER_LOGOUT` never reaches a handler of `ns:RegisterEvent`: the dispatcher is silenced first. Use `ns.OnLogout(fn)`. | Gold check did not save the own counters, 2026-12-18. | — |
 
 ---
@@ -141,6 +142,11 @@ These apply to every visible change, in every module.
   (any reported family, and the reagent bag slot always) as a second number
   in the special bag's colour. Never fold a reagent bag into the ordinary
   count.
+- **Character list** (gold, honor, currencies; F-66): key is the full name, realm
+  and class are fields of the entry. Shown as "First Surname - EU5 Realm 6 PvP",
+  name in class colour, a gold "»" before the one logged in. The player wants
+  the exact realm, not just PvE/PvP (2026-12-23); only "CAMWOW" is dropped. Characters of the account without an entry are named below as
+  not logged in yet (`ns.AccountCharacters`), never silently missing.
 - **Amounts in the header** (F-112): free slots, honor, backpack currencies,
   picked currencies, gold -- one font string, with one hover area per amount
   (`setHeader` in `Window.lua`), so every amount answers for itself: how much

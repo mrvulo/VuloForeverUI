@@ -91,6 +91,10 @@ Channels `#forever`, `#forever-faq-temp` and the `bugs` forum (tags `forever-ptr
   build** (word from Blizzard). Combo points are the only secondary class power Forever has
   (no holy power, soul shards, runes, essence). Primary power being secret is not
   mentioned in that answer -- re-run `/vfsecrets` on the next build.
+- **Measured 2026-12-23:** `UnitName("player")` now returns TWO values too (first name,
+  surname), `GetRealmName()` is `""`, and the player's GUID still carries a realm number:
+  6939 is "CAMWOW EU4 Realm 5 PvE", 6948 "CAMWOW EU5 Realm 6 PvP". Use `ns.PlayerFullName()` and
+  `ns.RealmName()`. The entry below is the older state.
 - **No realms; names are "Main Secondary".** `UnitName("player")` returns the full unique
   name as ONE string, `UnitName("target")` returns TWO values (main, secondary), and
   `GetPlayerInfoByGUID` only the main name. Blizzard has not settled the final shape.

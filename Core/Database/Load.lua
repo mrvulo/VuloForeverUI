@@ -139,9 +139,8 @@ end
 -- [4] The client answered GetRealmName() with "" for a while, so the gold
 -- list and the mail roster grew a nameless copy of every character ("Vulo - "
 -- next to "Vulo - <realm>"). With exactly one real realm on record, the
--- copies fold into it -- the newer gold figure wins -- and that realm is
--- remembered as the stand-in (ns.RealmName). With several realms there is
--- no telling which one the copies belong to, and they stay.
+-- copies fold into it -- the newer gold figure wins. With several realms there
+-- is no telling which one the copies belong to, and they stay.
 MIGRATIONS[4] = function()
     local g = VuloForeverUIDB.global
     local gold = type(g.bagsGold) == "table" and g.bagsGold or nil
@@ -160,7 +159,6 @@ MIGRATIONS[4] = function()
     end
     for realm in pairs(realms) do only, count = realm, count + 1 end
     if count ~= 1 then return end
-    if type(g.realm) ~= "string" or g.realm == "" then g.realm = only end
     if gold then
         -- collected first: a new key written during pairs() is undefined
         local nameless = {}

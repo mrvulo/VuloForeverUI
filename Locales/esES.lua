@@ -767,6 +767,7 @@ local T = {
     ["Rename"] = "Renombrar",
     ["Deposit filters"] = "Filtros de depósito",
     ["Right-click for name and deposit filters."] = "Clic derecho para el nombre y los filtros de depósito.",
+    ["Not logged in yet, gold unknown:"] = "Aún sin iniciar sesión, oro desconocido:",
     ["This session"] = "Esta sesión",
     ["Pinned"] = "Fijados",
     ["Recent"] = "Recientes",

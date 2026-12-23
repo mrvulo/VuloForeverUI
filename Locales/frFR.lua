@@ -767,6 +767,7 @@ ns:RegisterLocale("frFR", {
     ["Rename"] = "Renommer",
     ["Deposit filters"] = "Filtres de dépôt",
     ["Right-click for name and deposit filters."] = "Clic droit pour le nom et les filtres de dépôt.",
+    ["Not logged in yet, gold unknown:"] = "Pas encore connectés, or inconnu :",
     ["This session"] = "Cette session",
     ["Pinned"] = "Épinglés",
     ["Recent"] = "Récents",

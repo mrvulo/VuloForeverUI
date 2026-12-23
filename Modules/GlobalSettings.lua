@@ -197,6 +197,14 @@ function ns.ClassColor(token)
     return rcc and rcc[token] or nil
 end
 
+-- A text in the colour of a class; without a known class it stays as it is.
+function ns.ClassColored(text, token)
+    local c = ns.ClassColor(token)
+    if not c then return text end
+    local function hex(v) return math.floor((v or 1) * 255 + 0.5) end
+    return string.format("|cff%02x%02x%02x%s|r", hex(c.r), hex(c.g), hex(c.b), text)
+end
+
 -- Friends and guild lists hand over the class as its localised name, never as
 -- the token. Both genders map back, built once on first use (the tables only
 -- exist once the client's strings are loaded).
