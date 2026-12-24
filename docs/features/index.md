@@ -125,6 +125,8 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
+| F-135 | Chat: „Nachricht anzeigen“ bei einer zurückgehaltenen Nachricht zeigt ihren Text | Chat | gebaut | – |
+| F-134 | Schadensmesser: bei „Erlittener Schaden (Gegner)“ steht im Tooltip, welcher Spieler wie viel Schaden auf den Gegner gemacht hat | Schadensmesser | gebaut | – |
 | F-133 | Minimap: in Dungeons und Raids zeigen Symbolreihe und Tooltip der Biom-Zeile auch Ausrüstung mit Bonus gegen die Gegnerarten dort (Untote, Dämonen …) | Minimap | gebaut | – |
 | F-132 | Minimap: neben dem eigenen kleinen Addon VuloBiom zeigt immer VuloForeverUI die Biome, VuloBiom hält still | Minimap | gebaut | – |
 | F-131 | Taschen: ausgezogene Ausrüstung, abgelegte Taschen und aus der Bank Geholtes gelten nicht als neu | Taschen | gebaut | – |
@@ -740,6 +742,7 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** du über Gold, Ehre oder eine Währung in der Taschen-Kopfzeile fährst, **dann** steht jeder Charakter mit vollem Namen und Server da („Vulo Hopeful - EU5 Realm 6 PvP“), der Name in seiner Klassenfarbe, der Server grau; vor dem eingeloggten steht ein goldenes „»“. Zwei Charaktere mit gleichem Vornamen sind zwei Zeilen. Der Server steht genau da („EU4 Realm 5 PvE“), nur ohne das „CAMWOW“ davor.
 - **Angenommen** der Client meldet den Realm-Namen leer (seit Ende Nov. 2026), **dann** gilt der zuletzt gemeldete Name derselben Servernummer (aus der GUID), sonst der hinterlegte (6939 „EU4 Realm 5 PvE“, 6948 „EU5 Realm 6 PvP“), sonst gar keiner — nie der Name eines anderen Servers.
 - **Angenommen** in der Liste steht noch ein alter Eintrag „Vorname - Realm“, **wenn** du einen Charakter mit diesem Vornamen einloggst, **dann** verschwindet der alte Eintrag und der volle Name steht da; „Gesamt“ zählt nichts doppelt.
+- **Angenommen** in der Liste steht ein alter Eintrag ohne Nachnamen („Durathan - EU4 Realm 5 PvE“) und das Spiel nennt genau einen Charakter mit diesem Vornamen, **wenn** du über das Gold fährst, **dann** heißt die Zeile „Durathan Jr - EU4 Realm 5 PvE“ mit demselben Betrag, ohne Einloggen. Gibt es mehrere mit dem Vornamen, verschwindet der alte Eintrag.
 - **Angenommen** dein Account hat Charaktere, die mit dem Addon noch nie eingeloggt waren, **wenn** du über das Gold fährst, **dann** stehen sie grau unter „Noch nicht eingeloggt, Gold unbekannt:“ (höchstens 8, dann „… und X weitere“); nach dem ersten Einloggen wandern sie mit Betrag nach oben. Offen: ob das Spiel auch die Charaktere anderer Server nennt.
 - **Wenn** du im Postfenster die Namensliste öffnest, **dann** stehst du selbst nicht unter „Meine Charaktere“, und dort steht kein bloßer Vorname.
 - Bekannte Grenze: Das Spiel gibt einem Addon nur den Geldbeutel des eingeloggten Charakters. Ein Charakter erscheint in der Liste, sobald er einmal mit dem Addon (Taschen-Modul an) eingeloggt war, und zeigt den Stand seines letzten Logins.
@@ -886,6 +889,15 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-135 Zurückgehaltene Nachricht anzeigen
+- **Angenommen** im Chat steht „Die Nachricht von … ist möglicherweise anstößig. [Nachricht anzeigen]“, **wenn** du auf „[Nachricht anzeigen]“ klickst, **dann** steht an derselben Stelle sofort der echte Text, in jedem Fenster, in dem die Zeile steht.
+- **Dann** bleiben die übrigen Zeilen und die Zeilen der letzten Sitzung stehen, und der Link zum Melden dahinter lässt sich anklicken.
+
+### F-134 Wer hat den Gegner getroffen
+- **Angenommen** ein Schadensmesser-Fenster zeigt den erlittenen Schaden der Gegner und der Kampf ist vorbei, **wenn** du über einen Gegner fährst oder ihn anklickst, **dann** steht je Spieler sein Schaden auf diesen Gegner mit Anteil in Prozent, der meiste zuerst, mit Balken.
+- **Dann** ergeben die Beträge zusammen etwa die Zahl in der Zeile des Gegners.
+- Im Kampf bleiben die Angaben geheim, dort steht der bekannte Hinweis.
 
 ### F-133 Ausrüstung gegen die Gegner im Dungeon
 - Angenommen du bist in Stratholme und trägst etwas mit Bonus gegen Untote

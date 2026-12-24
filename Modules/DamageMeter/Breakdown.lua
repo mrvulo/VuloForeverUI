@@ -75,8 +75,30 @@ local function spellEntries(W, source)
     return out
 end
 
+-- An enemy whose hits all read 0 puts what the client answered on the
+-- diagnostics record, once per session: this list is only as good as those
+-- undocumented numbers.
+local zeroNoted
+
+local function noteZero(source)
+    if zeroNoted then return end
+    zeroNoted = true
+    local function s(v) return DM.Plain(v) and tostring(v) or "<secret>" end
+    ns.Diag.Note("meter", ("enemy hits all 0: total %s max %s spells %d"):format(
+        s(source.totalAmount), s(source.maxAmount), #source.combatSpells))
+    for i = 1, math.min(4, #source.combatSpells) do
+        local sp = source.combatSpells[i]
+        local det = sp.combatSpellDetails or {}
+        ns.Diag.Note("meter", ("%d: spell %s total %s perSec %s creature %s unit %s class %s amount %s pet %s mob %s"):format(
+            i, s(sp.spellID), s(sp.totalAmount), s(sp.amountPerSecond), s(sp.creatureName),
+            s(det.unitName), s(det.unitClassFilename), s(det.amount), s(det.isPet), s(det.isMob)))
+    end
+end
+
 -- Enemy Damage Taken: who hit this enemy. The per-target detail carries the
--- player that dealt each spell's damage, so the sum is per unit name. Only
+-- player that dealt each spell's damage, so the sum is per unit name. The
+-- damage itself is the spell's totalAmount, as in the client's own window: the
+-- detail's `amount` stays 0 for this type (seen 2026-12-23). Only
 -- plain names can be used as a table key, which is why this needs readable
 -- data and simply reports nothing while restricted.
 local function enemyEntries(W, source)
@@ -87,7 +109,7 @@ local function enemyEntries(W, source)
         local sp = spells[i]
         local det = sp.combatSpellDetails
         local unit = det and det.unitName
-        local amount = det and det.amount
+        local amount = sp.totalAmount
         if DM.Plain(unit) and type(unit) == "string" and unit ~= ""
            and DM.Plain(amount) and type(amount) == "number" then
             local rec = byName[unit]
@@ -102,6 +124,7 @@ local function enemyEntries(W, source)
     if #order == 0 then return nil end
     table.sort(order, function(a, b) return byName[a].total > byName[b].total end)
     local maxAmt = byName[order[1]].total
+    if maxAmt == 0 then noteZero(source) end
     local total = 0
     for _, n in ipairs(order) do total = total + byName[n].total end
     local out = {}
