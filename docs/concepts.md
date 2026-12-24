@@ -1151,6 +1151,10 @@ scaled together as one mover (`classes_priest`).
   long lines differently. While the module is on, our switch is the only
   one (off = `none`); the player's own value is kept in `clientStamps` and
   given back when the module goes off.
+- **Lines the client changes afterwards** (F-135): it reveals a held-back
+  message with `TransformMessages` and takes lines out with
+  `RemoveMessagesByPredicate`, never through `AddMessage`. Both are hooked and
+  rebuild our copy from the client's buffer.
 - **Links in the chat** are clicked on the client's invisible text under our
   surface. Our message frame and its `FontStringContainer` must have
   hyperlinks off (`SetHyperlinksEnabled(false)`, protected: out of combat):

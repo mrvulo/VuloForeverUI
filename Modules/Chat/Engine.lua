@@ -572,6 +572,17 @@ function Engine.RebuildAll()
     end
 end
 
+-- The client also changes lines it has already written: "show message" on a
+-- line it held back, a reported player's lines taken out. None of that goes
+-- through AddMessage, so our copy is made again from its buffer -- after the
+-- client is done, and once for all windows it went through.
+local REWRITE_METHODS = { "TransformMessages", "RemoveMessagesByPredicate" }
+
+local function rewritten()
+    if not Chat.mod.active then return end
+    Chat.Queue("chat.rebuild", function() Engine.RebuildAll() end)
+end
+
 -- ---------------------------------------------------------------- bridge --
 
 -- Take one window in. Once per frame per session: a hook cannot be removed,
@@ -615,6 +626,9 @@ function Engine.Integrate(cf)
     if not d.bridged then
         d.bridged = true
         hooksecurefunc(cf, "AddMessage", tail)
+        for _, method in ipairs(REWRITE_METHODS) do
+            if type(cf[method]) == "function" then hooksecurefunc(cf, method, rewritten) end
+        end
     end
 
     Engine.ApplyFont(cf)
