@@ -92,6 +92,39 @@ local function dropOld(t, key)
     end
 end
 
+-- An old "First - Realm" entry names a character that does not exist. Where the
+-- account has exactly one character of that first name, the entry is theirs and
+-- moves to the whole name; where it has several, nobody can say whose it was,
+-- and it goes (they are named as not logged in yet). A first name the client
+-- does not list stays until that character logs in.
+function Gold.AdoptOld()
+    local t = global()
+    if not t then return end
+    local old
+    for name in pairs(t) do
+        local first, realm = name:match("^(%S+) %- (.+)$")
+        if first then
+            old = old or {}
+            old[name] = { first = first, realm = realm }
+        end
+    end
+    if not old then return end
+    for name, info in pairs(old) do
+        local full, count = nil, 0
+        for known in pairs(ns.AccountCharacters()) do
+            if known:match("^(%S+)%s") == info.first then full, count = known, count + 1 end
+        end
+        if count > 0 then
+            local entry = t[name]
+            t[name] = nil
+            if count == 1 and t[full] == nil and type(entry) == "table" then
+                entry.realm = info.realm
+                t[full] = entry
+            end
+        end
+    end
+end
+
 -- This character's own entry, made when it is not there yet. The currencies
 -- live in it too (Currency.lua).
 function Gold.Entry()
@@ -159,6 +192,7 @@ end
 -- question about the account, and it is asked from whichever character happens
 -- to be logged in.
 function Gold.Lines()
+    Gold.AdoptOld()
     local lines, total = {}, 0
     -- The day's session from Quality of Life -> Gold, when it is on. It
     -- survives a reload and replaces the plain "this session" line below.

@@ -102,6 +102,7 @@ end
 function Currency.Tooltip(id)
     local info = Currency.Info(id)
     if not info then return nil end
+    Bags.Gold.AdoptOld()
     local all, me = Bags.Gold.Store()
     local own = amount(info) or 0
     local name = me or UnitName("player")
