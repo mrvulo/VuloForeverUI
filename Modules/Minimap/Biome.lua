@@ -11,6 +11,14 @@
 -- (C_Map.GetAreaInfo) and the zone and subzone names are looked up in that.
 -- Plain strings, readable in a fight: nothing here touches a secret.
 --
+-- A NAME IS NOT A PLACE. The ground before a dungeon's door is often called like
+-- the dungeon and has none of its biomes, so a zone's name counts for zones and
+-- a subzone's only inside the zone it belongs to (HOMES). A dungeon, raid or
+-- battleground goes by its map id (INSTANCES), whatever its name reads.
+--
+-- DAY AND NIGHT are keys beside the biomes too ("doubled at Night"): not part of
+-- the readout, but of what is "here" (Biome.Here).
+--
 -- CREATURES work the same way: gear can be stronger against Undead or Demons.
 -- Inside an instance the client hides what kind a creature is, so the kinds a
 -- place is full of come from a table by its map id (CreatureData.lua). They
@@ -39,6 +47,8 @@ function Biome.Name(key)
             volcanic  = L["Volcanic"],
             cavern    = L["Cavernous or Underground"],
             city      = L["Strongholds and Cities"],
+            day       = L["Day"],
+            night     = L["Night"],
             undead     = L["Undead"],
             demon      = L["Demons"],
             humanoid   = L["Humanoids"],
@@ -66,7 +76,11 @@ local COLORS = {
     volcanic  = "ff6a33",   -- ember
     cavern    = "7fb0aa",   -- damp slate
     city      = "ffd24a",   -- banner gold
+    day       = "ffe9a0",   -- pale sun
+    night     = "8f9fe8",   -- moonlit blue
 }
+
+local SEPARATOR = " \194\183 "
 
 function Biome.Colored(key)
     local hex = COLORS[key]
@@ -74,49 +88,88 @@ function Biome.Colored(key)
     return "|cff" .. hex .. Biome.Name(key) .. "|r"
 end
 
--- Area name -> { biome = true }. Forever has twin area records under one name
--- (two Desolaces, two Blasted Lands); the name joins them, as it should.
-local byName
+-- zones: zone name -> { biome = true }. Forever has twin area records under one
+-- name (two Desolaces, two Blasted Lands); the name joins them, as it should.
+-- parts: subzone name -> { [the zone it is in] = { biome = true } }
+local zones, parts
 
-local function nameMap()
-    if byName then return byName end
-    byName = {}
+local function areaName(id)
+    local name = C_Map.GetAreaInfo(id)
+    return type(name) == "string" and name ~= "" and name or nil
+end
+
+local function learn()
+    zones, parts = {}, {}
     for key, ids in pairs(DATA.AREAS) do
         for _, id in ipairs(ids) do
-            local name = C_Map.GetAreaInfo(id)
-            if type(name) == "string" and name ~= "" then
-                byName[name] = byName[name] or {}
-                byName[name][key] = true
+            local name, home = areaName(id), DATA.HOMES[id]
+            if name then
+                local into, at = zones, name
+                if home then
+                    parts[name] = parts[name] or {}
+                    into, at = parts[name], home
+                end
+                into[at] = into[at] or {}
+                into[at][key] = true
             end
         end
     end
-    return byName
 end
 
-local function addArea(set, name)
-    if type(name) ~= "string" or name == "" then return end
-    local hit = nameMap()[name]
-    if hit then for key in pairs(hit) do set[key] = true end end
+local function add(set, more)
+    if more then for key in pairs(more) do set[key] = true end end
 end
 
--- The zone's biomes and the subzone's together, the way the game checks them.
--- In an instance the real zone text is the instance's own name.
-function Biome.Current()
+local function read(real, zone, sub, map)
+    if not zones then learn() end
     local set = {}
-    addArea(set, GetRealZoneText())
-    addArea(set, GetZoneText())
-    addArea(set, GetSubZoneText())
+    local instance = DATA.INSTANCES[map]
+    if instance then
+        for key, ids in pairs(DATA.AREAS) do
+            for _, id in ipairs(ids) do
+                if id == instance then set[key] = true end
+            end
+        end
+    else
+        add(set, zones[real])
+        add(set, zones[zone])
+    end
+    local inside = instance and areaName(instance)
+    for home, more in pairs(parts[sub] or {}) do
+        local name = areaName(home)
+        if name and (name == real or name == zone or name == inside) then add(set, more) end
+    end
     return set
 end
 
-function Biome.Text(colored)
-    local set, parts = Biome.Current(), {}
-    local name = colored and Biome.Colored or Biome.Name
-    for _, key in ipairs(DATA.ORDER) do
-        if set[key] then parts[#parts + 1] = name(key) end
+-- The zone's biomes and the subzone's together, the way the game checks them.
+-- Asked every second, answered from memory until the place changes. The table
+-- is that memory: read it, never write to it.
+local place = {}
+
+function Biome.Current()
+    local real, zone, sub = GetRealZoneText() or "", GetZoneText() or "", GetSubZoneText() or ""
+    local map = select(8, GetInstanceInfo()) or 0
+    if not place.set or real ~= place.real or zone ~= place.zone or sub ~= place.sub or map ~= place.map then
+        place = { real = real, zone = zone, sub = sub, map = map, set = read(real, zone, sub, map) }
     end
-    if #parts == 0 then return nil end
-    return table.concat(parts, " \194\183 ")
+    return place.set
+end
+
+function Biome.Text(colored)
+    local set, slot = Biome.Current(), colored and "colored" or "plain"
+    if place[slot] == nil then
+        local words, name = {}, colored and Biome.Colored or Biome.Name
+        for _, key in ipairs(DATA.ORDER) do
+            if set[key] then words[#words + 1] = name(key) end
+        end
+        place[slot] = #words > 0 and table.concat(words, SEPARATOR)
+    end
+    return place[slot] or nil
+end
+
+function Biome.Time()
+    return C_DateAndTime.IsDayTime() and "day" or "night"
 end
 
 -- The kinds of creatures this instance is full of, the most common first; nil
@@ -126,9 +179,10 @@ function Biome.Kinds()
     return CREATURES.INSTANCES[select(8, GetInstanceInfo())]
 end
 
--- Everything an effect can ask for right here: biomes and kinds.
+-- Everything an effect can ask for right here and now: biomes, kinds, day or night.
 function Biome.Here()
-    local set = Biome.Current()
+    local set = { [Biome.Time()] = true }
+    add(set, Biome.Current())
     for _, kind in ipairs(Biome.Kinds() or {}) do set[kind] = true end
     return set
 end
@@ -200,17 +254,18 @@ function Biome.IsHere(keys, here)
 end
 
 -- The worn sets whose bonus names a biome: { id, worn, need, biomes, slot },
--- slot being the first worn piece. The bonus counts from `need` pieces on.
+-- slot being the first worn piece. The bonus counts from `need` pieces on. A set
+-- with one bonus for a kind and one for the night is in there twice.
+local wornAt = {}     -- item id -> the first slot it is worn in, filled by Biome.Sets
+
 local function addSets(out, sets)
     for id, set in pairs(sets) do
-        local pieces = {}
-        for _, item in ipairs(set.items) do pieces[item] = true end
         local worn, first = 0, nil
-        for slot = 1, 19 do
-            local item = GetInventoryItemID("player", slot)
-            if item and pieces[item] then
+        for _, item in ipairs(set.items) do
+            local slot = wornAt[item]
+            if slot then
                 worn = worn + 1
-                first = first or slot
+                if not first or slot < first then first = slot end
             end
         end
         if worn > 0 then
@@ -221,9 +276,17 @@ end
 
 function Biome.Sets()
     local out = {}
+    wipe(wornAt)
+    for slot = 19, 1, -1 do
+        local item = GetInventoryItemID("player", slot)
+        if item then wornAt[item] = slot end
+    end
     addSets(out, DATA.SETS)
     if Biome.Kinds() then addSets(out, CREATURES.SETS) end
-    table.sort(out, function(a, b) return a.id < b.id end)
+    table.sort(out, function(a, b)
+        if a.id ~= b.id then return a.id < b.id end
+        return a.need < b.need
+    end)
     return out
 end
 
@@ -262,7 +325,7 @@ function Biome.ShowTooltip(owner)
     local here, kinds = Biome.Here(), Biome.Kinds()
     GameTooltip:SetOwner(owner, "ANCHOR_BOTTOM")
     GameTooltip:SetText(L["Biome"])
-    GameTooltip:AddLine(Biome.Text(true) or L["No biome here"], 1, 1, 1, true)
+    GameTooltip:AddLine((Biome.Text(true) or L["No biome here"]) .. SEPARATOR .. Biome.Colored(Biome.Time()), 1, 1, 1, true)
     if kinds then GameTooltip:AddLine(L["Creatures here: %s"]:format(Biome.Names(kinds)), 0.9, 0.7, 0.6, true) end
     GameTooltip:AddLine(" ")
     local gear, sets = Biome.Gear(), Biome.Sets()

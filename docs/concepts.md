@@ -312,6 +312,17 @@ These apply to every visible change, in every module.
   `GetSubZoneText` are looked up in that -- every language, no secrets.
   Items: the area requirement of the effect's hidden twin spell, or the
   tooltip text ("... in Snowy areas"), since some effects are server-only.
+  A name is not a place (F-138): 19 spots out in the world, most of them the
+  ground before a dungeon's door, are called like the dungeon and have none of
+  its biomes. So a zone's name counts for zones only, a subzone's only inside
+  its own zone (`HOMES`), and an instance goes by its map id (`INSTANCES`).
+  The answer is kept until zone, subzone or map change, so asking every second
+  costs nothing. `tools/test_biome.py` (needs lupa) checks places, sets and
+  data: run it after every change here and after the generator.
+  Day and night ("doubled at Night", F-139) are keys beside the biomes in
+  `Biome.Here`, from `C_DateAndTime.IsDayTime`; `DIEL_CYCLE_CHANGED` makes the
+  gear row look again. They are not in the line, which names places, but the
+  tooltip's heading says which it is.
   It is the sixth readout of `Elements.lua` (position, size, edit mode like
   the clock) and the only one that takes the mouse: hovering lists worn and
   bagged gear naming a biome, green where it works here. Allowed in every

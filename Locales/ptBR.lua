@@ -972,6 +972,8 @@ ns:RegisterLocale("ptBR", {
     ["Volcanic"] = "Vulcânico",
     ["Cavernous or Underground"] = "Cavernoso ou Subterrâneo",
     ["Strongholds and Cities"] = "Fortalezas e Cidades",
+    ["Day"] = "Dia",
+    ["Night"] = "Noite",
     ["Show biome gear as icons"] = "Mostrar equipamento de bioma como ícones",
     ["Green edge: you wear it and it works here.\nGold edge: in your bags and would work here; a click puts it on.\nBlue edge: what you wore before; a click puts it back.\n\nNothing is swapped without your click, and nothing can be swapped in a fight."] = "Borda verde: você está usando e funciona aqui.\nBorda dourada: está nas suas bolsas e funcionaria aqui; um clique equipa.\nBorda azul: o que você usava antes; um clique coloca de volta.\n\nNada é trocado sem o seu clique, e em combate não é possível.",
     ["Works here: %s"] = "Funciona aqui: %s",

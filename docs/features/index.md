@@ -127,6 +127,8 @@ jemand ohne den Code prüfen kann.
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
 | F-135 | Chat: „Nachricht anzeigen“ bei einer zurückgehaltenen Nachricht zeigt ihren Text | Chat | gebaut | – |
 | F-134 | Schadensmesser: bei „Erlittener Schaden (Gegner)“ steht im Tooltip, welcher Spieler wie viel Schaden auf den Gegner gemacht hat | Schadensmesser | gebaut | – |
+| F-139 | Minimap: Ausrüstung, deren Effekt bei Tag oder bei Nacht stärker ist, erscheint zur passenden Zeit in der Biom-Reihe | Minimap | gebaut | – |
+| F-138 | Minimap: Biome stimmen auch vor Dungeon-Eingängen, in Schlachtzugsflügeln und in jedem Dungeon; zwei übersehene Sumpf-Boni | Minimap | gebaut | – |
 | F-133 | Minimap: in Dungeons und Raids zeigen Symbolreihe und Tooltip der Biom-Zeile auch Ausrüstung mit Bonus gegen die Gegnerarten dort (Untote, Dämonen …) | Minimap | gebaut | – |
 | F-132 | Minimap: neben dem eigenen kleinen Addon VuloBiom zeigt immer VuloForeverUI die Biome, VuloBiom hält still | Minimap | gebaut | – |
 | F-131 | Taschen: ausgezogene Ausrüstung, abgelegte Taschen und aus der Bank Geholtes gelten nicht als neu | Taschen | gebaut | – |
@@ -898,6 +900,30 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Angenommen** ein Schadensmesser-Fenster zeigt den erlittenen Schaden der Gegner und der Kampf ist vorbei, **wenn** du über einen Gegner fährst oder ihn anklickst, **dann** steht je Spieler sein Schaden auf diesen Gegner mit Anteil in Prozent, der meiste zuerst, mit Balken.
 - **Dann** ergeben die Beträge zusammen etwa die Zahl in der Zeile des Gegners.
 - Im Kampf bleiben die Angaben geheim, dort steht der bekannte Hinweis.
+
+### F-139 Ausrüstung für Tag und Nacht
+- Angenommen in deinen Taschen liegt ein Teil, dessen Effekt „bei Nacht“
+  verdoppelt ist, **wenn** es im Spiel Nacht wird, **dann** erscheint es ohne
+  Ortswechsel mit goldenem Rand in der Symbolreihe; getragen ist der Rand
+  grün. Am Tag ist es weg.
+- **Wenn** du über das Symbol fährst, **dann** steht dort „Wirkt hier: Nacht“.
+- **Wenn** du über die Biom-Zeile fährst, **dann** steht hinter den Biomen
+  „Tag“ oder „Nacht“; in der Zeile selbst stehen nur die Biome.
+- Ein Set mit Nacht-Bonus zählt ab der nötigen Teilezahl.
+
+### F-138 Biome stimmen vor Dungeon-Eingängen
+- Angenommen du stehst vor Zul'Gurub im Schlingendorntal (Unterzone
+  Zul'Gurub), **dann** nennt die Zeile nur Wald und Grünland und Berge; drinnen
+  kommen Heimgesucht und Festungen und Städte dazu, die Berge fallen weg.
+  Ebenso vor Stratholme, Gnomeregan, Uldaman und Zul'Farrak.
+- In den Hügelgräbertiefen (The Barrow Deeps) steht Heimgesucht nur in dem
+  Raum, der selbst so heißt.
+- Im Versunkenen Tempel, in den Todesminen und im Verlies nennt die Zeile die
+  Biome des Dungeons.
+- In Beutebucht, Gadgetzan und Ewige Warte kommt Festungen und Städte zu den
+  Biomen der Zone dazu.
+- Das Set der Defias-Vollstrecker (5 Teile) und der Schild mit „in Sümpfen
+  verdoppelt“ zählen in Marschen und Sümpfen.
 
 ### F-133 Ausrüstung gegen die Gegner im Dungeon
 - Angenommen du bist in Stratholme und trägst etwas mit Bonus gegen Untote

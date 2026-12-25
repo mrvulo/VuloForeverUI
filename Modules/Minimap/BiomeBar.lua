@@ -1,7 +1,7 @@
 -- VuloForeverUI / Modules / Minimap / BiomeBar
 --
 -- A row of item icons at the biome readout: what works in the biome you stand
--- in, and in an instance what is stronger against the creatures there, seen
+-- in and at this time of day, and in an instance what is stronger against the creatures there, seen
 -- without hovering anything.
 --
 -- VuloBiom, the small addon with nothing but the biomes, carries a copy of this
@@ -205,7 +205,8 @@ local function collect()
                 entry = { kind = "worn", id = GetInventoryItemID("player", set.slot), inv = set.slot }
                 out[#out + 1] = entry
             end
-            entry.set = set
+            entry.sets = entry.sets or {}
+            entry.sets[#entry.sets + 1] = set
         end
     end
 
@@ -295,8 +296,8 @@ local function showTooltip(b)
             if #kinds > 0 then GameTooltip:AddLine(creature:format(Biome.Names(kinds)), 0.3, 1, 0.3, true) end
         end
         if e.biomes then says(e.biomes, L["Works here: %s"], L["Bonus against creatures here: %s"]) end
-        if e.set then
-            says(e.set.biomes, L["Set bonus works here: %s"], L["Set bonus against creatures here: %s"])
+        for _, set in ipairs(e.sets or {}) do
+            says(set.biomes, L["Set bonus works here: %s"], L["Set bonus against creatures here: %s"])
         end
     else
         GameTooltip:AddLine(L["You wore this before."], 0.45, 0.75, 1, true)
@@ -428,7 +429,7 @@ local function paint(box, force)
     local parts = {}
     for i = 1, n do
         local e = entries[i]
-        parts[i] = e.kind .. e.id .. ":" .. e.inv .. (e.set and "s" or "")
+        parts[i] = e.kind .. e.id .. ":" .. e.inv .. (e.sets and "s" .. #e.sets or "")
     end
     local sig = table.concat(parts, " ")
     local same = sig == signature and not force
@@ -510,7 +511,7 @@ function Bar.Enable(mod)
     end)
     fighting = InCombatLockdown()
     for _, event in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP",
-                             "PLAYER_ENTERING_WORLD" }) do
+                             "PLAYER_ENTERING_WORLD", "DIEL_CYCLE_CHANGED" }) do
         mod:RegisterEvent(event, Bar.Queue)
     end
     -- the state comes from the event: the lockdown itself starts a moment later

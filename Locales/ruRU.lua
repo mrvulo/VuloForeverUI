@@ -977,6 +977,8 @@ ns:RegisterLocale("ruRU", {
     ["Volcanic"] = "Вулканическая местность",
     ["Cavernous or Underground"] = "Пещеры и подземелья",
     ["Strongholds and Cities"] = "Крепости и города",
+    ["Day"] = "День",
+    ["Night"] = "Ночь",
     ["Show biome gear as icons"] = "Показывать снаряжение биомов значками",
     ["Green edge: you wear it and it works here.\nGold edge: in your bags and would work here; a click puts it on.\nBlue edge: what you wore before; a click puts it back.\n\nNothing is swapped without your click, and nothing can be swapped in a fight."] = "Зелёная рамка: предмет надет и действует здесь.\nЗолотая рамка: лежит в сумках и действовал бы здесь; щелчок наденет его.\nСиняя рамка: то, что было надето раньше; щелчок вернёт его.\n\nБез вашего щелчка ничего не меняется, а в бою это невозможно.",
     ["Works here: %s"] = "Действует здесь: %s",

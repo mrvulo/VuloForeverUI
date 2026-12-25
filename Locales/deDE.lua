@@ -977,6 +977,8 @@ ns:RegisterLocale("deDE", {
     ["Volcanic"] = "Vulkanisch",
     ["Cavernous or Underground"] = "Höhle oder Untergrund",
     ["Strongholds and Cities"] = "Festungen und Städte",
+    ["Day"] = "Tag",
+    ["Night"] = "Nacht",
     ["Show biome gear as icons"] = "Biom-Ausrüstung als Symbole zeigen",
     ["Green edge: you wear it and it works here.\nGold edge: in your bags and would work here; a click puts it on.\nBlue edge: what you wore before; a click puts it back.\n\nNothing is swapped without your click, and nothing can be swapped in a fight."] = "Grüner Rand: Du trägst es und es wirkt hier.\nGoldener Rand: Es liegt in deinen Taschen und würde hier wirken; ein Klick legt es an.\nBlauer Rand: was du vorher getragen hast; ein Klick legt es wieder an.\n\nOhne deinen Klick wird nichts getauscht, und im Kampf geht es nicht.",
     ["Works here: %s"] = "Wirkt hier: %s",
