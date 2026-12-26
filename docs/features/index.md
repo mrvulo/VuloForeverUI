@@ -125,6 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
+| F-140 | Upgrade-Pfeil in Taschen und Bank fragt den Ausrüstungsplaner, wenn er installiert ist | Taschen | gebaut | – |
 | F-135 | Chat: „Nachricht anzeigen“ bei einer zurückgehaltenen Nachricht zeigt ihren Text | Chat | gebaut | – |
 | F-134 | Schadensmesser: bei „Erlittener Schaden (Gegner)“ steht im Tooltip, welcher Spieler wie viel Schaden auf den Gegner gemacht hat | Schadensmesser | gebaut | – |
 | F-139 | Minimap: Ausrüstung, deren Effekt bei Tag oder bei Nacht stärker ist, erscheint zur passenden Zeit in der Biom-Reihe | Minimap | gebaut | – |
@@ -891,6 +892,11 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-140 Upgrade-Pfeil vom Ausrüstungsplaner
+- **Angenommen** der Ausrüstungsplaner ist installiert und „Ausrüstung bewerten für“ steht auf „Automatisch“ (Standard), **wenn** ein Gegenstand laut Tooltip „Upgrade für dich“ ist, **dann** trägt er in Taschen und Bank den Pfeil, sonst nicht.
+- **Wenn** du Ausrüstung oder Talente wechselst, **dann** stimmen die Pfeile nach etwa einer Sekunde wieder, ohne zu flackern.
+- **Wenn** du für deine Klasse selbst eine Rolle oder „Aus“ wählst, oder der Planer fehlt, **dann** gelten die Regeln aus F-120.
 
 ### F-135 Zurückgehaltene Nachricht anzeigen
 - **Angenommen** im Chat steht „Die Nachricht von … ist möglicherweise anstößig. [Nachricht anzeigen]“, **wenn** du auf „[Nachricht anzeigen]“ klickst, **dann** steht an derselben Stelle sofort der echte Text, in jedem Fenster, in dem die Zeile steht.

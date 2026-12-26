@@ -344,6 +344,28 @@ local function known(t)
     return false
 end
 
+-- The player's own gear planner knows more than the scores here: the talents
+-- point by point, the hit cap, set bonuses, what an effect is worth. When it is
+-- there it says, through the global table VuloGear (Judge, OnChange), whether a
+-- piece is an upgrade -- the same answer as in its tooltip line, so arrow and
+-- tooltip never disagree. true / false, or nil when it has nothing to say or
+-- the player picked a role (or "off") for this class here.
+local listening
+function Spec.Planner(link)
+    local judge = rawget(_G, "VuloGear")
+    if type(judge) ~= "table" or type(judge.Judge) ~= "function" then return nil end
+    if chosen() ~= "auto" then return nil end
+    if not listening and type(judge.OnChange) == "function" then
+        listening = true
+        -- new answers: the search word and own categories may sort by them, so
+        -- the whole window; only asked again: the slots alone
+        judge.OnChange(function(new) if new then Bags.Refresh() else Bags.Repaint() end end)
+    end
+    local ok, up = pcall(judge.Judge, link)
+    if ok and type(up) == "boolean" then return up end
+    return nil
+end
+
 -- Is `new` better than what comes off for it? Lists of stats: `old` is the
 -- worn piece, `old2` the off hand a two-hander takes away too (or nil).
 -- true / false, or nil when there is nothing to say: no spec to weigh for, or

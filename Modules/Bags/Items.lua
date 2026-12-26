@@ -272,8 +272,9 @@ end
 -- level decides, but only while the piece does not lose more than it gains.
 -- A poor (grey) item is never an upgrade over something worn: it has neither
 -- attributes nor effects (the player, 2026-11-12).
--- What the piece is worth to the character's talent tree decides first
--- (SpecGear.lua); the rules above are for who has no tree yet, or said "off".
+-- The player's gear planner decides first where it is installed, then what the
+-- piece is worth to the character's talent tree (both SpecGear.lua); the rules
+-- above are for who has no tree yet, or said "off".
 function Items.IsUpgrade(bagID, slotID, info)
     if not (info and type(info.itemID) == "number") then return false end
     local loc = Items.EquipLoc(info)
@@ -284,13 +285,17 @@ function Items.IsUpgrade(bagID, slotID, info)
     local minLevel = select(5, C_Item.GetItemInfo(info.itemID))
     if type(minLevel) == "number" and minLevel > UnitLevel("player") then return false end
 
+    local link = info.hyperlink or C_Container.GetContainerItemLink(bagID, slotID)
+    local planner = link and Bags.Spec.Planner(link)
+    if type(planner) == "boolean" then return planner end
+
     local ok, level = pcall(C_Item.GetCurrentItemLevel, ns.BagSlotLocation(bagID, slotID))
     if not (ok and type(level) == "number") then return false end
 
     -- Better than either of two worn pieces is enough: it would replace that
     -- one. A two-hander replaces the off hand as well, but comparing it against
     -- the main hand alone is the honest guess the data allows.
-    local mine = stats(info.hyperlink or C_Container.GetContainerItemLink(bagID, slotID))
+    local mine = stats(link)
     local poor = info.quality == POOR
     for _, invSlot in ipairs(targets) do
         local w = wornLevel(invSlot)
