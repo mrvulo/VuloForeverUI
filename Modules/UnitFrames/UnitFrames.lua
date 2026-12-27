@@ -446,6 +446,7 @@ end
 -- sight, its settings folded under it. They used to share one picker at the
 -- page's end, and the player did not find the group targets (2026-12-27).
 local function alwaysCards()
+    local cards
     local function card(unit, title, desc, icon, text)
         local rows = modernOptions(unit)
         local enable = table.remove(rows[1].items, 1)       -- the card's own switch
@@ -461,10 +462,10 @@ local function alwaysCards()
             values = { { value = "on", text = L["On"] }, { value = "off", text = L["Off"] } },
             get = function() return enable.get() and "on" or "off" end,
             set = function(self, v) enable.set(self, v == "on") end,
+            siblings = function() return cards end,     -- both heads stay in sight
             items = rows }
     end
-    return {
-        { type = "header", text = L["Own frames in every style"] },
+    cards = {
         card("partytarget", L["Group targets"],
             L["The enemies your group members are targeting; a click targets them."],
             "Interface\\Icons\\Ability_Hunter_SniperShot", groupTargetsText()),
@@ -473,6 +474,7 @@ local function alwaysCards()
             "Interface\\Icons\\INV_BannerPVP_02",
             L["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"]),
     }
+    return { { type = "header", text = L["Own frames in every style"] }, cards[1], cards[2] }
 end
 
 -- The unit the page shows; the pinned header's dropdown switches it.

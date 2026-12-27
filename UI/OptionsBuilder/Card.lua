@@ -9,6 +9,11 @@
 -- settings. Open state is per session, keyed like the row gears; the items
 -- stay in the spec either way, so the settings search and the change filter
 -- still see every row of a closed card.
+--
+-- siblings = function() return { card, card, ... } end keeps a few cards that
+-- belong together in sight: their heads stay in one block and the open one's
+-- settings come under the last of them, one card open at a time. Folded out in
+-- between, the settings of the first pushed the second off the page.
 local _, ns = ...
 local UI = ns.UI
 local OB = UI._OB
@@ -76,10 +81,16 @@ local function create(parent)
     return c
 end
 
+local function keyOf(spec)
+    return (UI._currentBuildKey or "?") .. "/" .. (UI.currentTab or "") .. "/c/" .. tostring(spec.key or spec.title)
+end
+
 function OB.placeCard(parent, spec, y)
     local availW = (parent:GetWidth() or 540) - 2 * CONTENT_PADDING
     local base = parent:GetFrameLevel()
-    local key = (UI._currentBuildKey or "?") .. "/" .. (UI.currentTab or "") .. "/c/" .. tostring(spec.key or spec.title)
+    local key = keyOf(spec)
+    -- the change filter leaves cards out, so there every card is on its own
+    local block = spec.siblings and not (UI.onlyChanged and UI._building) and spec.siblings() or nil
     local open = UI.cardOpen[key] == true
         or (UI.onlyChanged and UI._building and spec._vcChangedInside)
 
@@ -91,6 +102,7 @@ function OB.placeCard(parent, spec, y)
     card:SetFrameLevel(base + 1)
     local hasItems = spec.items ~= nil and #spec.items > 0
     card._onClick = hasItems and function()
+        for _, other in ipairs(block or {}) do UI.cardOpen[keyOf(other)] = nil end
         UI.cardOpen[key] = not open
         UI:BuildOptionsPage(UI._currentBuildKey, UI.currentTab)
     end or nil
@@ -111,12 +123,25 @@ function OB.placeCard(parent, spec, y)
     card.title:SetWidth(math.max(60, availW - 48 - right - 12))
 
     y = y - HEAD_H
-    if open and hasItems then
+    local function body(items)
         y = y - 6
         UI._sectionDepth = (UI._sectionDepth or 0) + 1
-        y = OB.placeItemList(parent, spec.items, y)
+        y = OB.placeItemList(parent, items, y)
         UI._sectionDepth = UI._sectionDepth - 1
         y = y - 6
+    end
+    if block then
+        if spec == block[#block] then
+            for _, c in ipairs(block) do
+                if UI.cardOpen[keyOf(c)] and c.items and #c.items > 0 then
+                    -- its name again: the head may be the upper one
+                    body({ { type = "header", text = c.title } })
+                    body(c.items)
+                end
+            end
+        end
+    elseif open and hasItems then
+        body(spec.items)
     end
     return y - CARD_GAP
 end
