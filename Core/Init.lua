@@ -26,6 +26,10 @@ initFrame:SetScript("OnEvent", function(_, event, addonName)
     elseif event == "PLAYER_LOGIN" then
         if ns.disabled then return end
         ns.isInitialised = true
+        if ns.UI and ns.UI.RegisterGameOptions then
+            ns.UI:AddGameMenuButton()
+            ns.UI:RegisterGameOptions()
+        end
         if ns.RestoreFreeMovers then ns:RestoreFreeMovers() end
         ns.RestoreOrphanCVars()
         if ns.RestoreProfileKeybinds then ns:RestoreProfileKeybinds() end

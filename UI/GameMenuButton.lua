@@ -16,7 +16,11 @@
 -- the frame made one row taller. Only positions and sizes are written -- widget
 -- calls, not fields in the menu's tables -- and the next layout pass starts
 -- from its own numbers again.
+--
+-- Put there at login (Core/Init.lua), not while this file loads: VuloPlates
+-- carries a copy, and beside this suite it must not add a button.
 local _, ns = ...
+ns.UI = ns.UI or {}
 
 local button
 
@@ -82,8 +86,10 @@ local function build()
     if menu:IsShown() then place(menu) end
 end
 
-if _G.GameMenuFrame then
-    build()
-else
-    EventUtil.ContinueOnAddOnLoaded("Blizzard_GameMenu", build)
+function ns.UI:AddGameMenuButton()
+    if _G.GameMenuFrame then
+        build()
+    else
+        EventUtil.ContinueOnAddOnLoaded("Blizzard_GameMenu", build)
+    end
 end

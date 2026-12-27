@@ -125,6 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
+| F-146 | Eintrag in den Optionen des Spiels unter AddOns, mit Knopf zu den Einstellungen | Oberfläche | gebaut | – |
 | F-145 | Namensplaketten zusätzlich als eigenes Addon VuloPlates; neben VuloForeverUI hält es still | Namensplaketten | gebaut | – |
 | F-144 | Ziele der Gruppe: Spalte mit den Zielen der Gruppenmitglieder, Klick nimmt den Gegner auch im Kampf ins Ziel | Einheitenrahmen | gebaut | – |
 | F-137 | Taschen und Bank: Fenster und Suchfeld mit abgerundeten Ecken, einschaltbar | Taschen | gebaut | – |
@@ -896,6 +897,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-146 Eintrag in den Optionen des Spiels
+- **Wenn** du Escape → Optionen → Addons öffnest, **dann** steht links „VuloForeverUI“ in der Liste; die Seite nennt die Version und hat den Knopf „Einstellungen öffnen“.
+- **Wenn** du ihn drückst, **dann** liegt unser Fenster vor den Optionen, ohne Meldung über eine blockierte Aktion.
+- **Dann** steht im Spielmenü (Escape) weiter der Knopf „VuloForeverUI“ unter „Makros“.
+- Mit VuloPlates allein steht an beiden Stellen „VuloPlates“; sind beide aktiv, erscheint nur VuloForeverUI.
 
 ### F-145 VuloPlates
 - **Angenommen** nur VuloPlates ist aktiv, **dann** sehen Gegner aus wie mit VuloForeverUI, und `/vuloplates` öffnet ein Fenster mit „Namensplaketten“ und „Einstellungen“ (Schrift, Sprache, Profile).

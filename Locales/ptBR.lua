@@ -2685,6 +2685,8 @@ ns:RegisterLocale("ptBR", {
     ["Checks your group too (your own subgroup in a raid). A click casts the prayer when two or more need it, otherwise the single spell on whoever is missing it."] = "Verifica também seu grupo (seu próprio subgrupo em raide). Um clique lança a prece quando dois ou mais precisam, senão o feitiço simples em quem não tiver.",
     ["Flag carrier"] = "Portador da bandeira",
     ["Flag carriers (battlegrounds)"] = "Portadores da bandeira (campos de batalha)",
+    ["The settings have a window of their own. It also opens with %s in the chat."] = "As configurações têm uma janela própria. Ela também abre com %s no bate-papo.",
+    ["Open settings"] = "Abrir configurações",
     ["Group targets"] = "Alvos do grupo",
     ["Group target"] = "Alvo do grupo",
     ["Group member"] = "Membro do grupo",

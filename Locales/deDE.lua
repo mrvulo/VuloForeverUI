@@ -2722,6 +2722,8 @@ ns:RegisterLocale("deDE", {
     ["Checks your group too (your own subgroup in a raid). A click casts the prayer when two or more need it, otherwise the single spell on whoever is missing it."] = "Prüft auch deine Gruppe (im Schlachtzug deine eigene Untergruppe). Ein Klick wirkt das Gebet, wenn es zwei oder mehr brauchen, sonst den Einzelzauber auf den, dem er fehlt.",
     ["Flag carrier"] = "Flaggenträger",
     ["Flag carriers (battlegrounds)"] = "Flaggenträger (Schlachtfelder)",
+    ["The settings have a window of their own. It also opens with %s in the chat."] = "Die Einstellungen haben ein eigenes Fenster. Es öffnet sich auch mit %s im Chat.",
+    ["Open settings"] = "Einstellungen öffnen",
     ["Group targets"] = "Ziele der Gruppe",
     ["Group target"] = "Ziel der Gruppe",
     ["Group member"] = "Gruppenmitglied",

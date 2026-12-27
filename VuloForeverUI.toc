@@ -92,6 +92,7 @@ UI\EditMode\Interact.lua
 UI\EditMode\Guides.lua
 UI\EditMode\Layouts.lua
 UI\GameMenuButton.lua
+UI\GameOptions.lua
 
 Modules\GlobalSettings.lua
 Modules\Locales\Core.lua

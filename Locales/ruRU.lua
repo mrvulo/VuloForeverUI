@@ -2722,6 +2722,8 @@ ns:RegisterLocale("ruRU", {
     ["Checks your group too (your own subgroup in a raid). A click casts the prayer when two or more need it, otherwise the single spell on whoever is missing it."] = "Проверяет и вашу группу (в рейде — вашу подгруппу). Щелчок применяет молитву, если она нужна двоим и более, иначе одиночное заклинание на того, у кого его нет.",
     ["Flag carrier"] = "Носитель флага",
     ["Flag carriers (battlegrounds)"] = "Носители флага (поля боя)",
+    ["The settings have a window of their own. It also opens with %s in the chat."] = "У настроек есть своё окно. Оно открывается и командой %s в чате.",
+    ["Open settings"] = "Открыть настройки",
     ["Group targets"] = "Цели группы",
     ["Group target"] = "Цель группы",
     ["Group member"] = "Участник группы",
