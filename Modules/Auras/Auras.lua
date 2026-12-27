@@ -53,6 +53,8 @@ local mod = ns:RegisterModule("auras", {
         durationSize     = 11,
         durationX        = 0,
         durationY        = 0,
+        durationColor    = { r = 1, g = 1, b = 1 },
+        timeStyle        = "short",   -- short "58m" | spaced "58 m" (Core/Utils.lua)
         showStacks       = true,
         stackPosition    = "BOTTOMRIGHT",
         stackSize        = 11,
@@ -73,6 +75,7 @@ local mod = ns:RegisterModule("auras", {
         -- Temporary weapon enchants are no auras; they take the first places
         -- of the buff row (Enchants.lua).
         weaponEnchants = true,
+        enchantBorder  = false,   -- the client's purple frame around them
 
         -- Only used once a block has been moved: until then it stands beside
         -- the minimap (Bars.lua, "Home"), whatever these say.
@@ -242,6 +245,42 @@ local function flag(key, label, tooltip, rebuild)
         end }
 end
 
+-- The look of the client's own row, on our rows: the whole icon without crop,
+-- border or swipe, the time under it in gold. One button sets it, and the look
+-- that stood there before is kept so that the same button brings it back.
+-- Direction, icons per row and place are not part of it.
+local GAME_LOOK = {
+    iconSize = 30, paddingBuffs = 6, paddingDebuffs = 6,
+    buffZoom = 0, debuffZoom = 0, swipeStyle = "none",
+    buffBorderSize = 0, debuffBorderSize = 0, buffRound = false, debuffRound = false,
+    enchantBorder = true,
+    showDuration = true, durationPosition = "BELOW", durationSize = 11,
+    durationX = 0, durationY = 0, timeStyle = "spaced",
+    durationColor = { r = 1, g = 0.82, b = 0 },
+}
+
+local function copy(v) return type(v) == "table" and ns:DeepCopy(v) or v end
+
+local function toggleGameLook()
+    local db = mod.db
+    if db.lookBefore then
+        for key in pairs(GAME_LOOK) do
+            if db.lookBefore[key] ~= nil then db[key] = copy(db.lookBefore[key]) end
+        end
+        db.lookBefore = nil
+    else
+        local before = {}
+        for key, value in pairs(GAME_LOOK) do
+            before[key] = copy(db[key])
+            db[key] = copy(value)
+        end
+        db.lookBefore = before
+        db.ownBars = true
+    end
+    refresh()
+    if ns.UI and ns.UI.BuildOptionsPage then ns.UI:BuildOptionsPage("auras") end
+end
+
 -- Two rows on the page carry the same label; the preview opens each by its key.
 local function keyed(row, key)
     row.subKey = key
@@ -260,6 +299,9 @@ function mod:GetOptions()
         { value = "BOTTOM",      text = L["Bottom"] },
         { value = "BOTTOMRIGHT", text = L["Bottom right"] },
     }
+    -- only a time may stand under the icon: a stack count belongs on it
+    local timePoints = { { value = "BELOW", text = L["Below the icon"] } }
+    for _, p in ipairs(points) do timePoints[#timePoints + 1] = p end
     local acrossValues = {
         { value = "right", text = L["To the right"] },
         { value = "left",  text = L["To the left"] },
@@ -273,6 +315,9 @@ function mod:GetOptions()
         { type = "group", layout = "row", gap = 10, align = "center", items = {
             { type = "button", label = L["Open Edit Mode"], width = 200, primary = true,
               onClick = function() ns:SetEditMode(true) end },
+            { type = "button", width = 200, onClick = toggleGameLook,
+              label = mod.db.lookBefore and L["Back to my look"] or L["Look of the game's row"],
+              tooltip = L["Whole icons without border or cooldown swipe, the time in gold underneath, as in the game's own row. Your look is kept: the same button brings it back."] },
         } },
         flag("ownBars", L["Use our own aura rows"],
              L["Replaces the client's buff and debuff rows with ours. Leaving this off again needs a reload before the client's come back."], true),
@@ -312,6 +357,7 @@ function mod:GetOptions()
         flag("buffRound", L["Rounded icons"]),
         flag("weaponEnchants", L["Show weapon enchants"],
              L["Imbues, poisons and stones on your weapons are no auras. They take the first places of the buff row, as in the game's own row."]),
+        flag("enchantBorder", L["Purple border on weapon enchants"]),
     } }
 
     local debuffRows = {
@@ -339,8 +385,13 @@ function mod:GetOptions()
         flag("showDuration", L["Show the time left"], nil, true),
     }
     if mod.db.showDuration then
-        textRows[#textRows + 1] = choice("durationPosition", L["Time position"], points)
+        textRows[#textRows + 1] = choice("durationPosition", L["Time position"], timePoints)
+        textRows[#textRows + 1] = choice("timeStyle", L["Time format"], {
+            { value = "short",  text = "58m, 2h" },
+            { value = "spaced", text = "58 m, 63 m" },
+        }, L["The second one counts in minutes up to an hour and a half, as the game's own row does."])
         textRows[#textRows + 1] = num("durationSize", L["Time size"], 6, 24, 1)
+        textRows[#textRows + 1] = color("durationColor", L["Time color"])
         textRows[#textRows + 1] = num("durationX", L["Time horizontal offset"], -30, 30, 1)
         textRows[#textRows + 1] = num("durationY", L["Time vertical offset"], -30, 30, 1)
     end

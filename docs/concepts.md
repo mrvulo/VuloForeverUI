@@ -686,6 +686,11 @@ scaled together as one mover (`classes_priest`).
 - Row length handed to the flow layout is `n*(size+pad) - pad + size/2`,
   never exactly `n*(size+pad)`: the engine sums widths as it goes, and at
   spacing 0 float rounding wrapped one icon early.
+- A time below the icon (`durationPosition = "BELOW"`) takes its room from the
+  row step: `Style.TextRoom`, used by the line spacing, the block's size,
+  `A.SlotAt` and the preview alike. The look of the client's own row (the
+  player's wish, 2026-12-27) is one button; it keeps the look before it in
+  `db.lookBefore` and never touches place, direction or icons per row.
 - Weapon enchants are read only through `ns.WeaponEnchant`
   (`Core/WeaponEnchant.lua`). The client can list an enchant without its time
   (after a reload or a death), and no event is known to announce the time:

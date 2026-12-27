@@ -82,6 +82,12 @@ local function snapped(kind, db, frame)
     return size, ns:PixelSnap(padOf(kind, db), frame)
 end
 
+-- The room under every row for a time that stands below its icons, on whole
+-- pixels like the rest.
+local function textRoom(db, frame)
+    return ns:PixelSnap(A.Style.TextRoom(db), frame)
+end
+
 -- The longest a row may be for `n` icons. The engine sums each icon's width
 -- and spacing as it goes and wraps once the sum passes this; an exact
 -- n * (size + pad) leaves no margin at spacing 0, and float rounding then
@@ -118,8 +124,20 @@ local function sizeHolder(kind, db)
     if not b then return end
     local size, pad = snapped(kind, db, b.holder)
     local w = perRow(kind, db) * (size + pad) - pad
-    local h = rowsOf(kind, db) * (size + pad) - pad
-    b.holder:SetSize(math.max(w, size), math.max(h, size))
+    local h = rowsOf(kind, db) * (size + pad + textRoom(db, b.holder)) - pad
+    w, h = math.max(w, size), math.max(h, size)
+    -- A moved block is saved by its centre: grown or shrunk in place, its first
+    -- row would walk by half the difference, at the screen's edge off it. The
+    -- corner the icons start in stays put instead. Only within one profile, and
+    -- not where a link or an anchor already decides the place.
+    local pos = db[kind]
+    if b.laidPos == pos and pos.moved and pos.x and pos.y and not pos.anchorEnabled
+        and not ns:GetMoverLink(b.mover.key) then
+        pos.x = pos.x + (w - b.laidW) / 2 * (db.growthX == "left" and -1 or 1)
+        pos.y = pos.y + (h - b.laidH) / 2 * (db.growthY == "up" and 1 or -1)
+    end
+    b.laidPos, b.laidW, b.laidH = pos, w, h
+    b.holder:SetSize(w, h)
 end
 
 -- The holder sits wherever the mover put it, usually between two pixels. The
@@ -139,6 +157,9 @@ local function placeContainer(kind)
         dx = (math.floor(x / px + 0.5) - x / px) * px
         dy = (math.floor(y / px + 0.5) - y / px) * px
     end
+    -- Rows that grow upwards start with an icon at the bottom edge: its time
+    -- needs its room inside the block too.
+    if corner:find("BOTTOM") then dy = dy + textRoom(db, holder) end
     -- Kept for the weapon enchants (Enchants.lua), which start the buff row
     -- from the same corner on the same pixel grid.
     b.corner, b.dx, b.dy = corner, dx, dy
@@ -179,18 +200,19 @@ function A.SlotAt(kind, x, y)
     local size, pad, used, line = b.size, b.pad, b.used, b.line
     if not (size and pad and used and line) then return nil end
     local step = size + pad
+    local rowStep = step + (b.room or 0)
     local fromLeft, fromTop = corner:find("LEFT") ~= nil, corner:find("TOP") ~= nil
     local ox = (fromLeft and hl + used * step or hr - used * step) + (b.dx or 0)
     local oy = (fromTop and ht or hb) + (b.dy or 0)
     local rx = fromLeft and (x - ox) or (ox - x)
     local ry = fromTop and (oy - y) or (y - oy)
     if rx < 0 or ry < 0 then return nil end
-    local col, row = math.floor(rx / step), math.floor(ry / step)
-    if col >= line or rx - col * step > size or ry - row * step > size then return nil end
+    local col, row = math.floor(rx / step), math.floor(ry / rowStep)
+    if col >= line or rx - col * step > size or ry - row * rowStep > size then return nil end
     local index = row * line + col + 1
     if index > countFor(kind, db) then return nil end
     local left = fromLeft and (ox + col * step) or (ox - col * step - size)
-    local bottom = fromTop and (oy - row * step - size) or (oy + row * step)
+    local bottom = fromTop and (oy - row * rowStep - size) or (oy + row * rowStep)
     return index, left, left + size, bottom
 end
 
@@ -242,7 +264,7 @@ local function newContainer(holder, kind, db)
         sortDirection   = _G.AuraContainerSortDirection and _G.AuraContainerSortDirection.Normal,
         initializeFrame = A.Style.Initializer(kind, db, holder),
         layout = { elementWidth = size, elementHeight = size,
-                   elementSpacing = pad, lineSpacing = pad },
+                   elementSpacing = pad, lineSpacing = pad + textRoom(db, holder) },
     }
     if not pcall(c.AddAuraGroup, c, "all", filterFor(kind), opts) then return nil end
     return c
@@ -410,6 +432,7 @@ function A.Build(mod)
         b.container = newContainer(b.holder, kind, db)
         -- the sizes the engine lays out with until the next build (A.SlotAt)
         b.size, b.pad = snapped(kind, db, b.holder)
+        b.room = textRoom(db, b.holder)
         if not b.container then
             -- NOT `available = false`: the widget itself answered for this
             -- client in canBuild(). A group that would not take is a bad

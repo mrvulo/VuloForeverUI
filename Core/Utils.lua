@@ -139,30 +139,46 @@ function ns:PixelSnap(value, frame)
 end
 
 -- Duration text on an engine-made aura button: the client formats the time
--- itself, we only say in which words. Seconds up to a minute, then "5m", "2h",
--- "3d" -- Blizzard's own one-letter shape, which is what fits under an icon.
+-- itself, we only say in which words. Two wordings:
+--   short   "58m", "2h", plain seconds under a minute -- fits on an icon
+--   spaced  "58 m", "63 m", "12 s", as the client writes under its own row: a
+--           unit takes over at one and a half of it, so an hour stays "60 m"
 -- Shared, because every aura display in the suite wants the same wording.
-local durationFormatter
+-- { from this many seconds, one unit, format }
+local AURA_WORDS = {
+    short  = { { 0, 1, "%d" },   { 60, 60, "%dm" },  { 3600, 3600, "%dh" },  { 86400, 86400, "%dd" } },
+    spaced = { { 0, 1, "%d s" }, { 90, 60, "%d m" }, { 5400, 3600, "%d h" }, { 129600, 86400, "%d d" } },
+}
+local durationFormatters = {}
 
-function ns.AuraDurationFormatter()
-    if durationFormatter ~= nil then return durationFormatter or nil end
-    durationFormatter = false
+function ns.AuraDurationFormatter(wording)
+    wording = AURA_WORDS[wording] and wording or "short"
+    if durationFormatters[wording] ~= nil then return durationFormatters[wording] or nil end
+    durationFormatters[wording] = false
     local util = C_StringUtil
     if not (util and util.CreateNumericRuleFormatter) then return nil end
     local ok, f = pcall(util.CreateNumericRuleFormatter)
     if not ok or not f then return nil end
     local Up = Enum.NumericRuleFormatRounding and Enum.NumericRuleFormatRounding.Up
-    -- rounding sits on the COMPONENT: on the breakpoint it would only round
-    -- `step`, which is not set, and 91 s would read "2m".
-    local okSet = pcall(f.SetBreakpoints, f, {
-        { threshold = 0,     format = "%d" },
-        { threshold = 60,    format = "%dm", components = { { div = 60, rounding = Up } } },
-        { threshold = 3600,  format = "%dh", components = { { div = 3600, rounding = Up } } },
-        { threshold = 86400, format = "%dd", components = { { div = 86400, rounding = Up } } },
-    })
-    if not okSet then return nil end
-    durationFormatter = f
+    local points = {}
+    for i, w in ipairs(AURA_WORDS[wording]) do
+        points[i] = { threshold = w[1], format = w[3] }
+        -- rounding sits on the COMPONENT: on the breakpoint it would only round
+        -- `step`, which is not set, and 91 s would read "2m".
+        if w[2] > 1 then points[i].components = { { div = w[2], rounding = Up } } end
+    end
+    if not pcall(f.SetBreakpoints, f, points) then return nil end
+    durationFormatters[wording] = f
     return f
+end
+
+-- The same words for a time we can read ourselves (weapon enchants).
+function ns.AuraDurationWords(seconds, wording)
+    local words = AURA_WORDS[wording] or AURA_WORDS.short
+    for i = #words, 1, -1 do
+        local w = words[i]
+        if seconds >= w[1] or i == 1 then return w[3], math.ceil(seconds / w[2]) end
+    end
 end
 
 -- Four one-pixel edge textures, not a filled quad: outlines an icon or bar

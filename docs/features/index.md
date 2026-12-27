@@ -125,6 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
+| F-148 | Auren: Aussehen wie die Reihe des Spiels auf Knopfdruck; Zeit unter dem Symbol, Zeitfarbe und Zeitformat | Auren | gebaut | – |
 | F-147 | Namensplaketten: Symbol von Überwältigen über der Plakette des Ziels, sobald es einsetzbar ist | Namensplaketten | gebaut | – |
 | F-146 | Eintrag in den Optionen des Spiels unter AddOns, mit Knopf zu den Einstellungen | Oberfläche | gebaut | – |
 | F-145 | Namensplaketten zusätzlich als eigenes Addon VuloPlates; neben VuloForeverUI hält es still | Namensplaketten | gebaut | – |
@@ -898,6 +899,14 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-148 Auren wie im Spiel
+- **Wenn** du bei den Auren „Aussehen wie im Spiel“ drückst, **dann** zeigen Vorschau und Reihen sofort ganze Symbole ohne Rand und ohne Wischer, darunter die Zeit in Gold als „22 m“, „63 m“; Waffenverzauberungen haben einen lila Rand.
+- **Dann** heißt derselbe Knopf „Zurück zu meinem Look“; ein Druck stellt Größe, Rand, Wischer und Zeit wie vorher wieder her, auch nach /reload.
+- **Dann** bleiben Platz, Richtung und Zahl der Symbole unverändert.
+- **Angenommen** die Zeit steht „Unter dem Symbol“ und die Buffs füllen zwei Reihen, **dann** verdeckt keine Zeit die Symbole der nächsten Reihe, auch wenn die Reihen nach oben wachsen, und der Kasten im Edit Mode umschließt die Zeiten.
+- **Dann** laufen die Zeiten auch im Kampf weiter, und das SpellID-Schild trifft weiter das richtige Symbol, auch in der zweiten Reihe.
+- „Position der Zeit“, „Zeitformat“ und „Farbe der Zeit“ lassen sich einzeln einstellen.
 
 ### F-147 Überwältigen bereit
 - **Angenommen** du spielst einen Krieger in Kampfhaltung mit genug Wut und hast einen Gegner im Ziel, **wenn** er einem deiner Angriffe ausweicht, **dann** erscheint über seiner Plakette das Symbol von Überwältigen mit abgerundeten Ecken und pulsierendem goldenem Schein.

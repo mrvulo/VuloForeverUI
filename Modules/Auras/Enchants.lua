@@ -27,16 +27,6 @@ local SLOTS = {
 local bar                -- { holder = the buff block, buttons = {} }
 local mod                -- the auras module, handed in by Build
 
--- The same wording as the engine's formatter on the buff rows (Core/Utils.lua
--- AuraDurationFormatter): plain seconds, then whole minutes, hours, days,
--- each rounded up.
-local function shortTime(s)
-    if s >= 86400 then return "%dd", math.ceil(s / 86400) end
-    if s >= 3600 then return "%dh", math.ceil(s / 3600) end
-    if s >= 60 then return "%dm", math.ceil(s / 60) end
-    return "%d", math.ceil(s)
-end
-
 -- ---------------------------------------------------------------------------
 -- Buttons
 -- ---------------------------------------------------------------------------
@@ -89,15 +79,18 @@ local function styleButton(button, db, holder)
     end
 
     local font = ns.ModuleFontPath("auras")
-    local anchors = A.Style.ANCHORS
-    local function place(fs, point, x, y, fontSize)
-        local a = anchors[point] or anchors.CENTER
-        fs:SetFont(font, fontSize, "OUTLINE")
-        fs:ClearAllPoints()
-        fs:SetPoint(a[1], button, a[1], a[2] + x, a[3] + y)
-    end
-    place(button.duration, db.durationPosition, db.durationX, db.durationY, db.durationSize)
-    place(button.count, db.stackPosition, db.stackX, db.stackY, db.stackSize)
+    button.duration:SetFont(font, db.durationSize, "OUTLINE")
+    button.duration:SetTextColor(A.Style.TimeColor(db))
+    A.Style.PlaceText(button.duration, db.durationPosition, db.durationX, db.durationY, button)
+    button.count:SetFont(font, db.stackSize, "OUTLINE")
+    A.Style.PlaceText(button.count, db.stackPosition, db.stackX, db.stackY, button)
+
+    -- the client's own frame for them, 32 on a 30 icon as in its row
+    local out = size / 30
+    button.purple:ClearAllPoints()
+    button.purple:SetPoint("TOPLEFT", button, "TOPLEFT", -out, out)
+    button.purple:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", out, -out)
+    button.purple:SetShown(db.enchantBorder)
     button.duration:SetShown(db.showDuration)
     button.count:SetShown(db.showStacks)
 end
@@ -113,6 +106,9 @@ local function newButton(holder, slot)
     b.mask:SetTexture(A.Style.ROUND.MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     b.ring = b:CreateTexture(nil, "OVERLAY", nil, 1)
     b.ring:Hide()
+    b.purple = b:CreateTexture(nil, "OVERLAY", nil, 2)
+    b.purple:SetTexture("Interface\\Buttons\\UI-TempEnchant-Border")
+    b.purple:Hide()
     for _, t in pairs(b.edges) do
         if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false) end
         if t.SetTexelSnappingBias then t:SetTexelSnappingBias(0) end
@@ -168,7 +164,7 @@ local function update()
         else
             b.icon:SetTexture(GetInventoryItemTexture("player", b.inv))
             if secs then
-                b.duration:SetFormattedText(shortTime(secs))
+                b.duration:SetFormattedText(ns.AuraDurationWords(secs, mod.db.timeStyle))
             else
                 b.duration:SetText("")
             end

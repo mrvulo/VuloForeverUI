@@ -35,7 +35,7 @@ local DEBUFF_ART = {
 }
 -- The dispel type each sample debuff stands for, in DEBUFF_ART's order.
 local DEBUFF_TYPE = { "dispelMagic", "dispelCurse", "dispelDisease", "dispelPoison", "dispelBleed", "dispelNone" }
-local TIMES  = { "58m", "12s", "2h", "4s", "27m", "9s" }
+local TIMES  = { 3480, 12, 6600, 4, 1620, 9 }      -- seconds, worded like the real ones
 local STACKS = { "", "3", "", "", "5", "" }
 
 local header, mod
@@ -58,12 +58,6 @@ local function newIcon(parent)
     return f
 end
 
-local function placeText(fs, point, x, y, button)
-    local a = A.Style.ANCHORS[point] or A.Style.ANCHORS.CENTER
-    fs:ClearAllPoints()
-    fs:SetPoint(a[1], button, a[1], a[2] + x, a[3] + y)
-end
-
 -- One block, laid out from the top corner its growth starts in. Returns the
 -- block's width and height.
 local function layoutBlock(kind, db)
@@ -78,7 +72,9 @@ local function layoutBlock(kind, db)
     local across = math.min(count, perRow)
     local down = math.ceil(count / math.max(1, perRow))
     local w = across * size + math.max(0, across - 1) * pad
-    local h = down * size + math.max(0, down - 1) * pad
+    -- a time under the icons takes its room below every row
+    local room = A.Style.TextRoom(db)
+    local h = down * (size + room) + math.max(0, down - 1) * pad
     block:SetSize(math.max(w, 1), math.max(h, 1))
 
     local zoom = (buffs and db.buffZoom or db.debuffZoom) / 100
@@ -96,7 +92,7 @@ local function layoutBlock(kind, db)
         local col = (i - 1) % perRow
         local row = math.floor((i - 1) / perRow)
         local x = col * (size + pad)
-        local y = row * (size + pad)
+        local y = row * (size + room + pad) + (upward and room or 0)
         f:ClearAllPoints()
         if fromRight and upward then
             f:SetPoint("BOTTOMRIGHT", block, "BOTTOMRIGHT", -x, y)
@@ -152,10 +148,15 @@ local function layoutBlock(kind, db)
 
         local t = (i - 1) % #TIMES + 1
         f.duration:SetFont(font, db.durationSize, "OUTLINE")
-        placeText(f.duration, db.durationPosition, db.durationX, db.durationY, f)
-        f.duration:SetText(db.showDuration and TIMES[t] or "")
+        f.duration:SetTextColor(A.Style.TimeColor(db))
+        A.Style.PlaceText(f.duration, db.durationPosition, db.durationX, db.durationY, f)
+        if db.showDuration then
+            f.duration:SetFormattedText(ns.AuraDurationWords(TIMES[t], db.timeStyle))
+        else
+            f.duration:SetText("")
+        end
         f.stacks:SetFont(font, db.stackSize, "OUTLINE")
-        placeText(f.stacks, db.stackPosition, db.stackX, db.stackY, f)
+        A.Style.PlaceText(f.stacks, db.stackPosition, db.stackX, db.stackY, f)
         f.stacks:SetText(db.showStacks and STACKS[t] or "")
         f:Show()
     end

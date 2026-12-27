@@ -37,13 +37,29 @@ local ANCHORS = {
     BOTTOMLEFT  = { "BOTTOMLEFT",   1,  1 },
     BOTTOM      = { "BOTTOM",       0,  1 },
     BOTTOMRIGHT = { "BOTTOMRIGHT", -1,  1 },
+    -- under the icon, not on it; the rows make room for it (Style.TextRoom)
+    BELOW       = { "TOP",          0, -2, "BOTTOM" },
 }
-Style.ANCHORS = ANCHORS
 
+-- Shared with the weapon enchants and the preview, so a text sits in the same
+-- place on all three.
 local function placeText(fs, point, x, y, button)
     local a = ANCHORS[point] or ANCHORS.CENTER
     fs:ClearAllPoints()
-    fs:SetPoint(a[1], button, a[1], a[2] + x, a[3] + y)
+    fs:SetPoint(a[1], button, a[4] or a[1], a[2] + x, a[3] + y)
+end
+Style.PlaceText = placeText
+
+-- The height a time under the icon needs below every row of icons; 0 while the
+-- time stands on the icon. Bars.lua and the preview add it to the row step.
+function Style.TextRoom(db)
+    if not (db.showDuration and db.durationPosition == "BELOW") then return 0 end
+    return math.max(0, db.durationSize + 3 - math.min(0, db.durationY))
+end
+
+function Style.TimeColor(db)
+    local c = db.durationColor
+    return c.r, c.g, c.b
 end
 
 -- ---------------------------------------------------------------------------
@@ -223,6 +239,8 @@ function Style.Initializer(kind, db, holder)
         cd:SetReverse(swipe == "reverse")
         cd:SetDrawSwipe(swipe ~= "none")
         cd:SetDrawEdge(false)
+        -- no swipe, no flash at its end either
+        if swipe == "none" and cd.SetDrawBling then cd:SetDrawBling(false) end
         cd:SetHideCountdownNumbers(true)
         if round then
             -- the swipe in the rounded shape too, grown like the icon's mask:
@@ -262,6 +280,7 @@ function Style.Initializer(kind, db, holder)
 
         local duration = button:CreateFontString(nil, "OVERLAY")
         duration:SetFont(font, db.durationSize, "OUTLINE")
+        duration:SetTextColor(Style.TimeColor(db))
         placeText(duration, db.durationPosition, db.durationX, db.durationY, button)
 
         register(button, "SetIcon", icon)
@@ -269,7 +288,7 @@ function Style.Initializer(kind, db, holder)
         if db.showStacks then register(button, "SetApplicationCount", stacks, {}) end
 
         if db.showDuration then
-            local f = ns.AuraDurationFormatter()
+            local f = ns.AuraDurationFormatter(db.timeStyle)
             if not (f and register(button, "SetDurationText", duration, { textFormatter = f })) then
                 -- no formatter on this client: better the client's wording
                 -- than none at all
