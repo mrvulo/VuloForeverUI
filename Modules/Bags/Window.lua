@@ -41,6 +41,48 @@ function Window.ContentTop()
     return headTop() + HEADER_H + TOOL_ROW
 end
 
+-- ------------------------------------------------------- rounded corners --
+
+-- "Rounded windows": the ground and the border of a box with round corners, in
+-- place of its flat texture and its four straight edges. The art is white and
+-- cut into nine, so the corners keep their size at any window size.
+local ROUND_FILL = "Interface\\AddOns\\VuloForeverUI\\Media\\textures\\round-fill"
+local ROUND_RING = "Interface\\AddOns\\VuloForeverUI\\Media\\textures\\round-ring"
+
+local function isRound() return Bags.db().roundWindows == true end
+
+-- The ring is one unit thick; a thicker border is several, one inside the
+-- other. `size` 0 leaves the border out.
+local function paintRound(f, size, br, bg, bb, ba, r, g, b, a)
+    local box = f.roundBox
+    if not box then
+        box = { fill = ns.SlicedTexture(f, ROUND_FILL, "BACKGROUND", -7), rings = {} }
+        f.roundBox = box
+    end
+    box.fill:SetVertexColor(br, bg, bb, ba)
+    box.fill:Show()
+    size = math.floor((size or 0) + 0.5)
+    for i = 1, math.max(size, #box.rings) do
+        local ring = box.rings[i]
+        if not ring and i <= size then
+            ring = ns.SlicedTexture(f, ROUND_RING, "BORDER", 7)
+            ring:ClearAllPoints()
+            ring:SetPoint("TOPLEFT", f, "TOPLEFT", i - 1, 1 - i)
+            ring:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 1 - i, i - 1)
+            box.rings[i] = ring
+        end
+        if i <= size then ring:SetVertexColor(r, g, b, a) end
+        ring:SetShown(i <= size)
+    end
+end
+
+local function hideRound(f)
+    local box = f.roundBox
+    if not box then return end
+    box.fill:Hide()
+    for _, ring in ipairs(box.rings) do ring:Hide() end
+end
+
 -- ---------------------------------------------------------------- chrome --
 
 -- One tool button: an icon, a tooltip, and a click. They live in a row under
@@ -222,13 +264,20 @@ local function build(win)
     sbg:SetColorTexture(1, 1, 1, 0.08)
     local edges = ns.MakeEdges(search, "BORDER")
     local function edge(focused)
-        if focused then
-            ns.LayoutEdges(edges, search, 1, 1, 0.82, 0.3, 0.9, 0)
+        local r, g, b, a = 0.6, 0.6, 0.65, 0.55
+        if focused then r, g, b, a = 1, 0.82, 0.3, 0.9 end
+        local round = isRound()
+        sbg:SetShown(not round)
+        ns.LayoutEdges(edges, search, round and 0 or 1, r, g, b, a, 0)
+        if round then
+            paintRound(search, 1, 1, 1, 1, 0.08, r, g, b, a)
         else
-            ns.LayoutEdges(edges, search, 1, 0.6, 0.6, 0.65, 0.55, 0)
+            hideRound(search)
         end
     end
     edge(false)
+    -- the setting can change while the window is open (Window.Layout)
+    function search.PaintEdge() edge(search:HasFocus()) end
 
     local glass = search:CreateTexture(nil, "ARTWORK")
     glass:SetTexture("Interface\\Common\\UI-Searchbox-Icon")
@@ -894,6 +943,7 @@ function Window.Layout(win)
     f.search.hint:SetText(L["Search"])
     f.search.hint:SetShown(not f.search:HasFocus() and (f.search:GetText() or "") == "")
     f.search:SetShown(db.search ~= false)
+    f.search.PaintEdge()
 
     Window.LayoutTools(win)
 
@@ -931,6 +981,10 @@ function Window.PaintLook(f, title, portrait)
     f.close:SetShown(not standard)
     f.title:SetShown(not standard)
     f.bg:ClearAllPoints()
+    -- The Standard look keeps the client's frame, corners and all.
+    local round = isRound() and not standard
+    f.bg:SetShown(not round)
+    if not round then hideRound(f) end
     if standard then
         -- The template's own ground is translucent (it sits at the bottom,
         -- see above); ours is the dark of the client's flat panels, inside
@@ -939,6 +993,11 @@ function Window.PaintLook(f, title, portrait)
         f.bg:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -3, 3)
         f.bg:SetColorTexture(0.06, 0.06, 0.07, 0.97)
         ns.LayoutEdges(f.edges, f, 0, 0, 0, 0, 0, 0)
+    elseif round then
+        ns.LayoutEdges(f.edges, f, 0, 0, 0, 0, 0, 0)
+        paintRound(f, db.borderSize or 1,
+            db.bgColor.r, db.bgColor.g, db.bgColor.b, db.bgColor.a or 0.97,
+            db.borderColor.r, db.borderColor.g, db.borderColor.b, db.borderColor.a or 0.12)
     else
         f.bg:SetAllPoints(f)
         f.bg:SetColorTexture(db.bgColor.r, db.bgColor.g, db.bgColor.b, db.bgColor.a or 0.97)

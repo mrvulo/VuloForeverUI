@@ -130,6 +130,8 @@ local function bagsPage()
         slider("iconZoom", L["Icon zoom"], 0, 0.2, 0.01),
         toggle("roundSlots", L["Rounded slots"],
             L["Icons, borders and empty slots get rounded corners."]),
+        toggle("roundWindows", L["Rounded windows"],
+            L["The bag window, the bank window and their search field get rounded corners. In the Standard style the frame is the game's own, so only the search field changes."]),
 
         toggle("hideEmptyCategories", L["Hide categories with 0 items"]),
         toggle("autoSize", L["Size automatically"],

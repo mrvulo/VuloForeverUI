@@ -105,11 +105,18 @@ These apply to every visible change, in every module.
   close button), our own dark ground under it, the template's `Bg` at level 0
   and `NineSlice` at window level + 1. Window level is 3 (below item buttons at
   10, above the template ground).
+- **Rounded windows** (`roundWindows`, off by default: square for everyone,
+  round only for who switches it on, the player's call 2026-12-24): bag window, bank, offline bank and the search field are drawn
+  with the round-fill/round-ring art instead of flat ground and four edges.
+  The Standard look keeps the client's frame; only its search field is round.
+  Background colour, border colour and border size apply to both shapes.
 - **Header grid:** Modern header starts at `PAD`; Standard at y 30 and x 62
   (right of the portrait). `Window.ContentTop()` is where the first slot row
   starts; the side bar starts there too.
 - **Search field:** magnifier, grey placeholder `L["Search"]`, visible edge
   (gold while typing), Enter ends input, Escape clears. Same in both looks.
+  Its help tooltip stands beside the window, on the side with more room, never
+  over the slots (F-136).
 - **Side bar (`Sidebar.lua`):** the arrow is always there and IS the switch
   (`bagSidebar` / `bankSidebar`). Open → arrow points right, folded → left;
   one texture, mirrored. Icons 22 px, square item icons from the `ICON` table;

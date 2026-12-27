@@ -58,6 +58,7 @@ local mod = ns:RegisterModule("bags", {
         qualityBorder = true,
         markBagFamily = true,
         roundSlots    = true,
+        roundWindows  = false,      -- both windows and their search field (Window.lua)
         showCount     = true,
         countSize     = 11,
         showItemLevel = true,

@@ -232,11 +232,22 @@ end
 -- ------------------------------------------------------------------ help --
 
 -- The tooltip on the search box. Built when it is shown, so it is in the
--- language the player picked.
+-- language the player picked. It stands beside the window, on the side with
+-- more room: under the box it would cover the very items being searched.
 function Search.ShowHelp(owner)
-    GameTooltip:SetOwner(owner, "ANCHOR_BOTTOM")
+    local window = owner:GetParent()
+    local scale = window:GetEffectiveScale()
+    local left = (window:GetLeft() or 0) * scale
+    local right = UIParent:GetWidth() * UIParent:GetEffectiveScale() - (window:GetRight() or 0) * scale
+    GameTooltip:SetOwner(owner, "ANCHOR_NONE")
+    GameTooltip:ClearAllPoints()
+    if left >= right then
+        GameTooltip:SetPoint("TOPRIGHT", window, "TOPLEFT", -6, 0)
+    else
+        GameTooltip:SetPoint("TOPLEFT", window, "TOPRIGHT", 6, 0)
+    end
     GameTooltip:AddLine(L["Search"], 1, 1, 1)
-    GameTooltip:AddLine(L["Words look in the name. #word is a keyword, a number with < > or a range is the item level."], 0.8, 0.8, 0.8, true)
+    GameTooltip:AddLine(L["Words look in the name. #word is a keyword, a number with < or > or a range is the item level."], 0.8, 0.8, 0.8, true)
     GameTooltip:AddLine(" ")
     local rows = {
         { "#boe  #bop", L["Binding"] },

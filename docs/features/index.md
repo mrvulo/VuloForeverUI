@@ -125,6 +125,8 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
+| F-137 | Taschen und Bank: Fenster und Suchfeld mit abgerundeten Ecken, einschaltbar | Taschen | gebaut | – |
+| F-136 | Taschen: die Hilfe am Suchfeld steht neben dem Fenster und verdeckt keine Gegenstände | Taschen | gebaut | – |
 | F-140 | Upgrade-Pfeil in Taschen und Bank fragt den Ausrüstungsplaner, wenn er installiert ist | Taschen | gebaut | – |
 | F-135 | Chat: „Nachricht anzeigen“ bei einer zurückgehaltenen Nachricht zeigt ihren Text | Chat | gebaut | – |
 | F-134 | Schadensmesser: bei „Erlittener Schaden (Gegner)“ steht im Tooltip, welcher Spieler wie viel Schaden auf den Gegner gemacht hat | Schadensmesser | gebaut | – |
@@ -892,6 +894,16 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-137 Abgerundete Fenster
+- **Angenommen** der Stil ist „Modern“ und du hast „Abgerundete Fenster“ eingeschaltet (Standard: aus, eckig), **wenn** du Taschen, Bank oder die Bank von unterwegs öffnest, **dann** haben Fenster und Suchfeld runde Ecken; Hintergrund, Randfarbe und Randstärke gelten weiter.
+- **Wenn** du ins Suchfeld klickst, **dann** wird sein runder Rand golden, beim Verlassen wieder grau.
+- **Wenn** du „Abgerundete Fenster“ ausschaltest, **dann** sind Fenster und Suchfeld sofort wieder eckig, ohne /reload.
+- **Angenommen** der Stil ist „Standard“, **dann** bleibt der Rahmen der des Spiels und nur das Suchfeld ist rund.
+
+### F-136 Hilfe am Suchfeld
+- **Wenn** du in den Taschen oder in der Bank über das Suchfeld fährst, **dann** steht die Hilfe links oder rechts neben dem Fenster (wo mehr Platz ist), oben bündig, und verdeckt keinen Platz dieses Fensters.
+- Bekannte Grenze: Liegen Bank und Taschen direkt nebeneinander, kann sie das andere Fenster überdecken.
 
 ### F-140 Upgrade-Pfeil vom Ausrüstungsplaner
 - **Angenommen** der Ausrüstungsplaner ist installiert und „Ausrüstung bewerten für“ steht auf „Automatisch“ (Standard), **wenn** ein Gegenstand laut Tooltip „Upgrade für dich“ ist, **dann** trägt er in Taschen und Bank den Pfeil, sonst nicht.
