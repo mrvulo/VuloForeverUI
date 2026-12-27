@@ -714,6 +714,13 @@ scaled together as one mover (`classes_priest`).
   slots (`Extras.AlertBase`, from the settings). In another stance the client
   answers "not usable", so there is no "switch stance" cue. Warriors only, on
   by default.
+  Compared with how others solve it on this client (2026-12-27, their reports,
+  not measured by us): in Battle Stance `IsSpellUsable` follows the dodge AND
+  the target -- a mob hit by Cleave that dodges does not light up another
+  target, though a target change may lag up to half a second. The window itself
+  is a combo point of the player (5 s, any stance, also from Bloodthrill); it
+  says nothing about WHICH mob dodged, `UNIT_COMBAT` "DODGE" does, up to half a
+  second late. That pair is the way to a cue in the other stances, if wanted.
 
 ## Skins (`Modules/Skins/`)
 
