@@ -599,6 +599,8 @@ local function generalPage()
         extras[#extras + 1] = toggle("overpowerEnabled", L["Overpower Ready"],
             { tooltip = L["Shows the Overpower icon above your target's nameplate as soon as you can use it: the target has dodged, you are in the right stance and have enough rage."], inline = {
                 gear(L["Overpower Ready"], {
+                    toggle("overpowerAnyStance", L["Also in other stances"],
+                        { tooltip = L["In Berserker and Defensive Stance the icon shows pale and without its glow after a dodge: switch to Battle Stance to use it."] }),
                     slider("overpowerSize", L["Size"], 16, 64),
                     slider("overpowerX", L["X Offset"], -150, 150),
                     slider("overpowerY", L["Y Offset"], -100, 100),

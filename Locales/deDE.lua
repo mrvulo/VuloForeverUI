@@ -635,6 +635,8 @@ ns:RegisterLocale("deDE", {
     ["Shows your combo points under the plate of your target."] = "Zeigt deine Kombopunkte unter der Plakette deines Ziels.",
     ["Overpower Ready"] = "Überwältigen bereit",
     ["Shows the Overpower icon above your target's nameplate as soon as you can use it: the target has dodged, you are in the right stance and have enough rage."] = "Zeigt das Symbol von Überwältigen über der Plakette deines Ziels, sobald du es einsetzen kannst: Das Ziel ist ausgewichen, du bist in der richtigen Haltung und hast genug Wut.",
+    ["Also in other stances"] = "Auch in anderen Haltungen",
+    ["In Berserker and Defensive Stance the icon shows pale and without its glow after a dodge: switch to Battle Stance to use it."] = "In Berserker- und Verteidigungshaltung erscheint das Symbol nach einem Ausweichen blass und ohne Leuchten: Wechsle in die Kampfhaltung, um Überwältigen einzusetzen.",
     ["Pip Height"] = "Höhe der Punkte",
     ["Nameplates"] = "Namensplaketten",
     -- Cooldown Manager: Formen, Leuchten, Einstellungen pro Zauber

@@ -635,6 +635,8 @@ ns:RegisterLocale("frFR", {
     ["Shows your combo points under the plate of your target."] = "Affiche vos points de combo sous la barre d'info de votre cible.",
     ["Overpower Ready"] = "Fulgurance disponible",
     ["Shows the Overpower icon above your target's nameplate as soon as you can use it: the target has dodged, you are in the right stance and have enough rage."] = "Affiche l'icône de Fulgurance au-dessus de la barre d'info de votre cible dès que vous pouvez l'utiliser : la cible a esquivé, vous êtes dans la bonne posture et avez assez de rage.",
+    ["Also in other stances"] = "Aussi dans les autres postures",
+    ["In Berserker and Defensive Stance the icon shows pale and without its glow after a dodge: switch to Battle Stance to use it."] = "En posture berserker et défensive, l'icône apparaît pâle et sans lueur après une esquive : passez en posture de combat pour l'utiliser.",
     ["Pip Height"] = "Hauteur des points",
     ["Nameplates"] = "Barres d'info",
     -- Cooldown Manager: Formen, Leuchten, Einstellungen pro Zauber

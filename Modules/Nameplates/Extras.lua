@@ -345,7 +345,7 @@ end
 --
 -- The client knows when the target has dodged: IsSpellUsable says yes to
 -- Overpower only then (and in the right stance, with the rage for it). There
--- is no combat log to watch a dodge in, and none is needed. The spell's own
+-- is no combat log to watch a dodge in, and here none is needed. The spell's own
 -- cooldown is the second question; without the global one, or the icon would
 -- blink on every other ability.
 --
@@ -362,6 +362,36 @@ function Extras.IsWarrior()
     return UnitClassBase("player") == "WARRIOR"
 end
 
+-- The other two stances. There the client answers "not usable" whatever the
+-- target did, so the window has to be known another way: a dodge gives the
+-- warrior a combo point, in any stance, and the point is the window -- up to
+-- five seconds, gone when Overpower is used. It does not say WHICH enemy
+-- dodged (Cleave hits two): UNIT_COMBAT does, up to half a second later.
+-- Until that report comes the target is taken for it. A combo count that
+-- cannot be read opens no window: then there is no cue, never a wrong one.
+local BATTLE_STANCE = 17            -- GetShapeshiftFormID
+local WINDOW = 5
+local DODGE_BEFORE, DODGE_AFTER = 0.5, 1    -- the report around the point
+local SETTLE = 0.5                  -- "usable" may lag a stance switch this long
+local CUE_ALPHA = 0.6
+
+local points, gainedAt, windowEnds = 0, -math.huge, 0
+local dodger, dodgerNamed           -- the plate the window belongs to; from a report?
+local dodgeAt, dodgePlate = -math.huge, nil
+local battle, battleAt = true, -math.huge
+
+local function windowOn(plate)
+    return dodger == plate and GetTime() < windowEnds
+end
+
+-- Bright: press it now. Pale and still: the window is open, change stance.
+local function styleAlert(plate, cue)
+    if plate.alertCue == cue then return end
+    plate.alertCue = cue
+    plate.alertIcon:SetDesaturated(cue)
+    plate.alertHalo:SetShown(not cue)
+end
+
 local function paintAlert()
     local plate = alertPlate
     if not (plate and plate.unit and overpower) then
@@ -369,16 +399,76 @@ local function paintAlert()
         alertTicker = nil
         return
     end
-    -- Both answers may be secret: "nothing" is found by type, the rest folded.
-    local usable = C_Spell.IsSpellUsable(overpower)
-    if not ns.Exists(usable) then usable = false end
+    local form = GetShapeshiftFormID()
+    -- a stance that cannot be read counts as the right one: no cue
+    local now = not ns.CanRead(form) or type(form) ~= "number" or form == BATTLE_STANCE
+    if now and not battle then battleAt = GetTime() end
+    battle = now
+
     local dead = UnitIsDeadOrGhost(plate.unit)
-    if ns.CanRead(dead) and dead == true then usable = false end
+    dead = ns.CanRead(dead) and dead == true
+    local open = NP.db().overpowerAnyStance and not dead and windowOn(plate)
+    if battle then
+        -- Both answers may be secret: "nothing" is found by type, the rest folded.
+        local usable = C_Spell.IsSpellUsable(overpower)
+        if dead or not ns.Exists(usable) then usable = false end
+        -- just switched for it: the cue stands until the client has caught up
+        local floor = (open and GetTime() - battleAt < SETTLE) and CUE_ALPHA or 0
+        styleAlert(plate, false)
+        ns.AlphaFromBool(plate.alert, usable, 1, floor)
+    else
+        styleAlert(plate, true)
+        plate.alert:SetAlpha(open and CUE_ALPHA or 0)
+    end
     local ready = true
     local cd = C_Spell.GetSpellCooldownDuration(overpower, true)
     if ns.Exists(cd) then ready = cd:IsZero() end
-    ns.AlphaFromBool(plate.alert, usable, 1, 0)
     ns.AlphaFromBool(plate.alertGate, ready, 1, 0)
+end
+
+-- The player's combo points changed: one more opens the window (or starts it
+-- over), none left closes it.
+function Extras.OnComboPoint()
+    if not overpower then return end
+    local v = UnitPower("player", Enum.PowerType.ComboPoints)
+    if not ns.CanRead(v) or type(v) ~= "number" then
+        points, windowEnds = 0, 0
+        return
+    end
+    local now = GetTime()
+    if v > points then
+        gainedAt, windowEnds = now, now + WINDOW
+        dodgerNamed = dodgePlate ~= nil and now - dodgeAt <= DODGE_BEFORE
+        dodger = dodgerNamed and dodgePlate or alertPlate
+    elseif v == 0 then
+        windowEnds = 0
+    end
+    points = v
+    if alertPlate then paintAlert() end
+end
+
+-- An enemy avoided something, anybody's: it only counts next to a new point.
+function Extras.OnUnitCombat(_, unit, action)
+    if not overpower or not ns.CanRead(action) or action ~= "DODGE" then return end
+    if not ns.CanRead(unit) or type(unit) ~= "string" then return end
+    local plate = NP.plates[unit] or (unit == "target" and alertPlate) or nil
+    if not plate then return end
+    -- In a group another enemy may dodge a friend's attack in the same moment:
+    -- a report about the target outweighs one about anybody else.
+    local now, mine = GetTime(), plate == alertPlate
+    if not mine and dodgePlate and dodgePlate == alertPlate and now - dodgeAt <= DODGE_BEFORE then return end
+    dodgeAt, dodgePlate = now, plate
+    if (mine or not dodgerNamed) and now - gainedAt <= DODGE_AFTER then
+        dodger, dodgerNamed = plate, true
+        if alertPlate then paintAlert() end
+    end
+end
+
+-- The plate goes back to the pool: the next enemy on it has dodged nothing.
+function Extras.DropAlert(plate)
+    Extras.HideAlert(plate)
+    if dodger == plate then dodger = nil end
+    if dodgePlate == plate then dodgePlate = nil end
 end
 
 function Extras.HideAlert(plate)

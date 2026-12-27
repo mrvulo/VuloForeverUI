@@ -903,7 +903,10 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Angenommen** du spielst einen Krieger in Kampfhaltung mit genug Wut und hast einen Gegner im Ziel, **wenn** er einem deiner Angriffe ausweicht, **dann** erscheint über seiner Plakette das Symbol von Überwältigen mit pulsierendem goldenem Schein.
 - **Wenn** du Überwältigen benutzt oder das Zeitfenster abläuft, **dann** verschwindet das Symbol; ohne Ausweichen erscheint es nie.
 - **Dann** erscheint es nur beim Ziel, nie bei anderen Gegnern, und verdeckt weder Name noch Schlachtzugssymbol, Stärkungszauber oder Elite-Symbol.
-- In einer anderen Haltung oder ohne genug Wut bleibt es aus, während der globalen Abklingzeit blinkt es nicht.
+- **Wenn** dein Ziel ausweicht, während du in Berserker- oder Verteidigungshaltung bist, **dann** erscheint das Symbol blass und ohne Schein; **wenn** du in die Kampfhaltung wechselst und genug Wut hast, **dann** wird es farbig und pulsiert.
+- **Wenn** du im Zahnrad „Auch in anderen Haltungen“ ausschaltest, **dann** erscheint es nur noch in Kampfhaltung.
+- Trifft Spalten oder Wirbelwind zwei Gegner und der andere weicht aus, bleibt das Symbol am eigenen Ziel aus (es kann bis zu eine halbe Sekunde kurz aufblitzen).
+- In Kampfhaltung ohne genug Wut bleibt es aus, während der globalen Abklingzeit blinkt es nicht.
 - **Wenn** du unter Namensplaketten, Allgemein, Extras die Größe oder den Versatz änderst, **dann** folgt die Vorschau sofort. Andere Klassen sehen den Schalter nicht.
 
 ### F-146 Eintrag in den Optionen des Spiels

@@ -635,6 +635,8 @@ local T = {
     ["Shows your combo points under the plate of your target."] = "Muestra tus puntos de combo bajo la placa de tu objetivo.",
     ["Overpower Ready"] = "Abrumar disponible",
     ["Shows the Overpower icon above your target's nameplate as soon as you can use it: the target has dodged, you are in the right stance and have enough rage."] = "Muestra el icono de Abrumar sobre la placa de tu objetivo en cuanto puedas usarlo: el objetivo ha esquivado, estás en la actitud correcta y tienes suficiente ira.",
+    ["Also in other stances"] = "También en otras actitudes",
+    ["In Berserker and Defensive Stance the icon shows pale and without its glow after a dodge: switch to Battle Stance to use it."] = "En actitud rabiosa y defensiva, el icono aparece pálido y sin resplandor tras una esquiva: cambia a la actitud de batalla para usarlo.",
     ["Pip Height"] = "Altura de los puntos",
     ["Nameplates"] = "Placas de nombre",
     -- Cooldown Manager: Formen, Leuchten, Einstellungen pro Zauber

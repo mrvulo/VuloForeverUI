@@ -635,6 +635,8 @@ ns:RegisterLocale("ruRU", {
     ["Shows your combo points under the plate of your target."] = "Показывает ваши приемы серии под индикатором цели.",
     ["Overpower Ready"] = "Превосходство готово",
     ["Shows the Overpower icon above your target's nameplate as soon as you can use it: the target has dodged, you are in the right stance and have enough rage."] = "Показывает значок «Превосходства» над индикатором цели, как только его можно применить: цель уклонилась, вы в нужной стойке и у вас достаточно ярости.",
+    ["Also in other stances"] = "И в других стойках",
+    ["In Berserker and Defensive Stance the icon shows pale and without its glow after a dodge: switch to Battle Stance to use it."] = "В стойке берсерка и оборонительной стойке после уклонения значок бледный и без свечения: перейдите в боевую стойку, чтобы применить умение.",
     ["Pip Height"] = "Высота точки",
     ["Nameplates"] = "Индикаторы здоровья",
     -- Cooldown Manager: Formen, Leuchten, Einstellungen pro Zauber

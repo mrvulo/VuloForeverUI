@@ -480,7 +480,7 @@ function Plate:Clear()
     self.isTarget, self.isFocus, self.isHover = false, false, false
     if self.executeGlow then self.executeGlow:Hide() end
     if self.comboBar then self.comboBar:Hide() end
-    NP.Extras.HideAlert(self)
+    NP.Extras.DropAlert(self)
     self:Hide()
     self:SetParent(UIParent)
     self:ClearAllPoints()

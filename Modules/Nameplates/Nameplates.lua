@@ -176,7 +176,8 @@ local M = ns:RegisterModule("nameplates", {
         comboEnabled = false, comboColor = c(1, .84, .3),
         comboHeight = 5, comboGap = 2, comboOffset = 2,
         -- warriors: the icon above the target's plate while Overpower can be pressed
-        overpowerEnabled = true, overpowerSize = 32, overpowerX = 0, overpowerY = 0,
+        overpowerEnabled = true, overpowerAnyStance = true,
+        overpowerSize = 32, overpowerX = 0, overpowerY = 0,
 
         -- friendly plates
         showFriendlyPlayers = true, friendlyNameOnly = true, showFriendlyNPCs = false,
@@ -579,8 +580,10 @@ function M:OnEnable()
     self:RegisterEvent("UNIT_POWER_UPDATE", function(_, unit, powerType)
         if unit == "player" and (powerType == nil or powerType == "COMBO_POINTS") then
             NP.Extras.UpdateCombos()
+            NP.Extras.OnComboPoint()
         end
     end)
+    if NP.Extras.IsWarrior() then self:RegisterEvent("UNIT_COMBAT", NP.Extras.OnUnitCombat) end
     self:RegisterEvent("UNIT_MAXPOWER", function(_, unit)
         if unit == "player" then NP.Extras.UpdateCombos() end
     end)

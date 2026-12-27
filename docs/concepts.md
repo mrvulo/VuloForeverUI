@@ -711,8 +711,7 @@ scaled together as one mover (`classes_priest`).
   TARGET's plate only -- the dodge belongs to whom you are hitting. No combat
   log: `IsSpellUsable` (dodge, stance, rage) and the spell's own cooldown are
   folded into two nested frames. It stands above everything in the three upper
-  slots (`Extras.AlertBase`, from the settings). In another stance the client
-  answers "not usable", so there is no "switch stance" cue. Warriors only, on
+  slots (`Extras.AlertBase`, from the settings). Warriors only, on
   by default.
   Compared with how others solve it on this client (2026-12-27, their reports,
   not measured by us): in Battle Stance `IsSpellUsable` follows the dodge AND
@@ -720,7 +719,11 @@ scaled together as one mover (`classes_priest`).
   target, though a target change may lag up to half a second. The window itself
   is a combo point of the player (5 s, any stance, also from Bloodthrill); it
   says nothing about WHICH mob dodged, `UNIT_COMBAT` "DODGE" does, up to half a
-  second late. That pair is the way to a cue in the other stances, if wanted.
+  second late. That pair drives the cue
+  in the other two stances (`overpowerAnyStance`, the player's yes the same
+  day, on by default): desaturated, no glow = change stance. Until the report
+  comes the target is taken for the dodger. A combo count that cannot be read
+  means no cue. In Battle Stance the client's answer alone decides.
 
 ## Skins (`Modules/Skins/`)
 
