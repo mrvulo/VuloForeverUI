@@ -222,6 +222,17 @@ end
 -- cannot fall between two pixels.
 UI.HAIR = 1.001
 
+-- The client moves a texture onto the pixel grid by itself, and a line one
+-- pixel wide can end up with no width there: drawn where it is, it always
+-- covers a pixel. The ground goes along, or it would sit a pixel beside.
+function UI.NoSnap(...)
+    for i = 1, select("#", ...) do
+        local t = select(i, ...)
+        t:SetSnapToPixelGrid(false)
+        t:SetTexelSnappingBias(0)
+    end
+end
+
 local function edgeLayout(frame)
     local px = ns:Pixel(frame, (frame._vcEdge or 1) * UI.HAIR)
     local t, b, l, r = unpack(frame._vcBorders)
@@ -231,6 +242,7 @@ end
 -- The same for a widget with four edge textures of its own (top, bottom,
 -- left, right, already anchored): one physical pixel, at every scale.
 function UI.PixelEdges(frame, borders)
+    UI.NoSnap(unpack(borders))
     ns.PixelLayout(frame, function(f)
         local px = ns:Pixel(f, UI.HAIR)
         borders[1]:SetHeight(px); borders[2]:SetHeight(px)
@@ -247,6 +259,7 @@ function UI:StyleBackdrop(frame, opts)
     if not frame._vcBG then
         frame._vcBG = frame:CreateTexture(nil, "BACKGROUND")
         frame._vcBG:SetAllPoints(frame)
+        UI.NoSnap(frame._vcBG)
     end
     frame._vcBG:SetColorTexture(bgColor.r, bgColor.g, bgColor.b, bgColor.a or 1)
 
@@ -258,6 +271,7 @@ function UI:StyleBackdrop(frame, opts)
             frame._vcBorders[i] = b
         end
         local t, b, l, r = unpack(frame._vcBorders)
+        UI.NoSnap(t, b, l, r)
         t:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
         t:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
         b:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, 0)

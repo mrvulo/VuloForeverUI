@@ -246,6 +246,7 @@ local CARD_VPAD = 11
 -- scales, and then a side went missing, mostly the left one (2026-12-27).
 local function cardEdges(frame)
     local edges = ns.MakeEdges(frame, "BORDER")
+    UI.NoSnap(edges.top, edges.bot, edges.lft, edges.rgt)
     local r, g, b, a = ns.TC("border")
     ns.PixelLayout(frame, function(f) ns.LayoutEdges(edges, f, UI.HAIR, r, g, b, a, -UI.HAIR) end, "card")
 end
