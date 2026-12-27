@@ -225,64 +225,67 @@ function mod:GetOptions()
         type = "desc",
         text = L["|cffaaaaaaExport the current profile as a text string - as a backup or to share it. Importing always creates a NEW profile and never overwrites anything.|r"],
     })
-    table.insert(items, {
-        type = "desc",
-        text = L["|cffaaaaaaUntick modules to share only a part - a partial string merges onto the importer's active profile.|r"],
-    })
+    -- VuloPlates has one module to share: nothing to pick there.
+    if not ns.SINGLE_MODULE then
+        table.insert(items, {
+            type = "desc",
+            text = L["|cffaaaaaaUntick modules to share only a part - a partial string merges onto the importer's active profile.|r"],
+        })
 
-    table.insert(items, {
-        type = "group", layout = "row", gap = 6, noCard = true,
-        items = {
-            { type = "button", label = L["Select all"], width = 130,
-              onClick = function()
-                  wipe(exportSel)
-                  refreshUI()
-              end },
-            { type = "button", label = L["Deselect all"], width = 130,
-              onClick = function()
-                  for _, k in ipairs(exportableModules()) do exportSel[k] = false end
-                  exportSel.__layout, exportSel.__look = false, false
-                  refreshUI()
-              end },
-        },
-    })
+        table.insert(items, {
+            type = "group", layout = "row", gap = 6, noCard = true,
+            items = {
+                { type = "button", label = L["Select all"], width = 130,
+                  onClick = function()
+                      wipe(exportSel)
+                      refreshUI()
+                  end },
+                { type = "button", label = L["Deselect all"], width = 130,
+                  onClick = function()
+                      for _, k in ipairs(exportableModules()) do exportSel[k] = false end
+                      exportSel.__layout, exportSel.__look = false, false
+                      refreshUI()
+                  end },
+            },
+        })
 
-    -- One checkbox per module, its stored on/off state in the exported
-    -- profile as a dimmed suffix -- the grid pairs the rows two-up.
-    local expKeys  = exportableModules()
-    local expProf  = VuloForeverUIDB.profiles and VuloForeverUIDB.profiles[activeName]
-    local expMods  = expProf and expProf.modules or {}
-    local selCount = 0
-    for _, key in ipairs(expKeys) do
-        local k = key
-        local m = ns.modules[k]
-        if selGet(k) then selCount = selCount + 1 end
-        local stored = expMods[k] and expMods[k].enabled
-        if stored == nil then stored = m.defaults and m.defaults.enabled end
-        local status = (stored ~= false)
-            and ("|cff44ff44" .. L["On"] .. "|r")
-            or  ("|cff888888" .. L["Off"] .. "|r")
+        -- One checkbox per module, its stored on/off state in the exported
+        -- profile as a dimmed suffix -- the grid pairs the rows two-up.
+        local expKeys  = exportableModules()
+        local expProf  = VuloForeverUIDB.profiles and VuloForeverUIDB.profiles[activeName]
+        local expMods  = expProf and expProf.modules or {}
+        local selCount = 0
+        for _, key in ipairs(expKeys) do
+            local k = key
+            local m = ns.modules[k]
+            if selGet(k) then selCount = selCount + 1 end
+            local stored = expMods[k] and expMods[k].enabled
+            if stored == nil then stored = m.defaults and m.defaults.enabled end
+            local status = (stored ~= false)
+                and ("|cff44ff44" .. L["On"] .. "|r")
+                or  ("|cff888888" .. L["Off"] .. "|r")
+            table.insert(items, { type = "checkbox",
+                label = tostring(L[m.name]) .. "  |cff666677-|r " .. status,
+                get = function() return selGet(k) end,
+                set = function(_, v) selSet(k, v); refreshUI() end })
+        end
+
+        -- The label's parenthetical is stripped for display (StripParens); the
+        -- tooltip carries the full sentence, which is that helper's contract.
         table.insert(items, { type = "checkbox",
-            label = tostring(L[m.name]) .. "  |cff666677-|r " .. status,
-            get = function() return selGet(k) end,
-            set = function(_, v) selSet(k, v); refreshUI() end })
+            label = L["Interface layout (window positions and links)"],
+            tooltip = L["Interface layout (window positions and links)"],
+            get = function() return selGet("__layout") end,
+            set = function(_, v) selSet("__layout", v); refreshUI() end })
+        table.insert(items, { type = "checkbox",
+            label = L["Fonts & colors (account-wide)"],
+            tooltip = L["Also carries your account-wide font and color settings; they apply immediately when the string is imported."],
+            get = function() return selGet("__look") end,
+            set = function(_, v) selSet("__look", v); refreshUI() end })
+
+        table.insert(items, { type = "desc",
+            text = string.format(L["|cffaaaaaaThe export will include %d of %d modules.|r"], selCount, #expKeys) })
     end
-
-    -- The label's parenthetical is stripped for display (StripParens); the
-    -- tooltip carries the full sentence, which is that helper's contract.
-    table.insert(items, { type = "checkbox",
-        label = L["Interface layout (window positions and links)"],
-        tooltip = L["Interface layout (window positions and links)"],
-        get = function() return selGet("__layout") end,
-        set = function(_, v) selSet("__layout", v); refreshUI() end })
-    table.insert(items, { type = "checkbox",
-        label = L["Fonts & colors (account-wide)"],
-        tooltip = L["Also carries your account-wide font and color settings; they apply immediately when the string is imported."],
-        get = function() return selGet("__look") end,
-        set = function(_, v) selSet("__look", v); refreshUI() end })
-
-    table.insert(items, { type = "desc",
-        text = string.format(L["|cffaaaaaaThe export will include %d of %d modules.|r"], selCount, #expKeys) })
 
     table.insert(items, {
         type = "group", layout = "row", gap = 6,
@@ -299,6 +302,11 @@ function mod:GetOptions()
                       layout    = selGet("__layout"),
                       look      = selGet("__look"),
                   }
+                  if ns.SINGLE_MODULE then
+                      -- partial on purpose: in VuloForeverUI it lands on a copy of the
+                      -- active profile and leaves everything but this module alone
+                      n, opts = 1, { modules = { [ns.SINGLE_MODULE] = true }, layout = false, look = false }
+                  end
                   if n == 0 and not (opts.layout or opts.look) then
                       ns:Print(L["Nothing selected to export."])
                       return

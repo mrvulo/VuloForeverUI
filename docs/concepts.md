@@ -690,8 +690,13 @@ scaled together as one mover (`classes_priest`).
   every name rewritten. With both installed this suite always wins: VuloPlates
   does not start at all, and hands over the player's own client values it had
   kept, so ours are not mistaken for them. That holds with our nameplate module
-  switched off too, as with the biomes. Settings are not taken along: a profile
-  string carries them.
+  switched off too, as with the biomes. The player's
+  profiles go along without trouble (his wish, same day): while both are on,
+  VuloPlates keeps a copy of the plates' part of every profile; its first
+  start alone takes them all, later ones come over one by one from its settings
+  page. Profile strings are one format in both (`!VFUI` stays), VuloPlates lets
+  only the plates in and exports a partial string, which leaves the rest of a
+  suite profile alone.
 - Auras are the client's aura containers: we hand over filter strings and
   candidate filters, the client reads, filters and draws. Nothing is read.
 - Pixel sizes (borders, the cast bar gap, aura icon size and border, the

@@ -901,6 +901,9 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Angenommen** nur VuloPlates ist aktiv, **dann** sehen Gegner aus wie mit VuloForeverUI, und `/vuloplates` öffnet ein Fenster mit „Namensplaketten“ und „Einstellungen“ (Schrift, Sprache, Profile).
 - **Dann** bleiben alle Schriften des Spiels, wie sie sind.
 - **Angenommen** beide sind aktiv, **dann** zeigt VuloForeverUI die Plaketten, nichts erscheint doppelt, und `/vuloplates` sagt, dass VuloForeverUI übernimmt.
+- **Angenommen** du warst einmal mit beiden Addons eingeloggt, **wenn** du VuloForeverUI ausschaltest und VuloPlates zum ersten Mal allein startest, **dann** sind alle Profile samt Klassenzuordnung da, der Chat nennt ihre Zahl, und die Plaketten sehen aus wie vorher.
+- **Wenn** du später unter „Einstellungen → Allgemein → Profile aus VuloForeverUI“ ein Profil wählst und „Übernehmen“ drückst, **dann** wird es übernommen; gibt es den Namen schon, fragt es vorher.
+- **Wenn** du eine Profil-Zeichenkette aus VuloForeverUI in VuloPlates einfügst (oder umgekehrt), **dann** kommen nur die Plaketten-Einstellungen an, alles andere bleibt.
 - **Wenn** in VuloForeverUI etwas an den Plaketten geändert und committet wird, **dann** hat VuloPlates dieselbe Änderung ohne Handarbeit.
 
 ### F-144 Ziele der Gruppe
