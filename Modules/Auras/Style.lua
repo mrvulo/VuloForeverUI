@@ -130,6 +130,41 @@ local function grown(tex, button, size)
     tex:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", e, -e)
 end
 
+-- ---------------------------------------------------------------------------
+-- The shadow: a dark edge right around the icon that fades out behind it. Three
+-- copies of the icon's own shape, one step larger each, the inner one darkest:
+-- on whole pixels that is as soft as a drawn blur, and it fits the rounded and
+-- the straight icon alike. Never wider than the gap to the next icon, or it
+-- would lie on its neighbour.
+-- ---------------------------------------------------------------------------
+local SHADE = { 0.65, 0.20, 0.12 }     -- opacity of each copy at full strength
+local STEP  = 0.035                    -- of the icon size, at least one pixel
+
+function Style.NewShadow(button)
+    local set = {}
+    for i = 1, #SHADE do set[i] = button:CreateTexture(nil, "BACKGROUND", nil, -i) end
+    return set
+end
+
+function Style.LayoutShadow(set, button, db, kind, size, px)
+    local gap = kind == "buffs" and db.paddingBuffs or db.paddingDebuffs
+    local round = db[kind == "buffs" and "buffRound" or "debuffRound"]
+    local step = math.max(1, math.floor(size * STEP / px + 0.5)) * px
+    for i, t in ipairs(set) do
+        local e = i * step
+        local shown = db.shadow > 0 and e <= gap + px / 2
+        t:SetShown(shown)
+        if shown then
+            t:SetTexture(round and MASK or "Interface\\Buttons\\WHITE8X8")
+            t:SetVertexColor(0, 0, 0, SHADE[i] * db.shadow)
+            if round then e = e + (size + 2 * e) * MARGIN end
+            t:ClearAllPoints()
+            t:SetPoint("TOPLEFT", button, "TOPLEFT", -e, e)
+            t:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", e, -e)
+        end
+    end
+end
+
 local function addDispelRing(button, db, size)
     local add = button.AddDispelTypeTexture
     local st  = dispelStyle()
@@ -217,6 +252,10 @@ function Style.Initializer(kind, db, holder)
         -- we only name the mouse button, the cancel never passes through us.
         if buffs and button.SetCancelAuraButtons then
             pcall(button.SetCancelAuraButtons, button, "RightButtonUp")
+        end
+
+        if db.shadow > 0 then
+            Style.LayoutShadow(Style.NewShadow(button), button, db, kind, size, px)
         end
 
         local icon = button:CreateTexture(nil, "ARTWORK")

@@ -691,6 +691,9 @@ scaled together as one mover (`classes_priest`).
   `A.SlotAt` and the preview alike. The look of the client's own row (the
   player's wish, 2026-12-27) is one button; it keeps the look before it in
   `db.lookBefore` and never touches place, direction or icons per row.
+- The dark edge with its soft shadow (`Style.LayoutShadow`) is on by default
+  (the player's wish, 2026-12-27, from a picture). Drawn from the icon's own
+  shape in three steps, never wider than the icon spacing.
 - Weapon enchants are read only through `ns.WeaponEnchant`
   (`Core/WeaponEnchant.lua`). The client can list an enchant without its time
   (after a reload or a death), and no event is known to announce the time:

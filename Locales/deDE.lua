@@ -1398,6 +1398,8 @@ ns:RegisterLocale("deDE", {
     ["Back to my look"] = "Zurück zu meinem Look",
     ["Whole icons without border or cooldown swipe, the time in gold underneath, as in the game's own row. Your look is kept: the same button brings it back."] = "Ganze Symbole ohne Rand und ohne Abklingzeit-Wischer, die Zeit in Gold darunter, wie in der Reihe des Spiels. Dein Look bleibt gemerkt: Derselbe Knopf holt ihn zurück.",
     ["Purple border on weapon enchants"] = "Lila Rand um Waffenverzauberungen",
+    ["Soft shadow"] = "Weicher Schatten",
+    ["A dark edge that fades out around every icon. It is never wider than the spacing between the icons. 0 % switches it off."] = "Ein dunkler Rand, der um jedes Symbol weich ausläuft. Er wird nie breiter als der Abstand zwischen den Symbolen. 0 % schaltet ihn aus.",
     ["Time horizontal offset"] = "Zeit waagerecht versetzen",
     ["Time vertical offset"] = "Zeit senkrecht versetzen",
     ["Stack position"] = "Position der Stapelzahl",

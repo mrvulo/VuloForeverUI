@@ -56,6 +56,7 @@ local function styleButton(button, db, holder)
         if round then button.icon:AddMaskTexture(button.mask) else button.icon:RemoveMaskTexture(button.mask) end
         button.round = round
     end
+    A.Style.LayoutShadow(button.shadow, button, db, "buffs", size, px)
     local e = size * R.MARGIN
     for _, t in ipairs({ button.mask, button.ring }) do
         t:ClearAllPoints()
@@ -99,6 +100,7 @@ local function newButton(holder, slot)
     local b = CreateFrame("Frame", nil, holder)
     b.inv = slot.inv
     b.slot = slot
+    b.shadow = A.Style.NewShadow(b)
     b.icon = b:CreateTexture(nil, "ARTWORK")
     b.icon:SetAllPoints(b)
     b.edges = ns.MakeEdges(b, "OVERLAY")

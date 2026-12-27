@@ -43,6 +43,7 @@ local blocks = {}
 
 local function newIcon(parent)
     local f = CreateFrame("Frame", nil, parent)
+    f.shadow = A.Style.NewShadow(f)
     f.tex = f:CreateTexture(nil, "ARTWORK")
     f.tex:SetAllPoints(f)
     f.edges = ns.MakeEdges(f, "OVERLAY")
@@ -89,6 +90,7 @@ local function layoutBlock(kind, db)
         local f = block.icons[i] or newIcon(block)
         block.icons[i] = f
         f:SetSize(size, size)
+        A.Style.LayoutShadow(f.shadow, f, db, kind, size, ns:Pixel(f, 1))
         local col = (i - 1) % perRow
         local row = math.floor((i - 1) / perRow)
         local x = col * (size + pad)

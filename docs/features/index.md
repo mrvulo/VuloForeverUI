@@ -125,6 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
+| F-149 | Auren: dunkler Rand mit weichem Schatten um die Symbole | Auren | gebaut | – |
 | F-148 | Auren: Aussehen wie die Reihe des Spiels auf Knopfdruck; Zeit unter dem Symbol, Zeitfarbe und Zeitformat | Auren | gebaut | – |
 | F-147 | Namensplaketten: Symbol von Überwältigen über der Plakette des Ziels, sobald es einsetzbar ist | Namensplaketten | gebaut | – |
 | F-146 | Eintrag in den Optionen des Spiels unter AddOns, mit Knopf zu den Einstellungen | Oberfläche | gebaut | – |
@@ -899,6 +900,11 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-149 Schatten um die Auren
+- **Dann** haben Buffs, Debuffs und Waffenverzauberungen rundum einen dunklen Rand, der nach zwei bis drei Pixeln weich ausläuft, von Anfang an und in beiden Formen (rund und eckig), auch in der Vorschau.
+- **Wenn** du „Weicher Schatten“ änderst, **dann** folgt die Vorschau sofort; bei 0 % ist er ganz weg.
+- **Dann** liegt der Schatten nie auf dem Nachbarsymbol, auch bei kleinem Abstand; bei Abstand 0 gibt es keinen.
 
 ### F-148 Auren wie im Spiel
 - **Wenn** du bei den Auren „Aussehen wie im Spiel“ drückst, **dann** zeigen Vorschau und Reihen sofort ganze Symbole ohne Rand und ohne Wischer, darunter die Zeit in Gold als „22 m“, „63 m“; Waffenverzauberungen haben einen lila Rand.

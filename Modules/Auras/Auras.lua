@@ -40,6 +40,7 @@ local mod = ns:RegisterModule("auras", {
         -- a border in the art that a small crop takes away.
         buffZoom   = 6,
         debuffZoom = 6,
+        shadow     = 1,           -- 0..1, the dark edge fading out around every icon
         swipeStyle = "reverse",   -- reverse | normal | none (Style.lua)
         buffBorderSize    = 1,
         debuffBorderSize  = 1,
@@ -248,7 +249,7 @@ end
 -- The look of the client's own row, on our rows: the whole icon without crop,
 -- border or swipe, the time under it in gold. One button sets it, and the look
 -- that stood there before is kept so that the same button brings it back.
--- Direction, icons per row and place are not part of it.
+-- Direction, icons per row, place and the shadow are not part of it.
 local GAME_LOOK = {
     iconSize = 30, paddingBuffs = 6, paddingDebuffs = 6,
     buffZoom = 0, debuffZoom = 0, swipeStyle = "none",
@@ -341,6 +342,8 @@ function mod:GetOptions()
         num("buffZoom", L["Buff icon crop"], 0, 20, 1,
             L["Per cent cut off each side of the icon art. A small crop takes away the border the client's icons carry."]),
         num("debuffZoom", L["Debuff icon crop"], 0, 20, 1),
+        rows.opacity("shadow", L["Soft shadow"],
+            L["A dark edge that fades out around every icon. It is never wider than the spacing between the icons. 0 % switches it off."]),
         choice("swipeStyle", L["Cooldown swipe"], {
             { value = "reverse", text = L["Reversed"] },
             { value = "normal",  text = L["Normal"] },

@@ -1393,6 +1393,8 @@ ns:RegisterLocale("ptBR", {
     ["Back to my look"] = "Voltar ao meu visual",
     ["Whole icons without border or cooldown swipe, the time in gold underneath, as in the game's own row. Your look is kept: the same button brings it back."] = "Ícones inteiros sem borda nem varredura de recarga, com o tempo em dourado embaixo, como na fileira do jogo. Seu visual fica guardado: o mesmo botão o traz de volta.",
     ["Purple border on weapon enchants"] = "Borda roxa em encantamentos de arma",
+    ["Soft shadow"] = "Sombra suave",
+    ["A dark edge that fades out around every icon. It is never wider than the spacing between the icons. 0 % switches it off."] = "Uma borda escura que se esvai ao redor de cada ícone. Nunca é mais larga que o espaço entre os ícones. 0 % a desativa.",
     ["Time horizontal offset"] = "Deslocamento horizontal do tempo",
     ["Time vertical offset"] = "Deslocamento vertical do tempo",
     ["Stack position"] = "Posição das pilhas",

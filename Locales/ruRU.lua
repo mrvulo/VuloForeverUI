@@ -1398,6 +1398,8 @@ ns:RegisterLocale("ruRU", {
     ["Back to my look"] = "Вернуть мой вид",
     ["Whole icons without border or cooldown swipe, the time in gold underneath, as in the game's own row. Your look is kept: the same button brings it back."] = "Значки целиком, без рамки и затемнения перезарядки, время золотым цветом снизу, как в ряду самой игры. Ваш вид сохраняется: та же кнопка вернёт его.",
     ["Purple border on weapon enchants"] = "Фиолетовая рамка у чар на оружии",
+    ["Soft shadow"] = "Мягкая тень",
+    ["A dark edge that fades out around every icon. It is never wider than the spacing between the icons. 0 % switches it off."] = "Тёмный край, мягко исчезающий вокруг каждого значка. Он никогда не шире промежутка между значками. 0 % отключает его.",
     ["Time horizontal offset"] = "Горизонтальное смещение времени",
     ["Time vertical offset"] = "Вертикальное смещение времени",
     ["Stack position"] = "Положение стопок",
