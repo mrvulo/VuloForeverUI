@@ -124,15 +124,18 @@ function UI:CreateToggle(parent, config)
         container._trackParts = { track }
 
         local borderColor = ns.COLORS.borderDark or ns.COLORS.border
-        for _, s in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+        local borders = {}
+        for i, s in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
             local bd = btn:CreateTexture(nil, "BORDER")
             bd:SetColorTexture(borderColor.r, borderColor.g, borderColor.b, 1)
             if s == "TOP" or s == "BOTTOM" then
-                bd:SetPoint(s .. "LEFT"); bd:SetPoint(s .. "RIGHT"); bd:SetHeight(1)
+                bd:SetPoint(s .. "LEFT"); bd:SetPoint(s .. "RIGHT")
             else
-                bd:SetPoint("TOP" .. s); bd:SetPoint("BOTTOM" .. s); bd:SetWidth(1)
+                bd:SetPoint("TOP" .. s); bd:SetPoint("BOTTOM" .. s)
             end
+            borders[i] = bd
         end
+        UI.PixelEdges(btn, borders)
 
         local knobShadow = btn:CreateTexture(nil, "ARTWORK", nil, 1)
         knobShadow:SetSize(TOGGLE_H - 4, TOGGLE_H - 4)

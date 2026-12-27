@@ -216,10 +216,26 @@ function UI.EnableScrollWheel(scrollFrame, child, step)
     end)
 end
 
+-- A line of exactly one pixel is rounded away whole when it starts on half a
+-- pixel and the arithmetic comes out a hair short: the left edge of a box was
+-- missing (the player's screenshot, 2026-12-27). A thousandth more, and it
+-- cannot fall between two pixels.
+UI.HAIR = 1.001
+
 local function edgeLayout(frame)
-    local px = ns:Pixel(frame, frame._vcEdge or 1)
+    local px = ns:Pixel(frame, (frame._vcEdge or 1) * UI.HAIR)
     local t, b, l, r = unpack(frame._vcBorders)
     t:SetHeight(px); b:SetHeight(px); l:SetWidth(px); r:SetWidth(px)
+end
+
+-- The same for a widget with four edge textures of its own (top, bottom,
+-- left, right, already anchored): one physical pixel, at every scale.
+function UI.PixelEdges(frame, borders)
+    ns.PixelLayout(frame, function(f)
+        local px = ns:Pixel(f, UI.HAIR)
+        borders[1]:SetHeight(px); borders[2]:SetHeight(px)
+        borders[3]:SetWidth(px); borders[4]:SetWidth(px)
+    end, "own edges")
 end
 
 function UI:StyleBackdrop(frame, opts)

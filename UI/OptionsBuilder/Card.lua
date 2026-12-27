@@ -48,15 +48,7 @@ local function create(parent)
     c.bg = c:CreateTexture(nil, "BACKGROUND")
     c.bg:SetAllPoints(c)
     c.bg:SetColorTexture(ns.TC("card"))
-    for _, s in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
-        local t = c:CreateTexture(nil, "BORDER")
-        t:SetColorTexture(ns.TC("border"))
-        if s == "TOP" or s == "BOTTOM" then
-            t:SetPoint(s .. "LEFT"); t:SetPoint(s .. "RIGHT"); t:SetHeight(1)
-        else
-            t:SetPoint("TOP" .. s); t:SetPoint("BOTTOM" .. s); t:SetWidth(1)
-        end
-    end
+    OB.cardEdges(c)
     c.strip = c:CreateTexture(nil, "ARTWORK")
     c.strip:SetPoint("TOPLEFT"); c.strip:SetPoint("BOTTOMLEFT"); c.strip:SetWidth(3)
     c.icon = c:CreateTexture(nil, "ARTWORK")

@@ -65,6 +65,7 @@ function UI:SetMainFrameScale(v)
     if not f then return end
     if UI.CloseRowPopup then UI:CloseRowPopup() end
     f:SetScale(UI:MainFrameScale())
+    UI.SetPoolScale(f:GetScale())
     ns.RefreshPixels()   -- FitMainFrame below finds the scale already set
     -- A rebuild only when the window actually changed SIZE, which happens where
     -- the screen was cutting it off: the rows are laid out against that width.
@@ -87,6 +88,7 @@ function UI:FitMainFrame()
     -- Re-applied here too, not only in the setter: a profile switch brings its
     -- own scale along, and this runs on every open.
     local s = UI:MainFrameScale()
+    UI.SetPoolScale(s)
     if f:GetScale() ~= s then f:SetScale(s); ns.RefreshPixels() end
     local w, h = fittedSize()
     -- Reports whether it RESIZED. Scaling alone needs no relayout -- everything

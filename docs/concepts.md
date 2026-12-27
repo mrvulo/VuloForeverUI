@@ -54,6 +54,9 @@ These apply to every visible change, in every module.
   a pixel count); all size by `ns:Pixel`. Registered layouts run again on
   UI_SCALE_CHANGED / DISPLAY_SIZE_CHANGED, a mover's or the settings
   window's scale change and our own UI scale (`ns.RefreshPixels`).
+  Pooled widgets rest at the window's scale (`UI.SetPoolScale`), or the refresh
+  measures them wrong; in the window a line is `UI.HAIR` pixels, never exactly
+  one, which rounding can swallow whole (left edges missing, 2026-12-27).
 
 ---
 

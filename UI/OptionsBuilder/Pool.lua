@@ -64,9 +64,16 @@ end
 -- and Reveal.lua build them, and the reset below drops them again.
 local navChips = {}
 
-local poolHost = CreateFrame("Frame")
+local poolHost = CreateFrame("Frame", nil, UIParent)
 poolHost:Hide()
 local pools = {}
+
+-- The pool has the settings window's scale. ns.RefreshPixels measures the
+-- resting widgets too, and a border measured at another scale came back into
+-- the window too thin: some of its sides were gone.
+function UI.SetPoolScale(scale)
+    if poolHost:GetScale() ~= scale then poolHost:SetScale(scale) end
+end
 
 -- Pooled widgets carry the colors of the style they were built in; a style
 -- switch without /reload (UI:RebuildMainFrame) starts every pool empty.
@@ -234,6 +241,15 @@ local CARD_GAP = 8
 local CARD_H   = ROW_H - CARD_GAP
 local CARD_VPAD = 11
 
+-- The outline of a card, inside its edge, one PHYSICAL pixel thick and laid out
+-- again with every scale change. One UI unit is less than a pixel at most
+-- scales, and then a side went missing, mostly the left one (2026-12-27).
+local function cardEdges(frame)
+    local edges = ns.MakeEdges(frame, "BORDER")
+    local r, g, b, a = ns.TC("border")
+    ns.PixelLayout(frame, function(f) ns.LayoutEdges(edges, f, UI.HAIR, r, g, b, a, -UI.HAIR) end, "card")
+end
+
 local function makePanel(parent)
     local p = acquire("panel", parent)
     if p then return p end
@@ -247,15 +263,7 @@ local function makePanel(parent)
     -- and the eye had to trace borders to see where one setting ended. Raising
     -- the fill lets the card read as an object and lets the border step back.
     p.bg:SetColorTexture(ns.TC("card"))
-    for _, s in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
-        local t = p:CreateTexture(nil, "BORDER")
-        t:SetColorTexture(ns.TC("border"))
-        if s == "TOP" or s == "BOTTOM" then
-            t:SetPoint(s .. "LEFT"); t:SetPoint(s .. "RIGHT"); t:SetHeight(1)
-        else
-            t:SetPoint("TOP" .. s); t:SetPoint("BOTTOM" .. s); t:SetWidth(1)
-        end
-    end
+    cardEdges(p)
     return p
 end
 
@@ -274,3 +282,4 @@ OB.CARD_GAP = CARD_GAP
 OB.CARD_H = CARD_H
 OB.CARD_VPAD = CARD_VPAD
 OB.makePanel = makePanel
+OB.cardEdges = cardEdges
