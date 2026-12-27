@@ -932,7 +932,7 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** du im Kampf auf eine Zeile klickst, **dann** hast du diesen Gegner im Ziel, ohne Meldung über eine blockierte Aktion. Mittelklick macht ihn zu deinem Fokus.
 - **Dann** trägt die Zeile deines eigenen Ziels einen goldenen Rand, und das Schlachtzugssymbol steht links neben der Zeile. Verweigert der Client im Dungeon den Vergleich, fehlt dort nur der goldene Rand.
 - **Angenommen** „Nur Gegner“ ist an (Standard), **wenn** ein Heiler einen Mitspieler im Ziel hat oder ein Gegner stirbt, **dann** gibt es dafür keine Zeile. Beantwortet der Client diese Bedingung nicht, erscheinen nach dem Kampf alle Ziele, und im Diagnoseprotokoll steht ein Vermerk.
-- **Dann** gilt das in jedem Rahmenstil. Bei Standard und Classic wählst du die Spalte unten unter „Eigene Rahmen in jedem Stil“, bei Modern oben in der Einheitenauswahl mit Vorschau.
+- **Dann** gilt das in jedem Rahmenstil. Bei Standard und Classic steht sie direkt unter dem Rahmenstil als Karte „Ziele der Gruppe“ mit An/Aus, ein Klick auf die Karte klappt ihre Einstellungen auf; darunter die Karte der Flaggenträger. Bei Modern wählst du sie oben in der Einheitenauswahl mit Vorschau.
 - **Wenn** du den Edit Mode öffnest, **dann** steht dort „GROUP TARGETS“ mit vier Platzhaltern „Ziel der Gruppe“; die Stelle bleibt nach /reload.
 - **Wenn** du „Aktivieren“ ausschaltest, **dann** ist die Spalte sofort weg, ohne Neuladen (im Kampf nach dem Kampf).
 - **Angenommen** du bist im Schlachtfeld, **wenn** der Client das Leben eines gegnerischen Spielers nicht herausgibt, **dann** ist der Balken grau und ohne Zahl, der Rest der Zeile stimmt, und es gibt keine Fehlermeldungen.

@@ -2729,6 +2729,8 @@ ns:RegisterLocale("frFR", {
     ["The settings have a window of their own. It also opens with %s in the chat."] = "Les réglages ont leur propre fenêtre. Elle s'ouvre aussi avec %s dans la discussion.",
     ["Open settings"] = "Ouvrir les réglages",
     ["Group targets"] = "Cibles du groupe",
+    ["The enemies your group members are targeting; a click targets them."] = "Les ennemis ciblés par les membres de votre groupe ; un clic les cible.",
+    ["Who carries the flag; a click targets the carrier."] = "Qui porte le drapeau ; un clic cible le porteur.",
     ["Group target"] = "Cible du groupe",
     ["Group member"] = "Membre du groupe",
     ["Own frames in every style"] = "Cadres propres dans chaque style",

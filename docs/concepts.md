@@ -590,6 +590,9 @@ These apply to every visible change, in every module.
   fall back to the plain unit watch (remembered per client build). In a dungeon name, marker and
   every comparison are secret: shown, never asked, so one enemy with two
   attackers keeps two rows. The gold edge takes the comparison as an alpha.
+  In Standard and Classic its settings are a card right under the frame style,
+  next to the flag carriers' (`alwaysCards`); in a picker at the page's end the
+  player did not find it (2026-12-27).
 - **Flag carriers** (F-104, `arena` = arena1..5): the client's frames
   (`Blizzard_Deprecated_ArenaUI`, only used for battleground flag carriers)
   sit in `ArenaEnemyFramesContainer`, a right-hand managed frame the client

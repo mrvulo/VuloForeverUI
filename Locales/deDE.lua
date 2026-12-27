@@ -2729,6 +2729,8 @@ ns:RegisterLocale("deDE", {
     ["The settings have a window of their own. It also opens with %s in the chat."] = "Die Einstellungen haben ein eigenes Fenster. Es öffnet sich auch mit %s im Chat.",
     ["Open settings"] = "Einstellungen öffnen",
     ["Group targets"] = "Ziele der Gruppe",
+    ["The enemies your group members are targeting; a click targets them."] = "Die Gegner, die deine Gruppenmitglieder im Ziel haben; ein Klick nimmt sie ins Ziel.",
+    ["Who carries the flag; a click targets the carrier."] = "Wer die Flagge trägt; ein Klick nimmt den Träger ins Ziel.",
     ["Group target"] = "Ziel der Gruppe",
     ["Group member"] = "Gruppenmitglied",
     ["Own frames in every style"] = "Eigene Rahmen in jedem Stil",

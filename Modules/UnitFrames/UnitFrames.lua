@@ -122,10 +122,6 @@ local mod = ns:RegisterModule("unitframes", {
 -- it does not belong in a profile and is not worth saving.
 local optUnit = "player"
 
--- The same for the columns that are ours in every style, on the page of the
--- styles that keep Blizzard's frames.
-local optAlways = "arena"
-
 local function needsReloadFrom(oldStyle)
     return oldStyle == "classic" or oldStyle == "modern"
 end
@@ -423,6 +419,62 @@ local function modernOptions(unit)
     }
 end
 
+local function positionRows(unit)
+    return {
+        { type = "slider", label = L["Frame scale"],
+            min = 0.5, max = 2, step = 0.05,
+            get = function() return mod.db[unit].scale or 1 end,
+            -- Through RefreshModern, not MoverSetScale: scaling a secure unit
+            -- button is refused in combat, silently, and RefreshModern is the
+            -- one place that waits for the fight to end. ApplyMover re-reads
+            -- db.scale on the way, so the slider still lands.
+            set = function(_, v)
+                mod.db[unit].scale = v
+                ns.UF.RefreshModern(mod, unit)
+            end },
+        { type = "button", label = L["Open Edit Mode"],
+            onClick = function() ns:SetEditMode(true) end },
+    }
+end
+
+local function groupTargetsText()
+    return L["|cffaaaaaaWhat your group members are targeting, one row each: left-click targets that enemy, middle-click makes it your focus, in combat too. An enemy two of them attack has two rows. Moved with Edit Mode.|r"]
+end
+
+-- The columns that are ours in every style, for the pages of the styles that
+-- keep Blizzard's frames. Each is a card near the top: its switch in plain
+-- sight, its settings folded under it. They used to share one picker at the
+-- page's end, and the player did not find the group targets (2026-12-27).
+local function alwaysCards()
+    local function card(unit, title, desc, icon, text)
+        local rows = modernOptions(unit)
+        local enable = table.remove(rows[1].items, 1)       -- the card's own switch
+        -- both cards have the same rows: their gears must not open together
+        for _, section in ipairs(rows) do
+            for _, row in ipairs(section.items) do
+                if row.subKey then row.subKey = row.subKey .. "/" .. unit end
+            end
+        end
+        table.insert(rows, 1, { type = "desc", text = text })
+        rows[#rows + 1] = { type = "section", title = L["Position"], items = positionRows(unit) }
+        return { type = "card", key = unit, title = title, desc = desc, icon = icon,
+            values = { { value = "on", text = L["On"] }, { value = "off", text = L["Off"] } },
+            get = function() return enable.get() and "on" or "off" end,
+            set = function(self, v) enable.set(self, v == "on") end,
+            items = rows }
+    end
+    return {
+        { type = "header", text = L["Own frames in every style"] },
+        card("partytarget", L["Group targets"],
+            L["The enemies your group members are targeting; a click targets them."],
+            "Interface\\Icons\\Ability_Hunter_SniperShot", groupTargetsText()),
+        card("arena", L["Flag carriers (battlegrounds)"],
+            L["Who carries the flag; a click targets the carrier."],
+            "Interface\\Icons\\INV_BannerPVP_02",
+            L["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"]),
+    }
+end
+
 -- The unit the page shows; the pinned header's dropdown switches it.
 function mod.GetOptUnit() return optUnit end
 function mod.SetOptUnit(v)
@@ -450,6 +502,10 @@ function mod:GetOptions()
         { type = "desc", text = L["|cffaaaaaaClassic reskins Blizzard's frames; Modern is our own frame, moved with /vedit. Leaving Classic or Modern asks for a reload.|r"] },
         { type = "spacer", height = 8 },
     }
+    if mod.db.style ~= "modern" then
+        for _, row in ipairs(alwaysCards()) do items[#items + 1] = row end
+        items[#items + 1] = { type = "spacer", height = 8 }
+    end
 
     -- Blizzard's own percent box on target and focus. A game setting, not
     -- ours: both styles that keep Blizzard's frames show it (Classic moves it
@@ -508,51 +564,17 @@ function mod:GetOptions()
     items[#items + 1] = glowRows.color("dispelGlowMagic", L["Magic"], glowOff)
     items[#items + 1] = glowRows.color("dispelGlowEnrage", L["Enrage"], glowOff)
 
-    -- Modern lists the flag carriers in its unit picker; the other styles
-    -- show their rows here, because the carriers are ours in every style.
-    local unitRows, rowsUnit
+    -- Modern has every unit in the picker of its preview header; the other
+    -- styles have the two columns as cards at the top (alwaysCards).
     if mod.db.style == "modern" then
         items[#items + 1] = { type = "header", text = L["Modern"] }
-        rowsUnit = optUnit
-    else
-        items[#items + 1] = { type = "header", text = L["Own frames in every style"] }
-        items[#items + 1] = { type = "dropdown", label = L["Frame"], width = 240,
-          values = {
-              { value = "arena",       text = L["Flag carriers (battlegrounds)"] },
-              { value = "partytarget", text = L["Group targets"] },
-          },
-          get = function() return optAlways end,
-          set = function(_, v) optAlways = v; rebuildPage() end,
-          _vcRecentWrapped = true }     -- a view, not a setting: not for "recently changed"
-        rowsUnit = optAlways
-        if rowsUnit == "arena" then
-            items[#items + 1] = { type = "desc", text = L["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"] }
+        if optUnit == "partytarget" then
+            items[#items + 1] = { type = "desc", text = groupTargetsText() }
         end
-    end
-    if rowsUnit == "partytarget" then
-        items[#items + 1] = { type = "desc", text = L["|cffaaaaaaWhat your group members are targeting, one row each: left-click targets that enemy, middle-click makes it your focus, in combat too. An enemy two of them attack has two rows. Moved with Edit Mode.|r"] }
-    end
-    unitRows = modernOptions(rowsUnit)
-    do
-        for _, row in ipairs(unitRows) do
-            items[#items + 1] = row
-        end
+        for _, row in ipairs(modernOptions(optUnit)) do items[#items + 1] = row end
         items[#items + 1] = { type = "spacer", height = 8 }
         items[#items + 1] = { type = "header", text = L["Position"] }
-        local key = rowsUnit
-        items[#items + 1] = { type = "slider", label = L["Frame scale"],
-            min = 0.5, max = 2, step = 0.05,
-            get = function() return mod.db[key].scale or 1 end,
-            -- Through RefreshModern, not MoverSetScale: scaling a secure unit
-            -- button is refused in combat, silently, and RefreshModern is the
-            -- one place that waits for the fight to end. ApplyMover re-reads
-            -- db.scale on the way, so the slider still lands.
-            set = function(_, v)
-                mod.db[key].scale = v
-                ns.UF.RefreshModern(mod, key)
-            end }
-        items[#items + 1] = { type = "button", label = L["Open Edit Mode"],
-            onClick = function() ns:SetEditMode(true) end }
+        for _, row in ipairs(positionRows(optUnit)) do items[#items + 1] = row end
     end
 
     return items

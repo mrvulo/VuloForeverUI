@@ -2729,6 +2729,8 @@ ns:RegisterLocale("ruRU", {
     ["The settings have a window of their own. It also opens with %s in the chat."] = "У настроек есть своё окно. Оно открывается и командой %s в чате.",
     ["Open settings"] = "Открыть настройки",
     ["Group targets"] = "Цели группы",
+    ["The enemies your group members are targeting; a click targets them."] = "Враги, выбранные целью участниками группы; щелчок берет их в цель.",
+    ["Who carries the flag; a click targets the carrier."] = "Кто несет флаг; щелчок берет носителя в цель.",
     ["Group target"] = "Цель группы",
     ["Group member"] = "Участник группы",
     ["Own frames in every style"] = "Свои рамки в любом стиле",
