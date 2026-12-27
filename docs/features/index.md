@@ -125,6 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
+| F-145 | Namensplaketten zusätzlich als eigenes Addon VuloPlates; neben VuloForeverUI hält es still | Namensplaketten | gebaut | – |
 | F-144 | Ziele der Gruppe: Spalte mit den Zielen der Gruppenmitglieder, Klick nimmt den Gegner auch im Kampf ins Ziel | Einheitenrahmen | gebaut | – |
 | F-137 | Taschen und Bank: Fenster und Suchfeld mit abgerundeten Ecken, einschaltbar | Taschen | gebaut | – |
 | F-136 | Taschen: die Hilfe am Suchfeld steht neben dem Fenster und verdeckt keine Gegenstände | Taschen | gebaut | – |
@@ -895,6 +896,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-145 VuloPlates
+- **Angenommen** nur VuloPlates ist aktiv, **dann** sehen Gegner aus wie mit VuloForeverUI, und `/vuloplates` öffnet ein Fenster mit „Namensplaketten“ und „Einstellungen“ (Schrift, Sprache, Profile).
+- **Dann** bleiben alle Schriften des Spiels, wie sie sind.
+- **Angenommen** beide sind aktiv, **dann** zeigt VuloForeverUI die Plaketten, nichts erscheint doppelt, und `/vuloplates` sagt, dass VuloForeverUI übernimmt.
+- **Wenn** in VuloForeverUI etwas an den Plaketten geändert und committet wird, **dann** hat VuloPlates dieselbe Änderung ohne Handarbeit.
 
 ### F-144 Ziele der Gruppe
 - **Angenommen** „Ziele der Gruppe“ ist aktiviert (Standard: aus) und du bist in einer Gruppe, **wenn** ein Mitspieler einen Gegner im Ziel hat, **dann** erscheint eine Zeile mit Name und Leben des Gegners, darunter der Mitspieler in Klassenfarbe. Wechselt er das Ziel, wechselt die Zeile sofort mit, auch im Kampf.

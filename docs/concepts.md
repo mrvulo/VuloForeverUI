@@ -685,6 +685,13 @@ scaled together as one mover (`classes_priest`).
 
 ## Nameplates (`Modules/Nameplates/`)
 
+- **Also an addon of their own, VuloPlates** (F-145, the player's call
+  2026-12-27). One source, here; the copy is made by the post-commit hook with
+  every name rewritten. With both installed this suite always wins: VuloPlates
+  does not start at all, and hands over the player's own client values it had
+  kept, so ours are not mistaken for them. That holds with our nameplate module
+  switched off too, as with the biomes. Settings are not taken along: a profile
+  string carries them.
 - Auras are the client's aura containers: we hand over filter strings and
   candidate filters, the client reads, filters and draws. Nothing is read.
 - Pixel sizes (borders, the cast bar gap, aura icon size and border, the

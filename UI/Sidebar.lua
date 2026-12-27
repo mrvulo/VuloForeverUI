@@ -423,7 +423,7 @@ function UI:PopulateSidebar()
 
     local y = 0
 
-    do
+    if UI.ShowDashboard then        -- VuloPlates carries this file without the overview
         local row = UI._dashRow
         if not row then
             row = CreateFrame("Button", nil, parent)
