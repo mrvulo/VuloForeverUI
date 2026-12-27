@@ -89,7 +89,11 @@ function UF.ModernSkin(cfg)
     local showP  = cfg.showPower ~= false
     local ph     = cfg.powerHeight or 12
     local inner  = width - MODERN_PAD * 2
-    local height = MODERN_PAD * 2 + hh + (showP and (MODERN_GAP + ph) or 0)
+    -- A line under the bars that says whose target this is (the group's
+    -- targets only); it is part of the panel, so nothing hangs over the edge.
+    local ownerSize = cfg.ownerSize or 10
+    local strip  = cfg.showOwner and (ownerSize + 5) or 0
+    local height = MODERN_PAD * 2 + hh + (showP and (MODERN_GAP + ph) or 0) + strip
 
     -- The left and right slot SHARE the room between the two insets, minus a
     -- gap, so a long name is cut off before it reaches the percent instead of
@@ -155,6 +159,22 @@ function UF.ModernSkin(cfg)
             and { "TOPRIGHT", "TOPLEFT", -3, 0, 14, 14 }
             or  { "TOPLEFT", "TOPRIGHT", 3, 0, 14, 14 }
     end
+    -- The raid marker takes the portrait's side while there is no portrait,
+    -- else the other one, past the class badge.
+    local markerE
+    if cfg.showMarker then
+        local size = 18
+        if portraitE then
+            local x = 3 + (classIconE and 17 or 0)
+            markerE = side == "right"
+                and { "RIGHT", "LEFT", -x, 0, size, size }
+                or  { "LEFT", "RIGHT", x, 0, size, size }
+        else
+            markerE = side == "right"
+                and { "LEFT", "RIGHT", 3, 0, size, size }
+                or  { "RIGHT", "LEFT", -3, 0, size, size }
+        end
+    end
 
     local texture = cfg.texture
     if texture == nil or texture == "" then
@@ -174,7 +194,7 @@ function UF.ModernSkin(cfg)
         portrait   = portraitE,
         background = nil,
         health     = { "TOPLEFT", "TOPLEFT", MODERN_PAD, -MODERN_PAD, inner, hh },
-        power      = showP and { "BOTTOMLEFT", "BOTTOMLEFT", MODERN_PAD, MODERN_PAD, inner, ph } or nil,
+        power      = showP and { "BOTTOMLEFT", "BOTTOMLEFT", MODERN_PAD, MODERN_PAD + strip, inner, ph } or nil,
         name       = leftE,
         level      = levelE,
         healthText = centerE,
@@ -183,6 +203,11 @@ function UF.ModernSkin(cfg)
         threatText = cfg.showThreat ~= false and { "BOTTOM", "TOP", 0, 3, 120, 14 } or nil,
         classIcon  = classIconE,
         tag        = tagE,
+        marker     = markerE,
+        owner      = cfg.showOwner and { "BOTTOMLEFT", "BOTTOMLEFT", MODERN_TEXT_INSET, MODERN_PAD + 1,
+                                         inner - MODERN_TEXT_INSET * 2, ownerSize + 3,
+                                         justify = "LEFT", fontSize = ownerSize } or nil,
+        targetMark = cfg.showTargetMark == true,
 
         content = {
             Name       = cfg.leftText   or "name",
@@ -342,6 +367,10 @@ function UF.ApplySkin(frame, skin)
     place(frame.ClassIcon,  classIconE, frame, bars)
     frame.ClassIcon:SetDrawLayer(skin.classIconLayer or "OVERLAY")
     place(frame.Tag,        tagE,       frame, bars)
+    place(frame.Owner,      skin.owner, frame, bars)
+    place(frame.RaidIcon,   skin.marker, frame, bars)
+    -- placed, not shown: until a marker is read it is the whole sheet of eight
+    frame.RaidIcon:Hide()
 
     applyFont(frame.Name, skin.font, nameE)
     applyFont(frame.Level, skin.fontNumbers, levelE)
@@ -350,6 +379,7 @@ function UF.ApplySkin(frame, skin)
     applyFont(frame.PowerText, skin.fontNumbers, powerE)
     applyFont(frame.ThreatText, skin.fontNumbers, threatE)
     applyFont(frame.Tag, skin.fontNumbers, tagE)
+    applyFont(frame.Owner, skin.fontNumbers, skin.owner)
 
     -- What each text slot says, and whether it wears the class colour. The
     -- painters read this off the frame; they never look at the skin.

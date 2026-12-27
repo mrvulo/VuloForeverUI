@@ -125,6 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
+| F-144 | Ziele der Gruppe: Spalte mit den Zielen der Gruppenmitglieder, Klick nimmt den Gegner auch im Kampf ins Ziel | Einheitenrahmen | gebaut | – |
 | F-137 | Taschen und Bank: Fenster und Suchfeld mit abgerundeten Ecken, einschaltbar | Taschen | gebaut | – |
 | F-136 | Taschen: die Hilfe am Suchfeld steht neben dem Fenster und verdeckt keine Gegenstände | Taschen | gebaut | – |
 | F-140 | Upgrade-Pfeil in Taschen und Bank fragt den Ausrüstungsplaner, wenn er installiert ist | Taschen | gebaut | – |
@@ -894,6 +895,16 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-144 Ziele der Gruppe
+- **Angenommen** „Ziele der Gruppe“ ist aktiviert (Standard: aus) und du bist in einer Gruppe, **wenn** ein Mitspieler einen Gegner im Ziel hat, **dann** erscheint eine Zeile mit Name und Leben des Gegners, darunter der Mitspieler in Klassenfarbe. Wechselt er das Ziel, wechselt die Zeile sofort mit, auch im Kampf.
+- **Wenn** du im Kampf auf eine Zeile klickst, **dann** hast du diesen Gegner im Ziel, ohne Meldung über eine blockierte Aktion. Mittelklick macht ihn zu deinem Fokus.
+- **Dann** trägt die Zeile deines eigenen Ziels einen goldenen Rand, und das Schlachtzugssymbol steht links neben der Zeile. Verweigert der Client im Dungeon den Vergleich, fehlt dort nur der goldene Rand.
+- **Angenommen** „Nur Gegner“ ist an (Standard), **wenn** ein Heiler einen Mitspieler im Ziel hat oder ein Gegner stirbt, **dann** gibt es dafür keine Zeile. Beantwortet der Client diese Bedingung nicht, erscheinen nach dem Kampf alle Ziele, und im Diagnoseprotokoll steht ein Vermerk.
+- **Dann** gilt das in jedem Rahmenstil. Bei Standard und Classic wählst du die Spalte unten unter „Eigene Rahmen in jedem Stil“, bei Modern oben in der Einheitenauswahl mit Vorschau.
+- **Wenn** du den Edit Mode öffnest, **dann** steht dort „GROUP TARGETS“ mit vier Platzhaltern „Ziel der Gruppe“; die Stelle bleibt nach /reload.
+- **Wenn** du „Aktivieren“ ausschaltest, **dann** ist die Spalte sofort weg, ohne Neuladen (im Kampf nach dem Kampf).
+- Bekannte Grenze: Greifen zwei Mitspieler denselben Gegner an, steht er in zwei Zeilen; ob es derselbe ist, verrät der Client im Dungeon nicht.
 
 ### F-137 Abgerundete Fenster
 - **Angenommen** der Stil ist „Modern“ und du hast „Abgerundete Fenster“ eingeschaltet (Standard: aus, eckig), **wenn** du Taschen, Bank oder die Bank von unterwegs öffnest, **dann** haben Fenster und Suchfeld runde Ecken; Hintergrund, Randfarbe und Randstärke gelten weiter.

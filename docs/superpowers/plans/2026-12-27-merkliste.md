@@ -331,9 +331,10 @@ kleiner, und der Schalter aus 3.8 wird wichtiger. Ein Weg aus 1a antwortet mit
 
 ### Etappe 5: Klick zum Anvisieren
 
-- [ ] Anklickbare Plätze: Ziele der Gruppe als neue Spalte im Motor der
-      Einheitenfenster, dazu Begleiterziel; Fokus und Bosse gibt es dort schon.
-      Jeder einzeln abschaltbar. Vorher in Etappe 0 bestätigt, dass der Klick greift
+- [x] Ziele der Gruppe gebaut am 2026-12-27 als F-144, noch nicht im Spiel
+      bestätigt
+- [ ] Begleiterziel als weiterer anklickbarer Platz, falls gewünscht; Fokus und
+      Bosse gibt es im Modern-Stil schon
 - [ ] Schrittweise Suche als Taste „Zum gemerkten Gegner“, mit Ton beim Treffer
 
 Nur wenn Etappe 0 einen direkten Weg findet:

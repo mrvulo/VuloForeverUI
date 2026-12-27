@@ -578,6 +578,18 @@ These apply to every visible change, in every module.
   the group, nothing is read for it. The container is only built out of
   combat; a refusal would count for the session.
 
+- **Group targets** (F-144, `partytarget` = party1target..party4target,
+  `GroupTargets.lua`; the player's wish of 2026-12-27: several enemies to
+  click, like boss frames). Selecting an enemy through `nameplateN` does
+  nothing on this client, so the column uses units the client hands out
+  itself: the frame keeps its unit, only who stands behind it changes, and
+  nothing protected is touched in a fight. Ours in every style, off by
+  default. The client sends no unit events for these, so they are polled
+  (0.2 s) next to `UNIT_TARGET` of the member. "Only enemies" is a visibility
+  state driver (`harm,nodead`); if the client does not answer it, the rows
+  fall back to the plain unit watch (remembered per client build). In a dungeon name, marker and
+  every comparison are secret: shown, never asked, so one enemy with two
+  attackers keeps two rows. The gold edge takes the comparison as an alpha.
 - **Flag carriers** (F-104, `arena` = arena1..5): the client's frames
   (`Blizzard_Deprecated_ArenaUI`, only used for battleground flag carriers)
   sit in `ArenaEnemyFramesContainer`, a right-hand managed frame the client

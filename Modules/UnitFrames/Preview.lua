@@ -39,6 +39,7 @@ local UNIT_LABEL = {
     pet          = "Pet",
     boss         = "Boss",
     arena        = "Flag carrier",
+    partytarget  = "Group targets",
 }
 
 local header, frame, overlay
@@ -90,6 +91,9 @@ local function roll(unit)
         sample.name, sample.level, sample.class = pick(ENEMY_PLAYERS), plevel, pick(ENEMY_CLASSES)
         sample.isPlayer, sample.hpMax = true, 4200
         sample.power = sample.class == "ROGUE" and "ENERGY" or "MANA"
+    elseif unit == "partytarget" then
+        sample.name, sample.level, sample.hpMax = pick(ENEMY_NAMES), plevel + 1, 5600
+        sample.owner, sample.ownerClass = pick(FRIEND_NAMES), pick(ENEMY_CLASSES)
     elseif unit == "boss" then
         sample.name, sample.level, sample.hpMax, sample.tag = pick(BOSS_NAMES), -1, 1250000, "Boss"
     else
@@ -120,6 +124,8 @@ local function placeSpots()
     spot("level",    frame.Level,      { label = L["Show level"] },        X, 3)
     spot("tag",      frame.Tag,        { label = L["Show classification"] }, X, 3)
     spot("class",    frame.ClassIcon,  { label = L["Class icon beside the frame"] }, X, 3)
+    spot("owner",    frame.Owner,      { label = L["Show who targets it"] }, X, 3)
+    spot("marker",   frame.RaidIcon,   { label = L["Raid marker beside the frame"] }, X, 3)
     spot("threat",   frame.ThreatText, { label = L["Threat text above the frame"] }, X, 3)
 end
 
@@ -149,6 +155,7 @@ local PORTRAIT_ICON = {
     target = "Interface\\Icons\\INV_Misc_Head_Orc_01",
     focus  = "Interface\\Icons\\INV_Misc_Head_Orc_01",
     boss   = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
+    partytarget = "Interface\\Icons\\INV_Misc_Head_Orc_01",
     pet    = "Interface\\Icons\\Ability_Hunter_Pet_Wolf",
 }
 
@@ -220,6 +227,15 @@ local function fill(skin)
     end
     if skin.classIconFallback then f.ClassIcon:SetTexture("Interface\\TargetingFrame\\UI-Classes-Circles") end
 
+    if skin.owner then
+        f.Owner:SetText(sample.owner)
+        f.Owner:SetTextColor(classRGB(sample.ownerClass))
+    end
+    if skin.marker then
+        SetRaidTargetIconTexture(f.RaidIcon, 8)      -- skull
+        f.RaidIcon:Show()
+    end
+
     f.ThreatText:SetText(sample.threat)
     f.ThreatText:SetTextColor(1, 0, 0)
     f.ThreatGlow:Hide()
@@ -243,6 +259,11 @@ local function extents(cfg, skin)
     end
     if skin.classIcon then
         if side == "right" then l = math.max(l, 17) else r = math.max(r, 17) end
+    end
+    local m = skin.marker
+    if m then
+        local reach = math.abs(m[3]) + m[5]
+        if m[1] == "RIGHT" then l = math.max(l, reach) else r = math.max(r, reach) end
     end
     if skin.threatText then up = math.max(up, 17) end
     return l, r, up, down

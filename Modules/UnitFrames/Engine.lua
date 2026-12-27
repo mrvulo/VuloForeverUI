@@ -37,6 +37,7 @@ local FRAME_NAMES = {
 }
 for i = 1, 5 do FRAME_NAMES["boss" .. i] = "VuloForeverUI_Boss" .. i .. "Frame" end
 for i = 1, 5 do FRAME_NAMES["arena" .. i] = "VuloForeverUI_Arena" .. i .. "Frame" end
+for i = 1, UF.Group.COUNT do FRAME_NAMES[UF.Group.Unit(i)] = "VuloForeverUI_GroupTarget" .. i .. "Frame" end
 
 -- Every unit the Modern style can draw, in the order the options list them.
 -- `boss` is one setting for five frames (boss1..boss5) standing in a column.
@@ -44,7 +45,10 @@ for i = 1, 5 do FRAME_NAMES["arena" .. i] = "VuloForeverUI_Arena" .. i .. "Frame
 -- and the one unit that is ours in EVERY style (F-104): the client's own
 -- carrier frames are placed by the right-hand managed frame container and
 -- cannot be moved from addon code without fighting it.
-UF.UNITS = { "player", "target", "focus", "targettarget", "focustarget", "pet", "boss", "arena" }
+-- `partytarget` is what the group is targeting (party1target..party4target,
+-- GroupTargets.lua). The client has no such frames, so it too is ours in
+-- every style.
+UF.UNITS = { "player", "target", "focus", "targettarget", "focustarget", "pet", "boss", "arena", "partytarget" }
 UF.BOSS_COUNT = 5
 UF.ARENA_COUNT = 5
 
@@ -52,6 +56,7 @@ UF.ARENA_COUNT = 5
 function UF.ConfigKey(unit)
     if unit:find("^boss%d") then return "boss" end
     if unit:find("^arena%d") then return "arena" end
+    if UF.Group.OWNER[unit] then return "partytarget" end
     return unit
 end
 
@@ -102,6 +107,11 @@ function UF.BuildRegions(f)
     f.PowerText  = newText(f.Power)
     f.ThreatText = newText(f)
     f.Tag        = newText(f)
+    f.Owner      = newText(f)           -- whose target this is (GroupTargets.lua)
+
+    f.RaidIcon = f:CreateTexture(nil, "OVERLAY")
+    f.RaidIcon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
+    f.RaidIcon:Hide()
 
     f.ThreatGlow = f:CreateTexture(nil, "BACKGROUND", nil, -2)
     f.ThreatGlow:SetColorTexture(1, 0, 0, 0.35)
@@ -148,6 +158,7 @@ end
 local EDIT_NAME = {
     player = "Player", target = "Target", focus = "Focus", targettarget = "Target of Target",
     focustarget = "Focus Target", pet = "Pet", boss = "Boss", arena = "Flag carrier",
+    partytarget = "Group target",
 }
 
 local function standIn(f)
@@ -171,6 +182,7 @@ local function standIn(f)
     f.Level:SetText("")
     f.ThreatText:SetText("")
     f.ThreatGlow:Hide()
+    if f.isGroupTarget then UF.Group.StandIn(f) end
     local skin = f.skin
     if skin and skin.classIconFallback and not f.vfClassKind then
         maskClassIcon(f, false)
@@ -180,13 +192,29 @@ local function standIn(f)
     end
 end
 
+-- What shows and hides a frame. Out of combat only.
+local function watch(f)
+    if f.isArena then
+        arenaShow(f)
+    elseif f.isGroupTarget then
+        UF.Group.Watch(f)
+    else
+        RegisterUnitWatch(f)
+    end
+end
+
+local function unwatch(f)
+    if f.isGroupTarget then UF.Group.Unwatch(f) else UnregisterUnitWatch(f) end
+end
+
 local watchPending = {}
 
 local function rewatch()
     for f in pairs(watchPending) do
         watchPending[f] = nil
-        if f.vfActive then
-            if f.isArena then arenaShow(f) else RegisterUnitWatch(f) end
+        if f.vfActive and not ns:IsEditModeActive() then
+            f.vfEditing = nil
+            watch(f)
         end
     end
 end
@@ -200,14 +228,14 @@ function UF.EditPreview(list, on)
                     ns:RegisterEventOnce("PLAYER_REGEN_ENABLED", rewatch)
                 end
             elseif on then
-                UnregisterUnitWatch(f)
+                unwatch(f)
                 f.vfEditing = true
                 f:SetAlpha(1)
                 f:Show()
                 if UnitExists(f.unit) then UF.Paint(f) else standIn(f) end
             else
                 f.vfEditing = nil
-                if f.isArena then arenaShow(f) else RegisterUnitWatch(f) end
+                watch(f)
                 UF.Paint(f)
             end
         end
@@ -232,9 +260,12 @@ function UF.CreateUnitFrame(unit, db, label, parent)
     f:SetAttribute("*type2", "togglemenu")
     f:SetAttribute("toggleForVehicle", unit == "player")
     f.isArena = unit:find("^arena%d") and true or nil
-    if not f.isArena then RegisterUnitWatch(f) end
+    f.isGroupTarget = UF.Group.OWNER[unit] and true or nil
+    -- a group target is watched once its settings are known (activateKey)
+    if not f.isArena and not f.isGroupTarget then RegisterUnitWatch(f) end
 
     UF.BuildRegions(f)
+    if f.isGroupTarget then UF.Group.Build(f) end
 
     -- Position and scale through the mover: /vedit moves it, db.x/y/scale
     -- persist per profile, ApplyMover puts it back at load.
@@ -522,7 +553,9 @@ end
 -- The player's frame shows the player's own threat; every other frame shows
 -- the player's threat ON that unit.
 local function paintThreat(f)
-    if f.unit == "player" then
+    if f.isGroupTarget and not (f.skin and f.skin.threatText) then
+        f.ThreatGlow:Hide()
+    elseif f.unit == "player" then
         UF.PaintThreat(f.ThreatText, f.ThreatGlow, "player", nil)
     else
         UF.PaintThreat(f.ThreatText, f.ThreatGlow, "player", f.unit)
@@ -652,6 +685,7 @@ function UF.Paint(f)
     paintHealth(f)
     paintPower(f)
     paintThreat(f)
+    if f.isGroupTarget then UF.Group.Paint(f) end
 end
 
 -- ------------------------------------------------------------------ events --
@@ -721,8 +755,8 @@ end
 
 -- What else repaints a frame whole, per unit: the event that swaps the unit
 -- out, and for a unit's target the UNIT_TARGET of the unit it hangs off.
--- targettarget and focustarget get no unit events of their own from the
--- client, so those two are also polled while they are on screen.
+-- targettarget, focustarget and the group's targets get no unit events of
+-- their own from the client, so they are also polled while on screen.
 local GLOBAL_EVENTS = {
     target       = { "PLAYER_TARGET_CHANGED" },
     focus        = { "PLAYER_FOCUS_CHANGED" },
@@ -730,9 +764,11 @@ local GLOBAL_EVENTS = {
     focustarget  = { "PLAYER_FOCUS_CHANGED" },
     boss         = { "INSTANCE_ENCOUNTER_ENGAGE_UNIT" },
     arena        = { "ZONE_CHANGED_NEW_AREA" },
+    partytarget  = { "PLAYER_TARGET_CHANGED", "GROUP_ROSTER_UPDATE", "RAID_TARGET_UPDATE" },
 }
 local OWNER_UNIT = { targettarget = "target", focustarget = "focus", pet = "player" }
 local POLLED = { targettarget = true, focustarget = true }
+for unit, owner in pairs(UF.Group.OWNER) do OWNER_UNIT[unit], POLLED[unit] = owner, true end
 local POLL_EVERY = 0.2
 
 local function onPoll(glob, elapsed)
@@ -741,6 +777,7 @@ local function onPoll(glob, elapsed)
     glob.wait = 0
     local f = glob.frame
     if f:IsVisible() then UF.Paint(f) end
+    if f.isGroupTarget then UF.Group.Check(f) end
 end
 
 wireEvents = function(f)
@@ -963,21 +1000,26 @@ local LABELS = {
     pet          = "|cffffffffPET FRAME|r",
     boss         = "|cffffffffBOSS FRAMES|r",
     arena        = "|cffffffffFLAG CARRIERS|r",
+    partytarget  = "|cffffffffGROUP TARGETS|r",
 }
 
--- The real units behind one setting: five for a column, one otherwise.
+-- The real units behind one setting: several for a column, one otherwise.
+-- unit(i) names them where the number does not simply follow the key.
 local COLUMN = {
     boss  = { count = UF.BOSS_COUNT,  name = "VuloForeverUI_BossFrames",
               spacing = "bossSpacing",  growth = "bossGrowth",  gap = 30 },
     arena = { count = UF.ARENA_COUNT, name = "VuloForeverUI_ArenaFrames",
               spacing = "arenaSpacing", growth = "arenaGrowth", gap = 12 },
+    partytarget = { count = UF.Group.COUNT, name = "VuloForeverUI_GroupTargetFrames", unit = UF.Group.Unit,
+              spacing = "partytargetSpacing", growth = "partytargetGrowth", gap = 6 },
 }
+function UF.IsColumn(key) return COLUMN[key] ~= nil end
 
 local function unitsOf(key)
     local col = COLUMN[key]
     if not col then return { key } end
     local list = {}
-    for i = 1, col.count do list[i] = key .. i end
+    for i = 1, col.count do list[i] = col.unit and col.unit(i) or key .. i end
     return list
 end
 UF.UnitsOf = unitsOf
@@ -1093,12 +1135,13 @@ local function activateKey(mod, key)
     for _, unit in ipairs(unitsOf(key)) do
         local f = UF.CreateUnitFrame(unit, db, LABELS[key], parent)
         UF.SetSkin(f, UF.SkinNameFor(key, db.modern), { unit = unit, cfg = db.modern })
+        UF.Group.SetFilter(f, db.modern)
         -- A frame already running keeps what it has: in edit mode the
         -- watch is lifted for its stand-in, and a second pass here
         -- (a unit switched on while editing) must not put it back.
         if not f.vfActive then
             f.vfActive = true
-            if f.isArena then arenaShow(f) else RegisterUnitWatch(f) end
+            watch(f)
             if ns:IsEditModeActive() then UF.EditPreview({ f }, true) end
         end
         UF.SetEventsEnabled(f, true)
@@ -1111,7 +1154,8 @@ local function activateKey(mod, key)
 end
 
 -- Units that are ours in every style, not only in Modern.
-local ALWAYS = { arena = true }
+local ALWAYS = { arena = true, partytarget = true }
+function UF.IsAlways(key) return ALWAYS[key] == true end
 
 function UF.ActivateOwnFrames(mod)
     if mod.db.style ~= "modern" then return end
@@ -1120,10 +1164,17 @@ function UF.ActivateOwnFrames(mod)
     end
 end
 
--- The flag carrier column, in every style (F-104). Out of combat only.
-function UF.ActivateArena(mod)
-    if not (mod.active and unitOn(mod, "arena")) or InCombatLockdown() then return end
-    activateKey(mod, "arena")
+-- The columns that are ours in every style: the flag carriers (F-104) and the
+-- group's targets (F-144). Out of combat only.
+local function activateAlways(mod, key)
+    if not (mod.active and unitOn(mod, key)) or InCombatLockdown() then return end
+    activateKey(mod, key)
+end
+
+function UF.ActivateAlways(mod)
+    for _, key in ipairs(UF.UNITS) do
+        if ALWAYS[key] then activateAlways(mod, key) end
+    end
 end
 
 local function deactivateKey(key)
@@ -1131,8 +1182,9 @@ local function deactivateKey(key)
         local f = UF.Frames[unit]
         if f then
             UF.SetEventsEnabled(f, false)
-            UnregisterUnitWatch(f)
-            f.vfActive = nil
+            unwatch(f)
+            -- switched off while edit mode is open: leaving it skips this frame
+            f.vfActive, f.vfEditing = nil, nil
             f:Hide()
             f:SetAlpha(1)
         end
@@ -1140,11 +1192,12 @@ local function deactivateKey(key)
     if holders[key] then holders[key]:Hide() end
 end
 
--- Hands the client's carrier frames back at once: they were only scaled.
-function UF.DeactivateArena()
+-- Off at once, no reload: the client's carrier frames were only scaled, and
+-- the group's targets stand in for nothing.
+function UF.DeactivateAlways(key)
     if InCombatLockdown() then return end
-    deactivateKey("arena")
-    UF.UnsilenceArena()
+    deactivateKey(key)
+    if key == "arena" then UF.UnsilenceArena() end
 end
 
 -- A setting changed: rebuild that unit's skin from db and repaint. SetSkin
@@ -1171,7 +1224,7 @@ function UF.RefreshModern(mod, key)
     local first = UF.Frames[unitsOf(key)[1]]
     if unitOn(mod, key) and not (first and first.vfActive) then
         -- built once, or switched off and on again: arm it (again)
-        if ALWAYS[key] then UF.ActivateArena(mod) else UF.ActivateOwnFrames(mod) end
+        if ALWAYS[key] then activateAlways(mod, key) else UF.ActivateOwnFrames(mod) end
         if first == nil or ALWAYS[key] then return end
     end
     local db = mod.db[key]
@@ -1179,17 +1232,18 @@ function UF.RefreshModern(mod, key)
         local f = UF.Frames[unit]
         if f then
             UF.SetSkin(f, UF.SkinNameFor(key, db.modern), { unit = unit, cfg = db.modern })
-            UF.Paint(f)
+            UF.Group.SetFilter(f, db.modern)
+            if f.vfEditing and not UnitExists(f.unit) then standIn(f) else UF.Paint(f) end
         end
     end
     if COLUMN[key] then layoutColumn(key, db.modern) end
 end
 
--- all: the module goes off -- the flag carriers too, which every style keeps.
+-- all: the module goes off -- with the columns every style keeps.
 function UF.DeactivateOwnFrames(all)
     for _, key in ipairs(UF.UNITS) do
         if all and ALWAYS[key] then
-            UF.DeactivateArena()
+            UF.DeactivateAlways(key)
         elseif not ALWAYS[key] then
             deactivateKey(key)
         end

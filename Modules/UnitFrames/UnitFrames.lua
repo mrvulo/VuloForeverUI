@@ -68,6 +68,15 @@ local SMALL = {
                      showThreat = false, showClassIcon = true,
                      arenaSpacing = 10, arenaGrowth = "down",
                      look = "game", carrierPct = false },
+    -- what the group is targeting (F-144): the enemy in red with its percent,
+    -- under it the group member in class colour
+    partytarget  = { width = 150, healthHeight = 22, showPower = false, powerHeight = 6,
+                     showPortrait = false, leftSize = 11, rightSize = 10, leftClassColor = false,
+                     healthClassColor = false, healthColor = { r = 0.72, g = 0.16, b = 0.14 },
+                     showLevel = false, showTag = false, showThreat = false,
+                     showOwner = true, ownerSize = 10, showMarker = true, showTargetMark = true,
+                     onlyEnemies = true,
+                     partytargetSpacing = 6, partytargetGrowth = "down" },
 }
 
 local function unitDefaults(unit)
@@ -104,6 +113,7 @@ local mod = ns:RegisterModule("unitframes", {
         pet          = { enabled = false, x = -320, y = -235, scale = 1, modern = unitDefaults("pet") },
         boss         = { enabled = false, x =  620, y =  120, scale = 1, modern = unitDefaults("boss") },
         arena        = { enabled = true,  x =  560, y =  160, scale = 1, modern = unitDefaults("arena") },
+        partytarget  = { enabled = false, x =  400, y =  160, scale = 1, modern = unitDefaults("partytarget") },
         blizzPos    = {},       -- where our edit mode put Blizzard's frames, per frame key
     },
 })
@@ -111,6 +121,10 @@ local mod = ns:RegisterModule("unitframes", {
 -- Which unit the Modern options page is showing. A view state, not a setting:
 -- it does not belong in a profile and is not worth saving.
 local optUnit = "player"
+
+-- The same for the columns that are ours in every style, on the page of the
+-- styles that keep Blizzard's frames.
+local optAlways = "arena"
 
 local function needsReloadFrom(oldStyle)
     return oldStyle == "classic" or oldStyle == "modern"
@@ -157,7 +171,7 @@ local function applyStyle(oldStyle)
         if UF.Classic then UF.Classic.Disable() end
         if UF.Extras  then UF.Extras.Enable(mod) end
     end
-    UF.ActivateArena(mod)               -- the flag carriers are ours in every style
+    UF.ActivateAlways(mod)              -- flag carriers and group targets are ours in every style
     if UF.ApplyBlizzMovers then UF.ApplyBlizzMovers(mod) end
     if UF.DispelGlow then UF.DispelGlow.Enable(mod) end
     if oldStyle and oldStyle ~= style and needsReloadFrom(oldStyle) then
@@ -342,6 +356,15 @@ local function modernOptions(unit)
         L["Elite, Rare or Boss, next to the level."])
     extraRows[#extraRows + 1] = flagRow(unit, "showClassIcon", L["Class icon beside the frame"])
     extraRows[#extraRows + 1] = flagRow(unit, "showThreat", L["Threat text above the frame"])
+    if unit == "partytarget" then
+        local owner = flagRow(unit, "showOwner", L["Show who targets it"],
+            L["The name of the group member under the bar, in class color."])
+        owner.subKey = "uf/showOwner"
+        owner.subOptions = { numRow(unit, "ownerSize", L["Text size"], 6, 24, 1) }
+        extraRows[#extraRows + 1] = owner
+        extraRows[#extraRows + 1] = flagRow(unit, "showMarker", L["Raid marker beside the frame"])
+        extraRows[#extraRows + 1] = flagRow(unit, "showTargetMark", L["Gold edge on your own target"])
+    end
 
     -- Switching a unit off hands its place back to Blizzard's frame, which
     -- only a reload can bring back; switching it on builds ours at once.
@@ -351,15 +374,11 @@ local function modernOptions(unit)
             mod.db[unit].enabled = v
             if v then
                 ns.UF.RefreshModern(mod, unit)
-            elseif unit == "arena" then
-                -- the client's carrier frames were only scaled: back at once
-                if ns:InCombat() then
-                    ns:RegisterEventOnce("PLAYER_REGEN_ENABLED", function()
-                        if mod.db.arena.enabled == false then ns.UF.DeactivateArena() end
-                    end)
-                else
-                    ns.UF.DeactivateArena()
-                end
+            elseif ns.UF.IsAlways(unit) then
+                -- nothing of Blizzard's was taken apart for these: off at once
+                ns:RunOutOfCombatOnce("uf-off-" .. unit, function()
+                    if mod.db[unit].enabled == false then ns.UF.DeactivateAlways(unit) end
+                end)
                 if ns.UF.Preview then ns.UF.Preview.Refresh() end
             else
                 if ns.UF.Preview then ns.UF.Preview.Refresh() end
@@ -367,7 +386,11 @@ local function modernOptions(unit)
             end
         end })
 
-    if unit == "boss" or unit == "arena" then
+    if unit == "partytarget" then
+        table.insert(frameRows, 2, flagRow(unit, "onlyEnemies", L["Only enemies"],
+            L["Friendly targets, such as the one a healer is healing, get no row."]))
+    end
+    if ns.UF.IsColumn(unit) then
         frameRows[#frameRows + 1] = choiceRow(unit, unit .. "Growth", L["Stack direction"], {
             { value = "down", text = L["Down"] },
             { value = "up",   text = L["Up"] },
@@ -492,9 +515,22 @@ function mod:GetOptions()
         items[#items + 1] = { type = "header", text = L["Modern"] }
         rowsUnit = optUnit
     else
-        items[#items + 1] = { type = "header", text = L["Flag carriers (battlegrounds)"] }
-        items[#items + 1] = { type = "desc", text = L["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"] }
-        rowsUnit = "arena"
+        items[#items + 1] = { type = "header", text = L["Own frames in every style"] }
+        items[#items + 1] = { type = "dropdown", label = L["Frame"], width = 240,
+          values = {
+              { value = "arena",       text = L["Flag carriers (battlegrounds)"] },
+              { value = "partytarget", text = L["Group targets"] },
+          },
+          get = function() return optAlways end,
+          set = function(_, v) optAlways = v; rebuildPage() end,
+          _vcRecentWrapped = true }     -- a view, not a setting: not for "recently changed"
+        rowsUnit = optAlways
+        if rowsUnit == "arena" then
+            items[#items + 1] = { type = "desc", text = L["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"] }
+        end
+    end
+    if rowsUnit == "partytarget" then
+        items[#items + 1] = { type = "desc", text = L["|cffaaaaaaWhat your group members are targeting, one row each: left-click targets that enemy, middle-click makes it your focus, in combat too. An enemy two of them attack has two rows. Moved with Edit Mode.|r"] }
     end
     unitRows = modernOptions(rowsUnit)
     do
