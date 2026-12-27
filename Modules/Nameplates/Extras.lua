@@ -357,6 +357,7 @@ local OVERPOWER_ICON = 7384
 
 local overpower                     -- the rank this character has, or nil
 local alertPlate, alertTicker       -- the one plate that carries the icon now
+local ensureAlert                   -- below, with the other building
 
 function Extras.IsWarrior()
     return UnitClassBase("player") == "WARRIOR"
@@ -423,10 +424,12 @@ local function paintAlert()
     local dead = UnitIsDeadOrGhost(plate.unit)
     dead = ns.CanRead(dead) and dead == true
     local open = NP.db().overpowerAnyStance and not dead and windowOn(plate)
+    -- Nearly always the answer is a plain "no": then the frame is hidden, which
+    -- stops its pulse too, and the cooldown is not even asked for.
     if battle then
+        local usable = not dead and C_Spell.IsSpellUsable(overpower)
         -- Both answers may be secret: "nothing" is found by type, the rest folded.
-        local usable = C_Spell.IsSpellUsable(overpower)
-        if dead or not ns.Exists(usable) then usable = false end
+        if not ns.Exists(usable) then usable = false end
         -- just switched away from the enemy that dodged: the client may still
         -- say yes for a moment, but it means the other one
         if GetTime() - targetAt < SETTLE and GetTime() < windowEnds and dodger and dodger ~= plate then
@@ -434,16 +437,19 @@ local function paintAlert()
         end
         -- just switched for it: the cue stands until the client has caught up
         local floor = (open and GetTime() - battleAt < SETTLE) and CUE_ALPHA or 0
+        if floor == 0 and not ns.IsSecret(usable) and not usable then plate.alert:Hide(); return end
         styleAlert(plate, false)
         ns.AlphaFromBool(plate.alert, usable, 1, floor)
     else
+        if not open then plate.alert:Hide(); return end
         styleAlert(plate, true)
-        plate.alert:SetAlpha(open and CUE_ALPHA or 0)
+        plate.alert:SetAlpha(CUE_ALPHA)
     end
     local ready = true
     local cd = C_Spell.GetSpellCooldownDuration(overpower, true)
     if ns.Exists(cd) then ready = cd:IsZero() end
     ns.AlphaFromBool(plate.alertGate, ready, 1, 0)
+    plate.alert:Show()
 end
 
 -- The player's combo points changed: one more opens the window (or starts it
@@ -547,15 +553,14 @@ function Extras.HideAlert(plate)
 end
 
 function Extras.UpdateAlert(plate)
-    if not plate.alert then return end
     if not (overpower and NP.db().overpowerEnabled and plate.unit and plate.isTarget)
         or plate.friendly then
         Extras.HideAlert(plate)
         return
     end
+    ensureAlert(plate)
     alertPlate = plate
     paintAlert()
-    plate.alert:Show()
     if not alertTicker then alertTicker = ns:AddTicker(0.1, paintAlert, nil, "nameplates") end
 end
 
@@ -567,7 +572,28 @@ function Extras.ResolveAlert()
             if NP.Kick.Known(id) then overpower = id; break end
         end
     end
+    Extras.WatchAlert()
     for _, plate in pairs(NP.plates) do Extras.UpdateAlert(plate) end
+end
+
+-- The two events only the icon needs. UNIT_COMBAT comes for everybody around
+-- and often: a frame of its own takes it on the shortest way, and only while
+-- there is an icon to show at all.
+local watcher = CreateFrame("Frame")
+watcher:SetScript("OnEvent", function(_, event, ...)
+    if event == "UNIT_COMBAT" then Extras.OnUnitCombat(event, ...) else Extras.OnPlayerCast(event, ...) end
+end)
+
+function Extras.WatchAlert()
+    local want = NP.mod.active and overpower and NP.db().overpowerEnabled and true or false
+    if watcher.on == want then return end
+    watcher.on = want
+    if want then
+        watcher:RegisterEvent("UNIT_COMBAT")
+        watcher:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+    else
+        watcher:UnregisterAllEvents()
+    end
 end
 
 -- How far above the health bar the icon starts: over the name line and over
@@ -593,9 +619,10 @@ end
 -- will stand. Returns how far it reaches above the bar, or nil without one.
 function Extras.PreviewAlert(plate, db)
     if not (db.overpowerEnabled and Extras.IsWarrior()) then
-        plate.alert:Hide()
+        if plate.alert then plate.alert:Hide() end
         return nil
     end
+    ensureAlert(plate)
     plate.alert:Show()
     return Extras.AlertBase(db) + db.overpowerY + db.overpowerSize + 4
 end
@@ -684,47 +711,6 @@ function Extras.Build(plate)
         bg:SetColorTexture(0.1, 0.1, 0.1, 0.8)
         plate.comboPips[i] = pip
     end
-
-    -- Two frames for two questions (see Overpower above): the outer one is
-    -- "usable", the inner one "off cooldown".
-    local alert = CreateFrame("Frame", nil, plate.iconFrame)
-    alert:Hide()
-    local gate = CreateFrame("Frame", nil, alert)
-    gate:SetAllPoints(alert)
-    plate.alert, plate.alertGate = alert, gate
-    local halo = CreateFrame("Frame", nil, gate)
-    halo:SetFrameLevel(math.max(gate:GetFrameLevel() - 1, 0))       -- behind the icon, never over it
-    plate.alertHalo, plate.alertHaloPieces = halo, {}
-    for key, tc in pairs(HALO_PIECES) do
-        local t = halo:CreateTexture(nil, "BACKGROUND")
-        t:SetTexture(GLOW_TEX)
-        t:SetTexCoord(tc[1], tc[2], tc[3], tc[4])
-        t:SetBlendMode("ADD")
-        plate.alertHaloPieces[key] = t
-    end
-    plate.alertIcon = gate:CreateTexture(nil, "ARTWORK")
-    plate.alertIcon:SetAllPoints(gate)
-    plate.alertIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    -- The black border is the icon's own shape, a pixel larger underneath it (no
-    -- ring art, so it is even all round). Rounded = both under a mask, see
-    -- ApplyAppearance; without the masks both are square.
-    plate.alertBorder = gate:CreateTexture(nil, "BORDER")
-    plate.alertBorder:SetColorTexture(0, 0, 0, 1)
-    plate.alertRound = false
-    plate.alertMask, plate.alertBorderMask = gate:CreateMaskTexture(), gate:CreateMaskTexture()
-    for tex, mask in pairs({ [plate.alertIcon] = plate.alertMask, [plate.alertBorder] = plate.alertBorderMask }) do
-        mask:SetTexture(ROUND_MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-        tex:SetSnapToPixelGrid(false)
-        tex:SetTexelSnappingBias(0)
-    end
-    -- the pulse is the halo's own, so it never fights the two gates
-    local beat = halo:CreateAnimationGroup()
-    beat:SetLooping("BOUNCE")
-    local b = beat:CreateAnimation("Alpha")
-    b:SetFromAlpha(1); b:SetToAlpha(0.3); b:SetDuration(0.45)
-    b:SetSmoothing("IN_OUT")
-    alert:SetScript("OnShow", function() beat:Play() end)
-    alert:SetScript("OnHide", function() beat:Stop() end)
 end
 
 -- A region laid around `host`, `e` past it on every side.
@@ -751,23 +737,53 @@ local function layoutSlices(h, frame, corner)
     end
 end
 
-function Extras.ApplyAppearance(plate)
-    local db = NP.db()
-    local hp = plate.health
-    local extend = NP.Pixel(plate, db.executeGlowSize)
-    -- Corners twice the reach, but never more than half the glow's height:
-    -- on a thin bar the top and bottom corners would otherwise overlap.
-    local barH = ns.Num(hp:GetHeight(), db.healthBarHeight) or db.healthBarHeight
-    local corner = math.min(extend * 2, (barH + extend * 2) / 2)
-    local glow = plate.executeGlow
-    glow:ClearAllPoints()
-    glow:SetPoint("TOPLEFT", hp, "TOPLEFT", -extend, extend)
-    glow:SetPoint("BOTTOMRIGHT", hp, "BOTTOMRIGHT", extend, -extend)
-    layoutSlices(plate.executeHalo, glow, corner)
+-- The Overpower icon. Built for a plate the first time it is needed: only the
+-- target's plate ever shows it, and only a warrior's.
+local function buildAlert(plate)
+    -- Two frames for two questions (see Overpower above): the outer one is
+    -- "usable", the inner one "off cooldown".
+    local alert = CreateFrame("Frame", nil, plate.iconFrame)
+    alert:Hide()
+    local gate = CreateFrame("Frame", nil, alert)
+    gate:SetAllPoints(alert)
+    plate.alert, plate.alertGate = alert, gate
+    local halo = CreateFrame("Frame", nil, gate)
+    halo:SetFrameLevel(math.max(gate:GetFrameLevel() - 1, 0))       -- behind the icon, never over it
+    plate.alertHalo, plate.alertHaloPieces = halo, {}
+    for key, tc in pairs(HALO_PIECES) do
+        local t = halo:CreateTexture(nil, "BACKGROUND")
+        t:SetTexture(GLOW_TEX)
+        t:SetTexCoord(tc[1], tc[2], tc[3], tc[4])
+        t:SetBlendMode("ADD")
+        plate.alertHaloPieces[key] = t
+    end
+    plate.alertIcon = gate:CreateTexture(nil, "ARTWORK")
+    plate.alertIcon:SetAllPoints(gate)
+    plate.alertIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    -- The black border is the icon's own shape, a pixel larger underneath it (no
+    -- ring art, so it is even all round). Rounded = both under a mask, see
+    -- layoutAlert; without the masks both are square.
+    plate.alertBorder = gate:CreateTexture(nil, "BORDER")
+    plate.alertBorder:SetColorTexture(0, 0, 0, 1)
+    plate.alertRound = false
+    plate.alertMask, plate.alertBorderMask = gate:CreateMaskTexture(), gate:CreateMaskTexture()
+    for tex, mask in pairs({ [plate.alertIcon] = plate.alertMask, [plate.alertBorder] = plate.alertBorderMask }) do
+        mask:SetTexture(ROUND_MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        tex:SetSnapToPixelGrid(false)
+        tex:SetTexelSnappingBias(0)
+    end
+    -- the pulse is the halo's own, so it never fights the two gates
+    local beat = halo:CreateAnimationGroup()
+    beat:SetLooping("BOUNCE")
+    local b = beat:CreateAnimation("Alpha")
+    b:SetFromAlpha(1); b:SetToAlpha(0.3); b:SetDuration(0.45)
+    b:SetSmoothing("IN_OUT")
+    alert:SetScript("OnShow", function() beat:Play() end)
+    alert:SetScript("OnHide", function() beat:Stop() end)
+end
 
-    plate.comboBar:ClearAllPoints()
-    plate.comboBar:SetPoint("TOP", plate.cast, "BOTTOM", 0, -db.comboOffset)
-
+local function layoutAlert(plate)
+    local db, hp = NP.db(), plate.health
     local alert, size = plate.alert, db.overpowerSize
     alert:ClearAllPoints()
     alert:SetSize(size, size)
@@ -793,6 +809,32 @@ function Extras.ApplyAppearance(plate)
     around(plate.alertBorder, alert, px)
     around(plate.alertMask, alert, size * ROUND_MARGIN)
     around(plate.alertBorderMask, alert, px + (size + 2 * px) * ROUND_MARGIN)
+end
+
+function ensureAlert(plate)
+    if plate.alert then return end
+    buildAlert(plate)
+    layoutAlert(plate)
+end
+
+function Extras.ApplyAppearance(plate)
+    local db = NP.db()
+    local hp = plate.health
+    local extend = NP.Pixel(plate, db.executeGlowSize)
+    -- Corners twice the reach, but never more than half the glow's height:
+    -- on a thin bar the top and bottom corners would otherwise overlap.
+    local barH = ns.Num(hp:GetHeight(), db.healthBarHeight) or db.healthBarHeight
+    local corner = math.min(extend * 2, (barH + extend * 2) / 2)
+    local glow = plate.executeGlow
+    glow:ClearAllPoints()
+    glow:SetPoint("TOPLEFT", hp, "TOPLEFT", -extend, extend)
+    glow:SetPoint("BOTTOMRIGHT", hp, "BOTTOMRIGHT", extend, -extend)
+    layoutSlices(plate.executeHalo, glow, corner)
+
+    plate.comboBar:ClearAllPoints()
+    plate.comboBar:SetPoint("TOP", plate.cast, "BOTTOM", 0, -db.comboOffset)
+
+    if plate.alert then layoutAlert(plate) end
 end
 
 function Extras.Update(plate)

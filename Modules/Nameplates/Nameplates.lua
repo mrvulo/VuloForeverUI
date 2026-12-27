@@ -203,6 +203,7 @@ function NP.Bump()
     -- every setting even while the module itself is switched off.
     if NP.Preview then NP.Preview.Refresh() end
     if not M.active then return end
+    NP.Extras.WatchAlert()
     for _, plate in pairs(NP.plates) do
         plate:ApplyAppearance()
         plate:Refresh()
@@ -583,10 +584,6 @@ function M:OnEnable()
             NP.Extras.OnComboPoint()
         end
     end)
-    if NP.Extras.IsWarrior() then
-        self:RegisterEvent("UNIT_COMBAT", NP.Extras.OnUnitCombat)
-        self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", NP.Extras.OnPlayerCast)
-    end
     self:RegisterEvent("UNIT_MAXPOWER", function(_, unit)
         if unit == "player" then NP.Extras.UpdateCombos() end
     end)
@@ -634,6 +631,7 @@ function M:OnDisable()
     for unit in pairs(NP.plates) do units[#units + 1] = unit end
     for _, unit in ipairs(units) do detach(unit) end
     wipe(NP.pending)
+    NP.Extras.WatchAlert()
     NP.Friendly.Restore()
     ns:RunOutOfCombatOnce("np-cvars-off", restoreCVars)
     ns:RunOutOfCombatOnce("np-hitbox-off", restoreHitbox)

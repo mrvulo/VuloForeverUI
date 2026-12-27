@@ -726,6 +726,9 @@ scaled together as one mover (`classes_priest`).
   Whirlwind, Sweeping Strikes or a target change nothing shows until the dodger
   is known (0.15 s, 0.7 s at most). A combo count that cannot be read
   means no cue. In Battle Stance the client's answer alone decides.
+  Cost: the icon is built for a plate only when it first needs one (the
+  target's, a warrior's), hidden while the answer is no (its pulse stops), and
+  UNIT_COMBAT is listened to on a frame of its own, only while the icon is on.
 
 ## Skins (`Modules/Skins/`)
 
