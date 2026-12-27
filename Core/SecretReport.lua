@@ -357,6 +357,10 @@ ns.Slash.SECRETS = function(msg)
         nameplateReport()
         return
     end
+    if (msg or ""):lower():match("^%s*click") then
+        ns.NP.TargetProbe.Toggle()      -- Modules/Nameplates/TargetProbe.lua
+        return
+    end
     if (msg or ""):lower():match("^%s*force") then
         if InCombatLockdown() then
             ns:Print("Not while in combat.")

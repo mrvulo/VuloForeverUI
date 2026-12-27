@@ -163,6 +163,7 @@ Modules\Nameplates\Plate.lua
 Modules\Nameplates\Preview.lua
 Modules\Nameplates\Import.lua
 Modules\Nameplates\FlashProbe.lua
+Modules\Nameplates\TargetProbe.lua
 Modules\Nameplates\Options.lua
 
 Modules\DamageMeter\Core.lua
