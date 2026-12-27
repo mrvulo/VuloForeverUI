@@ -900,7 +900,7 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
 
 ### F-147 Überwältigen bereit
-- **Angenommen** du spielst einen Krieger in Kampfhaltung mit genug Wut und hast einen Gegner im Ziel, **wenn** er einem deiner Angriffe ausweicht, **dann** erscheint über seiner Plakette das Symbol von Überwältigen mit pulsierendem goldenem Schein.
+- **Angenommen** du spielst einen Krieger in Kampfhaltung mit genug Wut und hast einen Gegner im Ziel, **wenn** er einem deiner Angriffe ausweicht, **dann** erscheint über seiner Plakette das Symbol von Überwältigen mit abgerundeten Ecken und pulsierendem goldenem Schein.
 - **Wenn** du Überwältigen benutzt oder das Zeitfenster abläuft, **dann** verschwindet das Symbol; ohne Ausweichen erscheint es nie.
 - **Dann** erscheint es nur beim Ziel, nie bei anderen Gegnern, und verdeckt weder Name noch Schlachtzugssymbol, Stärkungszauber oder Elite-Symbol.
 - **Wenn** dein Ziel ausweicht, während du in Berserker- oder Verteidigungshaltung bist, **dann** erscheint das Symbol blass und ohne Schein; **wenn** du in die Kampfhaltung wechselst und genug Wut hast, **dann** wird es farbig und pulsiert.

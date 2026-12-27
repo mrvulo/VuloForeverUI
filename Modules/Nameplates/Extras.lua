@@ -612,6 +612,8 @@ local WHITE = "Interface\\Buttons\\WHITE8X8"
 -- itself. Every piece is tinted with the colour the curve hands back, so they
 -- stay secret-safe and, under ADD, invisible while the curve answers black.
 local GLOW_TEX = "Interface\\AddOns\\VuloForeverUI\\Media\\textures\\soft-glow"
+local ROUND_MASK = "Interface\\AddOns\\VuloForeverUI\\Media\\Masks\\csquare_mask.tga"
+local ROUND_MARGIN = 10 / 108       -- the file leaves 10 of 128 px empty on each side
 local GLOW_MARGIN = 0.48
 local M1, M2 = GLOW_MARGIN, 1 - GLOW_MARGIN
 local GLOW_PIECES = {
@@ -683,7 +685,17 @@ function Extras.Build(plate)
     plate.alertIcon = gate:CreateTexture(nil, "ARTWORK")
     plate.alertIcon:SetAllPoints(gate)
     plate.alertIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    plate.alertEdges = ns.MakeEdges(gate, "OVERLAY")
+    -- Rounded: the icon under a mask, and the black border is the same shape a
+    -- pixel larger underneath it (no ring art, so it is even all round).
+    plate.alertBorder = gate:CreateTexture(nil, "BORDER")
+    plate.alertBorder:SetColorTexture(0, 0, 0, 1)
+    plate.alertMask, plate.alertBorderMask = gate:CreateMaskTexture(), gate:CreateMaskTexture()
+    for tex, mask in pairs({ [plate.alertIcon] = plate.alertMask, [plate.alertBorder] = plate.alertBorderMask }) do
+        mask:SetTexture(ROUND_MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        tex:AddMaskTexture(mask)
+        tex:SetSnapToPixelGrid(false)
+        tex:SetTexelSnappingBias(0)
+    end
     -- the pulse is the halo's own, so it never fights the two gates
     local beat = halo:CreateAnimationGroup()
     beat:SetLooping("BOUNCE")
@@ -692,6 +704,13 @@ function Extras.Build(plate)
     b:SetSmoothing("IN_OUT")
     alert:SetScript("OnShow", function() beat:Play() end)
     alert:SetScript("OnHide", function() beat:Stop() end)
+end
+
+-- A region laid around `host`, `e` past it on every side.
+local function around(region, host, e)
+    region:ClearAllPoints()
+    region:SetPoint("TOPLEFT", host, "TOPLEFT", -e, e)
+    region:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", e, -e)
 end
 
 function Extras.ApplyAppearance(plate)
@@ -734,10 +753,11 @@ function Extras.ApplyAppearance(plate)
     alert:SetSize(size, size)
     alert:SetPoint("BOTTOM", hp, "TOP", db.overpowerX, Extras.AlertBase(db) + db.overpowerY)
     plate.alertIcon:SetTexture(C_Spell.GetSpellTexture(OVERPOWER_ICON))
-    plate.alertHalo:ClearAllPoints()
-    plate.alertHalo:SetPoint("TOPLEFT", alert, "TOPLEFT", -size * 0.3, size * 0.3)
-    plate.alertHalo:SetPoint("BOTTOMRIGHT", alert, "BOTTOMRIGHT", size * 0.3, -size * 0.3)
-    NP.LayoutEdges(plate, plate.alertEdges, plate.alertGate, 1, 0, 0, 0, 1)
+    around(plate.alertHalo, alert, size * 0.3)
+    local px = NP.Pixel(plate, 1)
+    around(plate.alertBorder, alert, px)
+    around(plate.alertMask, alert, size * ROUND_MARGIN)
+    around(plate.alertBorderMask, alert, px + (size + 2 * px) * ROUND_MARGIN)
 end
 
 function Extras.Update(plate)
