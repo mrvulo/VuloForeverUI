@@ -688,8 +688,9 @@ scaled together as one mover (`classes_priest`).
 - **Also an addon of their own, VuloPlates** (F-145, the player's call
   2026-12-27). One source, here; the copy is made by the post-commit hook with
   every name rewritten. With both installed this suite always wins: VuloPlates
-  does not start at all, and hands over the player's own client values it had
-  kept, so ours are not mistaken for them. That holds with our nameplate module
+  does not start at all. The player's own client values (HeldCVars) travel both
+  ways at each login with both: only the addon that changed them first knows
+  them, the other finds OUR values in the client and must not note those as his. That holds with our nameplate module
   switched off too, as with the biomes. The player's
   profiles go along without trouble (his wish, same day): while both are on,
   VuloPlates keeps a copy of the plates' part of every profile; its first

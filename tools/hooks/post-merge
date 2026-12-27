@@ -1,0 +1,3 @@
+#!/bin/sh
+# git runs no post-commit for a merge; what it brought is carried over the same way.
+exec "$(git rev-parse --show-toplevel)/tools/hooks/post-commit"

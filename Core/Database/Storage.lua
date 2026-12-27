@@ -314,13 +314,6 @@ function ns:ExportProfileString(name, opts)
             for k in pairs(copy.modules) do
                 if not opts.modules[k] then copy.modules[k] = nil end
             end
-            -- A module sitting entirely on its defaults was stripped to nothing
-            -- above and would vanish from the string; the importer merges module
-            -- by module, so it would then keep its OWN values. An empty table
-            -- says "this module, at defaults" and replaces them.
-            for k, on in pairs(opts.modules) do
-                if on and ns.modules[k] and copy.modules[k] == nil then copy.modules[k] = {} end
-            end
         end
         if opts.layout == false then
             partial = true
@@ -329,6 +322,17 @@ function ns:ExportProfileString(name, opts)
         if opts.overrides == false then
             partial = true
             copy.overrideGroups = nil
+        end
+        -- A module sitting entirely on its defaults was stripped to nothing
+        -- above and would vanish from the string; the importer of a partial
+        -- string merges module by module, so it would then keep its OWN values.
+        -- An empty table says "this module, at defaults" and replaces them. All
+        -- modules when none were picked: the layout alone was left out.
+        if partial then
+            copy.modules = copy.modules or {}
+            for k in pairs(ns.modules) do
+                if (not opts.modules or opts.modules[k]) and copy.modules[k] == nil then copy.modules[k] = {} end
+            end
         end
     end
 

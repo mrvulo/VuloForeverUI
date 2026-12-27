@@ -258,6 +258,10 @@ function UI:ToggleMainFrame()
             UI:ShowDashboard()
         elseif not UI.currentModule and ns.moduleOrder[1] then
             UI:ShowModulePage(ns.moduleOrder[1])
+        elseif UI.currentModule then
+            -- no overview (VuloPlates): the page left open last time, built
+            -- again -- the profile may have changed since
+            UI:RebuildCurrentPage()
         end
     end
 end
