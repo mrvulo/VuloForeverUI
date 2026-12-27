@@ -371,6 +371,7 @@ function UF.ApplySkin(frame, skin)
     place(frame.RaidIcon,   skin.marker, frame, bars)
     -- placed, not shown: until a marker is read it is the whole sheet of eight
     frame.RaidIcon:Hide()
+    if classIconE then frame.ClassIcon:Hide() end       -- the same: all nine classes
 
     applyFont(frame.Name, skin.font, nameE)
     applyFont(frame.Level, skin.fontNumbers, levelE)

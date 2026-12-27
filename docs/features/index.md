@@ -914,6 +914,7 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** gilt das in jedem Rahmenstil. Bei Standard und Classic wählst du die Spalte unten unter „Eigene Rahmen in jedem Stil“, bei Modern oben in der Einheitenauswahl mit Vorschau.
 - **Wenn** du den Edit Mode öffnest, **dann** steht dort „GROUP TARGETS“ mit vier Platzhaltern „Ziel der Gruppe“; die Stelle bleibt nach /reload.
 - **Wenn** du „Aktivieren“ ausschaltest, **dann** ist die Spalte sofort weg, ohne Neuladen (im Kampf nach dem Kampf).
+- **Angenommen** du bist im Schlachtfeld, **wenn** der Client das Leben eines gegnerischen Spielers nicht herausgibt, **dann** ist der Balken grau und ohne Zahl, der Rest der Zeile stimmt, und es gibt keine Fehlermeldungen.
 - Bekannte Grenze: Greifen zwei Mitspieler denselben Gegner an, steht er in zwei Zeilen; ob es derselbe ist, verrät der Client im Dungeon nicht.
 
 ### F-137 Abgerundete Fenster

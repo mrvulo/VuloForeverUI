@@ -160,6 +160,39 @@ function Group.Paint(f)
     Group.PaintTargetMark(f)
 end
 
+-- Everything a row shows, each part on its own. In PvP the client restricts
+-- what an addon may ask about these units, and its documentation does not say
+-- how it refuses. One refused part must not take the rest of the row down, nor
+-- raise the same error five times a second: it is reported once, and tried
+-- again each time, because it may work for the next enemy.
+local reported = {}
+
+-- Health that may not be asked for: a full grey bar without a number. Left
+-- alone, the bar would go on showing the enemy before this one.
+local HEALTH = { curhp = true, perhp = true, hpboth = true }
+local function unknownHealth(f)
+    f.Health:SetMinMaxValues(0, 1)
+    f.Health:SetValue(1)
+    f.Health:SetStatusBarColor(0.5, 0.5, 0.5)
+    for _, key in ipairs(UF.TEXT_SLOTS) do
+        if f.content and HEALTH[f.content[key]] then f[key]:SetText("") end
+    end
+end
+
+function Group.PaintAll(f, painters)
+    for i = 1, #painters do
+        local p = painters[i]
+        local ok, err = pcall(p[2], f)
+        if not ok and p[1] == "health" then unknownHealth(f) end
+        if not ok and not reported[p[1]] then
+            reported[p[1]] = true
+            local _, kind = IsInInstance()
+            ns.Diag.Note("grouptargets", ("%s of %s not painted (%s): %s")
+                :format(p[1], f.unit, tostring(kind), tostring(err)))
+        end
+    end
+end
+
 -- Edit mode without a target to show.
 function Group.StandIn(f)
     f.Owner:SetText(f.skin and f.skin.owner and ns.L["Group member"] or "")

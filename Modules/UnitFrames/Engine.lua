@@ -189,6 +189,8 @@ local function standIn(f)
         f.ClassIcon:SetTexture(skin.classIconFallback)
         f.ClassIcon:SetTexCoord(0, 1, 0, 1)
         f.ClassIcon:Show()
+    elseif not f.vfClassKind then
+        f.ClassIcon:Hide()              -- no class to show, and no stand-in for one
     end
 end
 
@@ -669,11 +671,22 @@ local function arenaKnown(unit)
     return type(UnitGUID(unit)) ~= "nil"
 end
 
+-- The same painters for the group's targets, by name: see Group.PaintAll.
+local GROUP_PAINTERS = {
+    { "name", paintName }, { "level", paintLevel }, { "classification", paintClassification },
+    { "class", paintClassIcon }, { "portrait", paintPortrait }, { "health", paintHealth },
+    { "power", paintPower }, { "threat", paintThreat }, { "group", UF.Group.Paint },
+}
+
 function UF.Paint(f)
     if not f then return end
     if f.isArena then
         if not arenaKnown(f.unit) then return end
     elseif not UnitExists(f.unit) then
+        return
+    end
+    if f.isGroupTarget then
+        UF.Group.PaintAll(f, GROUP_PAINTERS)
         return
     end
     paintName(f)
@@ -685,7 +698,6 @@ function UF.Paint(f)
     paintHealth(f)
     paintPower(f)
     paintThreat(f)
-    if f.isGroupTarget then UF.Group.Paint(f) end
 end
 
 -- ------------------------------------------------------------------ events --
@@ -1057,6 +1069,9 @@ local function layoutColumn(key, cfg)
     if not h then return end
     local skin = UF.SkinFor(key, cfg)
     local gap = cfg[col.spacing] or col.gap
+    -- the threat line stands above its row: room for it, or it would lie on
+    -- the name of the row before
+    if key == "partytarget" and skin.threatText then gap = math.max(gap, 18) end
     local n = col.count
     local height = n * skin.height + (n - 1) * gap
     h:SetSize(skin.width, height)
