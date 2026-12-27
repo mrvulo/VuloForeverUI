@@ -81,27 +81,6 @@ local function create(parent)
     return c
 end
 
--- Once per session: where the style box of a card really is, in pixels, for
--- the diagnostics log. Its left edge was missing twice (2026-12-27).
-local measured
-local function measure(box)
-    if measured or not (ns.Diag and ns.Diag.Note) then return end
-    measured = true
-    C_Timer.After(0.5, function()
-        local b = box._button
-        local edges = b and b._vcBorders
-        if not (edges and b:GetLeft()) then return end
-        local px = ns:Pixel(b, 1)
-        local out = { ("box %.3f..%.3f scale %.5f px %.5f"):format(b:GetLeft() / px, b:GetRight() / px, b:GetEffectiveScale(), px) }
-        for i, name in ipairs({ "top", "bottom", "left", "right" }) do
-            local t = edges[i]
-            out[#out + 1] = ("%s %.3f w %.3f h %.3f %s"):format(name, (t:GetLeft() or 0) / px,
-                t:GetWidth() / px, t:GetHeight() / px, t:IsVisible() and "shown" or "HIDDEN")
-        end
-        ns.Diag.Note("cardbox", table.concat(out, " | "))
-    end)
-end
-
 local function keyOf(spec)
     return (UI._currentBuildKey or "?") .. "/" .. (UI.currentTab or "") .. "/c/" .. tostring(spec.key or spec.title)
 end
@@ -137,7 +116,6 @@ function OB.placeCard(parent, spec, y)
             dd:ClearAllPoints()
             dd:SetPoint("RIGHT", card, "RIGHT", -right, 0)
             dd:SetFrameLevel(base + 4)
-            measure(dd)
             right = right + 160
         end
     end

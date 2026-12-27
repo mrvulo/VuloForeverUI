@@ -57,7 +57,8 @@ These apply to every visible change, in every module.
   Pooled widgets rest at the window's scale (`UI.SetPoolScale`), or the refresh
   measures them wrong; in the window a line is `UI.HAIR` pixels, never exactly
   one, which rounding can swallow whole (left edges missing, 2026-12-27), and
-  its textures do not snap to the pixel grid (`UI.NoSnap`).
+  its textures do not snap to the pixel grid (`UI.NoSnap`): that was what took
+  the left edge of the card's box away (the player's yes, 2026-12-27).
 
 ---
 
