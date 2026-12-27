@@ -26,10 +26,10 @@ initFrame:SetScript("OnEvent", function(_, event, addonName)
     elseif event == "PLAYER_LOGIN" then
         if ns.disabled then return end
         ns.isInitialised = true
-        if ns.UI and ns.UI.RegisterGameOptions then
-            ns.UI:AddGameMenuButton()
-            ns.UI:RegisterGameOptions()
-        end
+        -- each on its own: a file added by an update is not there until the
+        -- client is started anew, and one missing must not cost the other
+        if ns.UI and ns.UI.AddGameMenuButton then ns.UI:AddGameMenuButton() end
+        if ns.UI and ns.UI.RegisterGameOptions then ns.UI:RegisterGameOptions() end
         if ns.RestoreFreeMovers then ns:RestoreFreeMovers() end
         ns.RestoreOrphanCVars()
         if ns.RestoreProfileKeybinds then ns:RestoreProfileKeybinds() end
