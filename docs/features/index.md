@@ -904,7 +904,7 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** du Überwältigen benutzt oder das Zeitfenster abläuft, **dann** verschwindet das Symbol; ohne Ausweichen erscheint es nie.
 - **Dann** erscheint es nur beim Ziel, nie bei anderen Gegnern, und verdeckt weder Name noch Schlachtzugssymbol, Stärkungszauber oder Elite-Symbol.
 - **Wenn** dein Ziel ausweicht, während du in Berserker- oder Verteidigungshaltung bist, **dann** erscheint das Symbol blass und ohne Schein; **wenn** du in die Kampfhaltung wechselst und genug Wut hast, **dann** wird es farbig und pulsiert.
-- **Wenn** du im Zahnrad „Abgerundet“ ausschaltest, **dann** ist das Symbol in der Vorschau und an der Plakette sofort eckig, eingeschaltet wieder rund.
+- **Wenn** du im Zahnrad „Abgerundet“ ausschaltest, **dann** ist das Symbol in der Vorschau und an der Plakette sofort eckig, eingeschaltet wieder rund. Der goldene Schein liegt in beiden Formen rundum gleich breit an.
 - **Wenn** du im Zahnrad „Auch in anderen Haltungen“ ausschaltest, **dann** erscheint es nur noch in Kampfhaltung.
 - Trifft Spalten oder Wirbelwind zwei Gegner und der andere weicht aus, bleibt das Symbol am eigenen Ziel aus, ohne aufzublitzen.
 - **Wenn** dein Ziel einem weißen Schlag ausweicht, **dann** kommt das blasse Symbol sofort, ohne halbe Sekunde Wartezeit.

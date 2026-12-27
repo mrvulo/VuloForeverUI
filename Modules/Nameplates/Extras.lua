@@ -614,6 +614,21 @@ local WHITE = "Interface\\Buttons\\WHITE8X8"
 local GLOW_TEX = "Interface\\AddOns\\VuloForeverUI\\Media\\textures\\soft-glow"
 local ROUND_MASK = "Interface\\AddOns\\VuloForeverUI\\Media\\Masks\\csquare_mask.tga"
 local ROUND_MARGIN = 10 / 108       -- the file leaves 10 of 128 px empty on each side
+local ROUND_RADIUS = 0.14           -- its corner radius as a share of the shape, measured
+-- the ready glow of the Overpower icon: the same art cut closer to its corners,
+-- and no middle, the icon covers that
+local HALO_CUT = 0.3
+local HC1, HC2 = HALO_CUT, 1 - HALO_CUT
+local HALO_PIECES = {
+    tl     = { 0, HC1, 0, HC1 },
+    tr     = { HC2, 1, 0, HC1 },
+    bl     = { 0, HC1, HC2, 1 },
+    br     = { HC2, 1, HC2, 1 },
+    top    = { HC1, HC2, 0, HC1 },
+    bottom = { HC1, HC2, HC2, 1 },
+    left   = { 0, HC1, HC1, HC2 },
+    right  = { HC2, 1, HC1, HC2 },
+}
 local GLOW_MARGIN = 0.48
 local M1, M2 = GLOW_MARGIN, 1 - GLOW_MARGIN
 local GLOW_PIECES = {
@@ -677,11 +692,16 @@ function Extras.Build(plate)
     local gate = CreateFrame("Frame", nil, alert)
     gate:SetAllPoints(alert)
     plate.alert, plate.alertGate = alert, gate
-    local halo = gate:CreateTexture(nil, "BACKGROUND")
-    halo:SetTexture(GLOW_TEX)
-    halo:SetVertexColor(1, 0.82, 0.2)
-    halo:SetBlendMode("ADD")
-    plate.alertHalo = halo
+    local halo = CreateFrame("Frame", nil, gate)
+    halo:SetFrameLevel(math.max(gate:GetFrameLevel() - 1, 0))       -- behind the icon, never over it
+    plate.alertHalo, plate.alertHaloPieces = halo, {}
+    for key, tc in pairs(HALO_PIECES) do
+        local t = halo:CreateTexture(nil, "BACKGROUND")
+        t:SetTexture(GLOW_TEX)
+        t:SetTexCoord(tc[1], tc[2], tc[3], tc[4])
+        t:SetBlendMode("ADD")
+        plate.alertHaloPieces[key] = t
+    end
     plate.alertIcon = gate:CreateTexture(nil, "ARTWORK")
     plate.alertIcon:SetAllPoints(gate)
     plate.alertIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
@@ -714,6 +734,23 @@ local function around(region, host, e)
     region:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", e, -e)
 end
 
+-- The pieces of a soft-glow rectangle on `frame`, corners `corner` wide.
+local function layoutSlices(h, frame, corner)
+    for _, t in pairs(h) do t:ClearAllPoints() end
+    for _, key in ipairs({ "tl", "tr", "bl", "br" }) do h[key]:SetSize(corner, corner) end
+    h.tl:SetPoint("TOPLEFT", frame, "TOPLEFT")
+    h.tr:SetPoint("TOPRIGHT", frame, "TOPRIGHT")
+    h.bl:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT")
+    h.br:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT")
+    h.top:SetPoint("TOPLEFT", h.tl, "TOPRIGHT"); h.top:SetPoint("BOTTOMRIGHT", h.tr, "BOTTOMLEFT")
+    h.bottom:SetPoint("TOPLEFT", h.bl, "TOPRIGHT"); h.bottom:SetPoint("BOTTOMRIGHT", h.br, "BOTTOMLEFT")
+    h.left:SetPoint("TOPLEFT", h.tl, "BOTTOMLEFT"); h.left:SetPoint("BOTTOMRIGHT", h.bl, "TOPRIGHT")
+    h.right:SetPoint("TOPLEFT", h.tr, "BOTTOMLEFT"); h.right:SetPoint("BOTTOMRIGHT", h.br, "TOPRIGHT")
+    if h.center then
+        h.center:SetPoint("TOPLEFT", h.tl, "BOTTOMRIGHT"); h.center:SetPoint("BOTTOMRIGHT", h.br, "TOPLEFT")
+    end
+end
+
 function Extras.ApplyAppearance(plate)
     local db = NP.db()
     local hp = plate.health
@@ -726,25 +763,7 @@ function Extras.ApplyAppearance(plate)
     glow:ClearAllPoints()
     glow:SetPoint("TOPLEFT", hp, "TOPLEFT", -extend, extend)
     glow:SetPoint("BOTTOMRIGHT", hp, "BOTTOMRIGHT", extend, -extend)
-    local h = plate.executeHalo
-    for _, key in ipairs({ "tl", "tr", "bl", "br" }) do
-        h[key]:ClearAllPoints()
-        h[key]:SetSize(corner, corner)
-    end
-    h.tl:SetPoint("TOPLEFT", glow, "TOPLEFT")
-    h.tr:SetPoint("TOPRIGHT", glow, "TOPRIGHT")
-    h.bl:SetPoint("BOTTOMLEFT", glow, "BOTTOMLEFT")
-    h.br:SetPoint("BOTTOMRIGHT", glow, "BOTTOMRIGHT")
-    h.top:ClearAllPoints()
-    h.top:SetPoint("TOPLEFT", h.tl, "TOPRIGHT"); h.top:SetPoint("BOTTOMRIGHT", h.tr, "BOTTOMLEFT")
-    h.bottom:ClearAllPoints()
-    h.bottom:SetPoint("TOPLEFT", h.bl, "TOPRIGHT"); h.bottom:SetPoint("BOTTOMRIGHT", h.br, "BOTTOMLEFT")
-    h.left:ClearAllPoints()
-    h.left:SetPoint("TOPLEFT", h.tl, "BOTTOMLEFT"); h.left:SetPoint("BOTTOMRIGHT", h.bl, "TOPRIGHT")
-    h.right:ClearAllPoints()
-    h.right:SetPoint("TOPLEFT", h.tr, "BOTTOMLEFT"); h.right:SetPoint("BOTTOMRIGHT", h.br, "TOPRIGHT")
-    h.center:ClearAllPoints()
-    h.center:SetPoint("TOPLEFT", h.tl, "BOTTOMRIGHT"); h.center:SetPoint("BOTTOMRIGHT", h.br, "TOPLEFT")
+    layoutSlices(plate.executeHalo, glow, corner)
 
     plate.comboBar:ClearAllPoints()
     plate.comboBar:SetPoint("TOP", plate.cast, "BOTTOM", 0, -db.comboOffset)
@@ -754,8 +773,16 @@ function Extras.ApplyAppearance(plate)
     alert:SetSize(size, size)
     alert:SetPoint("BOTTOM", hp, "TOP", db.overpowerX, Extras.AlertBase(db) + db.overpowerY)
     plate.alertIcon:SetTexture(C_Spell.GetSpellTexture(OVERPOWER_ICON))
-    around(plate.alertHalo, alert, size * 0.3)
     local round = db.overpowerRound
+    -- The glow file fades out over 18 of its 64 pixels, in circles around the
+    -- corners. Those circles start where the icon's own corner rounding does (at
+    -- the very corner of a square one), so the glow is equally wide all round
+    -- in either shape. A square one starts at full strength: toned down to match.
+    local reach = size * 0.25
+    around(plate.alertHalo, alert, reach)
+    layoutSlices(plate.alertHaloPieces, plate.alertHalo,
+        HALO_CUT * 64 / 18 * (reach + (round and size * ROUND_RADIUS or 0)))
+    for _, t in pairs(plate.alertHaloPieces) do t:SetVertexColor(1, 0.82, 0.2, round and 1 or 0.6) end
     if plate.alertRound ~= round then
         plate.alertRound = round
         local fn = round and "AddMaskTexture" or "RemoveMaskTexture"
