@@ -721,8 +721,10 @@ scaled together as one mover (`classes_priest`).
   says nothing about WHICH mob dodged, `UNIT_COMBAT` "DODGE" does, up to half a
   second late. That pair drives the cue
   in the other two stances (`overpowerAnyStance`, the player's yes the same
-  day, on by default): desaturated, no glow = change stance. Until the report
-  comes the target is taken for the dodger. A combo count that cannot be read
+  day, on by default): desaturated, no glow = change stance. A white swing only
+  ever goes at the target, so its late report is not waited for; after Cleave,
+  Whirlwind, Sweeping Strikes or a target change nothing shows until the dodger
+  is known (0.15 s, 0.7 s at most). A combo count that cannot be read
   means no cue. In Battle Stance the client's answer alone decides.
 
 ## Skins (`Modules/Skins/`)

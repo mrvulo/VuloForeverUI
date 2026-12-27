@@ -583,7 +583,10 @@ function M:OnEnable()
             NP.Extras.OnComboPoint()
         end
     end)
-    if NP.Extras.IsWarrior() then self:RegisterEvent("UNIT_COMBAT", NP.Extras.OnUnitCombat) end
+    if NP.Extras.IsWarrior() then
+        self:RegisterEvent("UNIT_COMBAT", NP.Extras.OnUnitCombat)
+        self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", NP.Extras.OnPlayerCast)
+    end
     self:RegisterEvent("UNIT_MAXPOWER", function(_, unit)
         if unit == "player" then NP.Extras.UpdateCombos() end
     end)

@@ -365,23 +365,38 @@ end
 -- The other two stances. There the client answers "not usable" whatever the
 -- target did, so the window has to be known another way: a dodge gives the
 -- warrior a combo point, in any stance, and the point is the window -- up to
--- five seconds, gone when Overpower is used. It does not say WHICH enemy
--- dodged (Cleave hits two): UNIT_COMBAT does, up to half a second later.
--- Until that report comes the target is taken for it. A combo count that
--- cannot be read opens no window: then there is no cue, never a wrong one.
+-- five seconds, gone when Overpower is used. A combo count that cannot be
+-- read opens no window: then there is no cue, never a wrong one.
+--
+-- WHICH enemy dodged, the point does not say. UNIT_COMBAT names it, but for a
+-- white swing up to 0.6 s late. No need to wait for that one: a white swing
+-- only ever goes at the target. So the point alone settles it, unless
+--   * an ability of ours went out just before: its report comes with the
+--     point (0.1 s), and only Cleave and Whirlwind can mean somebody else;
+--   * Sweeping Strikes may be up, or the target has just changed: then the
+--     swing may have been at another enemy and the late report is waited for.
+-- In those cases nothing is shown until it is known, or the wait is over.
 local BATTLE_STANCE = 17            -- GetShapeshiftFormID
 local WINDOW = 5
-local DODGE_BEFORE, DODGE_AFTER = 0.5, 1    -- the report around the point
-local SETTLE = 0.5                  -- "usable" may lag a stance switch this long
+local REPORT_BEFORE, REPORT_AFTER = 0.25, 1     -- a report this far around the point is its own
+local CAST_BEFORE = 0.25            -- a cast this close before the point may be what was dodged
+local WAIT_CAST, WAIT_SWING = 0.15, 0.7
+local SETTLE = 0.5                  -- "usable" may lag a new stance or target this long
 local CUE_ALPHA = 0.6
+local CLEAVE, WHIRLWIND, SWEEPING = 845, 1680, 12292    -- matched by name: every rank
+local SWEEPING_TIME = 20            -- longer than it lasts; the buff is not readable in a fight
 
-local points, gainedAt, windowEnds = 0, -math.huge, 0
-local dodger, dodgerNamed           -- the plate the window belongs to; from a report?
+local points, gainedAt, windowEnds, waitUntil = 0, -math.huge, 0, 0
+local dodger                        -- the plate the window belongs to
+local gainTarget                    -- the target's plate when the point came
+local named, certain                -- by a report; by a white swing, no report can change it
 local dodgeAt, dodgePlate = -math.huge, nil
+local castAt, spreadAt, sweepingUntil, targetAt = -math.huge, -math.huge, 0, -math.huge
 local battle, battleAt = true, -math.huge
 
 local function windowOn(plate)
-    return dodger == plate and GetTime() < windowEnds
+    local now = GetTime()
+    return dodger == plate and now < windowEnds and now >= waitUntil
 end
 
 -- Bright: press it now. Pale and still: the window is open, change stance.
@@ -412,6 +427,11 @@ local function paintAlert()
         -- Both answers may be secret: "nothing" is found by type, the rest folded.
         local usable = C_Spell.IsSpellUsable(overpower)
         if dead or not ns.Exists(usable) then usable = false end
+        -- just switched away from the enemy that dodged: the client may still
+        -- say yes for a moment, but it means the other one
+        if GetTime() - targetAt < SETTLE and GetTime() < windowEnds and dodger and dodger ~= plate then
+            usable = false
+        end
         -- just switched for it: the cue stands until the client has caught up
         local floor = (open and GetTime() - battleAt < SETTLE) and CUE_ALPHA or 0
         styleAlert(plate, false)
@@ -437,9 +457,20 @@ function Extras.OnComboPoint()
     end
     local now = GetTime()
     if v > points then
-        gainedAt, windowEnds = now, now + WINDOW
-        dodgerNamed = dodgePlate ~= nil and now - dodgeAt <= DODGE_BEFORE
-        dodger = dodgerNamed and dodgePlate or alertPlate
+        gainedAt, windowEnds, waitUntil = now, now + WINDOW, 0
+        gainTarget, dodger = alertPlate, alertPlate
+        local late = now < sweepingUntil or now - targetAt <= SETTLE
+        certain = not late and now - castAt > CAST_BEFORE
+        named = false
+        if not certain then
+            if dodgePlate and now - dodgeAt <= REPORT_BEFORE then
+                dodger, named, dodgePlate = dodgePlate, true, nil       -- spent: not the next point's too
+            elseif late then
+                waitUntil = now + WAIT_SWING
+            elseif now - spreadAt <= CAST_BEFORE then
+                waitUntil = now + WAIT_CAST
+            end
+        end
     elseif v == 0 then
         windowEnds = 0
     end
@@ -453,15 +484,54 @@ function Extras.OnUnitCombat(_, unit, action)
     if not ns.CanRead(unit) or type(unit) ~= "string" then return end
     local plate = NP.plates[unit] or (unit == "target" and alertPlate) or nil
     if not plate then return end
+    local now = GetTime()
     -- In a group another enemy may dodge a friend's attack in the same moment:
     -- a report about the target outweighs one about anybody else.
-    local now, mine = GetTime(), plate == alertPlate
-    if not mine and dodgePlate and dodgePlate == alertPlate and now - dodgeAt <= DODGE_BEFORE then return end
-    dodgeAt, dodgePlate = now, plate
-    if (mine or not dodgerNamed) and now - gainedAt <= DODGE_AFTER then
-        dodger, dodgerNamed = plate, true
+    if not (plate ~= alertPlate and dodgePlate and dodgePlate == alertPlate and now - dodgeAt <= REPORT_BEFORE) then
+        dodgeAt, dodgePlate = now, plate
+    end
+    if now >= windowEnds then return end
+    if not certain and now - gainedAt <= REPORT_AFTER and (not named or plate == gainTarget) then
+        dodger, named, waitUntil, dodgePlate = plate, true, 0, nil
+    elseif plate ~= dodger and now > gainedAt
+        and (now == castAt or (plate == alertPlate and now - targetAt > SETTLE and not IsInGroup())) then
+        -- A second enemy dodging takes the window over, and the point stays at
+        -- one: no event. Known to be ours in the frame of our own cast, or
+        -- when nobody else is there to be dodged.
+        dodger, certain, waitUntil = plate, true, 0
+        gainedAt, windowEnds = now, now + WINDOW
+    else
+        return
+    end
+    if alertPlate then paintAlert() end
+end
+
+-- What the player cast last: whose dodge a point can be hangs on it.
+function Extras.OnPlayerCast(_, unit, _, spellID)
+    if not overpower or not ns.CanRead(unit) or unit ~= "player" then return end
+    local now = GetTime()
+    local name = ns.CanRead(spellID) and C_Spell.GetSpellName(spellID) or nil
+    if name and name == C_Spell.GetSpellName(overpower) then return end     -- cannot be dodged
+    castAt = now
+    if not name or name == C_Spell.GetSpellName(CLEAVE) or name == C_Spell.GetSpellName(WHIRLWIND) then
+        spreadAt = now
+    elseif name == C_Spell.GetSpellName(SWEEPING) then
+        sweepingUntil = now + SWEEPING_TIME
+    end
+    -- The point came first in the same frame and passed for a white swing's.
+    if certain and now == gainedAt and spreadAt == now then
+        certain = false
+        if dodgePlate and now - dodgeAt <= REPORT_BEFORE then
+            dodger, named, dodgePlate = dodgePlate, true, nil
+        else
+            waitUntil = now + WAIT_CAST
+        end
         if alertPlate then paintAlert() end
     end
+end
+
+function Extras.OnTargetSwitch()
+    targetAt = GetTime()
 end
 
 -- The plate goes back to the pool: the next enemy on it has dodged nothing.

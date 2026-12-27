@@ -905,7 +905,9 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheint es nur beim Ziel, nie bei anderen Gegnern, und verdeckt weder Name noch Schlachtzugssymbol, Stärkungszauber oder Elite-Symbol.
 - **Wenn** dein Ziel ausweicht, während du in Berserker- oder Verteidigungshaltung bist, **dann** erscheint das Symbol blass und ohne Schein; **wenn** du in die Kampfhaltung wechselst und genug Wut hast, **dann** wird es farbig und pulsiert.
 - **Wenn** du im Zahnrad „Auch in anderen Haltungen“ ausschaltest, **dann** erscheint es nur noch in Kampfhaltung.
-- Trifft Spalten oder Wirbelwind zwei Gegner und der andere weicht aus, bleibt das Symbol am eigenen Ziel aus (es kann bis zu eine halbe Sekunde kurz aufblitzen).
+- Trifft Spalten oder Wirbelwind zwei Gegner und der andere weicht aus, bleibt das Symbol am eigenen Ziel aus, ohne aufzublitzen.
+- **Wenn** dein Ziel einem weißen Schlag ausweicht, **dann** kommt das blasse Symbol sofort, ohne halbe Sekunde Wartezeit.
+- **Wenn** du nach dem Ausweichen das Ziel wechselst, **dann** leuchtet das neue Ziel nicht; zurück beim alten ist das Symbol wieder da, solange das Zeitfenster läuft.
 - In Kampfhaltung ohne genug Wut bleibt es aus, während der globalen Abklingzeit blinkt es nicht.
 - **Wenn** du unter Namensplaketten, Allgemein, Extras die Größe oder den Versatz änderst, **dann** folgt die Vorschau sofort. Andere Klassen sehen den Schalter nicht.
 
