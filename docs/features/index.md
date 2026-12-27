@@ -125,6 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
+| F-147 | Namensplaketten: Symbol von Überwältigen über der Plakette des Ziels, sobald es einsetzbar ist | Namensplaketten | gebaut | – |
 | F-146 | Eintrag in den Optionen des Spiels unter AddOns, mit Knopf zu den Einstellungen | Oberfläche | gebaut | – |
 | F-145 | Namensplaketten zusätzlich als eigenes Addon VuloPlates; neben VuloForeverUI hält es still | Namensplaketten | gebaut | – |
 | F-144 | Ziele der Gruppe: Spalte mit den Zielen der Gruppenmitglieder, Klick nimmt den Gegner auch im Kampf ins Ziel | Einheitenrahmen | gebaut | – |
@@ -897,6 +898,13 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-147 Überwältigen bereit
+- **Angenommen** du spielst einen Krieger in Kampfhaltung mit genug Wut und hast einen Gegner im Ziel, **wenn** er einem deiner Angriffe ausweicht, **dann** erscheint über seiner Plakette das Symbol von Überwältigen mit pulsierendem goldenem Schein.
+- **Wenn** du Überwältigen benutzt oder das Zeitfenster abläuft, **dann** verschwindet das Symbol; ohne Ausweichen erscheint es nie.
+- **Dann** erscheint es nur beim Ziel, nie bei anderen Gegnern, und verdeckt weder Name noch Schlachtzugssymbol, Stärkungszauber oder Elite-Symbol.
+- In einer anderen Haltung oder ohne genug Wut bleibt es aus, während der globalen Abklingzeit blinkt es nicht.
+- **Wenn** du unter Namensplaketten, Allgemein, Extras die Größe oder den Versatz änderst, **dann** folgt die Vorschau sofort. Andere Klassen sehen den Schalter nicht.
 
 ### F-146 Eintrag in den Optionen des Spiels
 - **Wenn** du Escape → Optionen → Addons öffnest, **dann** steht links „VuloForeverUI“ in der Liste; die Seite nennt die Version und hat den Knopf „Einstellungen öffnen“.

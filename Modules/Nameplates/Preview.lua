@@ -349,7 +349,7 @@ end
 
 -- How far the plate reaches above and below the health bar, and how far out to
 -- the side, in plate coordinates: name line, icon rows, cast bar, side slots.
-local function extents(db)
+local function extents(db, alertTop)
     local up = (db.textSlots.Top.element ~= "none") and (db.textSlots.Top.size + 4) or 2
     local topRow = 0
     for _, slot in ipairs({ "top", "topleft", "topright" }) do
@@ -372,7 +372,7 @@ local function extents(db)
             side = math.max(side, n * (size + (a and a.spacing or 0)) + 2)
         end
     end
-    return up + topRow, down, side
+    return math.max(up + topRow, alertTop or 0), down, side
 end
 
 -- `force`: the page build, before the header is on screen.
@@ -407,7 +407,10 @@ function Preview.Refresh(force)
     -- page (a 250 px bar with an aura column each side) is shrunk. The
     -- extents are computed from the SETTINGS, never measured: a getter on a
     -- region of a plate is exactly what this module does not do.
-    local up, down, side = extents(db)
+    local alertTop = NP.Extras.PreviewAlert(plate, db)
+    header:Spot("overpower", plate.alert, { mod = "nameplates", tab = "general",
+        label = L["Overpower Ready"], section = L["Extras"] }, 0, 1)
+    local up, down, side = extents(db, alertTop)
     local wide  = db.healthBarWidth + 2 * side
     local high  = up + db.healthBarHeight + down
     local scale, real = header:Fit(wide, high)

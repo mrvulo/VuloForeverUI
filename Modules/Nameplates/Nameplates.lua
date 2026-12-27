@@ -175,6 +175,8 @@ local M = ns:RegisterModule("nameplates", {
         executeGlowSize = 6,
         comboEnabled = false, comboColor = c(1, .84, .3),
         comboHeight = 5, comboGap = 2, comboOffset = 2,
+        -- warriors: the icon above the target's plate while Overpower can be pressed
+        overpowerEnabled = true, overpowerSize = 32, overpowerX = 0, overpowerY = 0,
 
         -- friendly plates
         showFriendlyPlayers = true, friendlyNameOnly = true, showFriendlyNPCs = false,
@@ -596,12 +598,14 @@ function M:OnEnable()
     end
     self:RegisterEvent("SPELLS_CHANGED", function()
         NP.Kick.Resolve()
+        NP.Extras.ResolveAlert()
         NP.AuraStyle.RefreshDispel()
     end)
     self:RegisterEvent("UNIT_PET", NP.Kick.Resolve)
 
     NP.Colors.RefreshContext()
     NP.Kick.Resolve()
+    NP.Extras.ResolveAlert()
     NP.AuraStyle.RefreshDispel()
     NP.Friendly.Apply()
     NP.Target.OnTargetChanged()

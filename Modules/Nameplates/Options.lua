@@ -595,6 +595,16 @@ local function generalPage()
         toggle("showEnemyPets", L["Show Enemy Pet Nameplates"], { after = function() NP.ApplyCVars() end }),
         toggle("hideEnemyPlatesOOC", L["Hide Enemy Nameplates out of Combat"], { after = function() NP.ApplyShowEnemies() end }),
     }
+    if NP.Extras.IsWarrior() then
+        extras[#extras + 1] = toggle("overpowerEnabled", L["Overpower Ready"],
+            { tooltip = L["Shows the Overpower icon above your target's nameplate as soon as you can use it: the target has dodged, you are in the right stance and have enough rage."], inline = {
+                gear(L["Overpower Ready"], {
+                    slider("overpowerSize", L["Size"], 16, 64),
+                    slider("overpowerX", L["X Offset"], -150, 150),
+                    slider("overpowerY", L["Y Offset"], -100, 100),
+                }),
+            } })
+    end
     -- A pure client setting with no copy in the profile; only offered when
     -- this client has it.
     if C_CVar.GetCVar("nameplateOccludedAlphaMult") ~= nil then

@@ -633,6 +633,8 @@ local T = {
     ["Execute Threshold"] = "Umbral de ejecución",
     ["Combo Points"] = "Puntos de combo",
     ["Shows your combo points under the plate of your target."] = "Muestra tus puntos de combo bajo la placa de tu objetivo.",
+    ["Overpower Ready"] = "Abrumar disponible",
+    ["Shows the Overpower icon above your target's nameplate as soon as you can use it: the target has dodged, you are in the right stance and have enough rage."] = "Muestra el icono de Abrumar sobre la placa de tu objetivo en cuanto puedas usarlo: el objetivo ha esquivado, estás en la actitud correcta y tienes suficiente ira.",
     ["Pip Height"] = "Altura de los puntos",
     ["Nameplates"] = "Placas de nombre",
     -- Cooldown Manager: Formen, Leuchten, Einstellungen pro Zauber

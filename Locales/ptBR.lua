@@ -628,6 +628,8 @@ ns:RegisterLocale("ptBR", {
     ["Execute Threshold"] = "Limite de execução",
     ["Combo Points"] = "Pontos de combo",
     ["Shows your combo points under the plate of your target."] = "Mostra seus pontos de combo sob a placa do seu alvo.",
+    ["Overpower Ready"] = "Subjugar disponível",
+    ["Shows the Overpower icon above your target's nameplate as soon as you can use it: the target has dodged, you are in the right stance and have enough rage."] = "Mostra o ícone de Subjugar acima da placa do seu alvo assim que você puder usá-lo: o alvo se esquivou, você está na postura certa e tem raiva suficiente.",
     ["Pip Height"] = "Altura dos pontos",
     ["Nameplates"] = "Placas de identificação",
     -- Cooldown Manager: Formen, Leuchten, Einstellungen pro Zauber

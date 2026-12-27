@@ -1,10 +1,11 @@
 -- VuloForeverUI / Modules / Nameplates / Extras
 --
--- The three things a plate shows that are neither health, cast nor aura:
--- a marker on a quest mob, a glow when the target is low enough to finish, and
--- the combo points on the plate of whatever you are hitting.
+-- The four things a plate shows that are neither health, cast nor aura:
+-- a marker on a quest mob, a glow when the target is low enough to finish,
+-- the combo points on the plate of whatever you are hitting, and a warrior's
+-- Overpower above it while the target's dodge allows it.
 --
--- Two of them look like they need a comparison and do not:
+-- Three of them look like they need a comparison and do not:
 --
 --   * the execute glow asks the CLIENT to turn health into a colour. A colour
 --     curve is red below the threshold and black (nothing, under ADD) above it, and
@@ -12,6 +13,8 @@
 --     enough" is made in C on a number we never see.
 --   * a combo point is one bar per pip, each scaled i-1 .. i and fed the secret
 --     power. The third pip fills when the value passes 3. Geometry again.
+--   * "Overpower can be pressed" is two answers of the client, each folded into
+--     the alpha of a frame of its own; one sits in the other, so they multiply.
 --
 -- The quest scan is the exception: tooltip lines really are read, so every
 -- field is checked for readability first. Its answer is cached per unit; one
@@ -338,6 +341,106 @@ function Extras.UpdateCombo(plate)
 end
 
 -- ---------------------------------------------------------------------------
+-- Overpower
+--
+-- The client knows when the target has dodged: IsSpellUsable says yes to
+-- Overpower only then (and in the right stance, with the rage for it). There
+-- is no combat log to watch a dodge in, and none is needed. The spell's own
+-- cooldown is the second question; without the global one, or the icon would
+-- blink on every other ability.
+--
+-- Asked ten times a second, only while the icon's plate is the target's: the
+-- end of a cooldown has no event of its own.
+-- ---------------------------------------------------------------------------
+local OVERPOWER = { 11585, 11584, 7887, 7384 }      -- every rank, highest first
+local OVERPOWER_ICON = 7384
+
+local overpower                     -- the rank this character has, or nil
+local alertPlate, alertTicker       -- the one plate that carries the icon now
+
+function Extras.IsWarrior()
+    return UnitClassBase("player") == "WARRIOR"
+end
+
+local function paintAlert()
+    local plate = alertPlate
+    if not (plate and plate.unit and overpower) then
+        ns:CancelTicker(alertTicker)
+        alertTicker = nil
+        return
+    end
+    -- Both answers may be secret: "nothing" is found by type, the rest folded.
+    local usable = C_Spell.IsSpellUsable(overpower)
+    if not ns.Exists(usable) then usable = false end
+    local dead = UnitIsDeadOrGhost(plate.unit)
+    if ns.CanRead(dead) and dead == true then usable = false end
+    local ready = true
+    local cd = C_Spell.GetSpellCooldownDuration(overpower, true)
+    if ns.Exists(cd) then ready = cd:IsZero() end
+    ns.AlphaFromBool(plate.alert, usable, 1, 0)
+    ns.AlphaFromBool(plate.alertGate, ready, 1, 0)
+end
+
+function Extras.HideAlert(plate)
+    if alertPlate == plate then alertPlate = nil end
+    if plate.alert then plate.alert:Hide() end
+end
+
+function Extras.UpdateAlert(plate)
+    if not plate.alert then return end
+    if not (overpower and NP.db().overpowerEnabled and plate.unit and plate.isTarget)
+        or plate.friendly then
+        Extras.HideAlert(plate)
+        return
+    end
+    alertPlate = plate
+    paintAlert()
+    plate.alert:Show()
+    if not alertTicker then alertTicker = ns:AddTicker(0.1, paintAlert, nil, "nameplates") end
+end
+
+-- A new rank trained, a talent build swapped: which one is in the book.
+function Extras.ResolveAlert()
+    overpower = nil
+    if Extras.IsWarrior() then
+        for _, id in ipairs(OVERPOWER) do
+            if NP.Kick.Known(id) then overpower = id; break end
+        end
+    end
+    for _, plate in pairs(NP.plates) do Extras.UpdateAlert(plate) end
+end
+
+-- How far above the health bar the icon starts: over the name line and over
+-- whatever sits in the three slots up there, so it never covers any of it.
+-- From the settings, never measured.
+function Extras.AlertBase(db)
+    local top = db.textSlots.Top
+    local room = (top.element ~= "none") and (top.size + 4) or 2
+    local reach = room
+    for _, slot in ipairs({ "top", "topleft", "topright" }) do
+        local what = NP.IconInSlot(slot)
+        if what ~= "none" then
+            local cfg, a = db.iconSlots[slot], db.auras[what]
+            local high = cfg.size
+            if a and a.grow == "up" then high = a.max * (cfg.size + a.spacing) end
+            reach = math.max(reach, room + cfg.y + high + 4)
+        end
+    end
+    return reach
+end
+
+-- The settings preview has no target to dodge: a warrior sees the icon as it
+-- will stand. Returns how far it reaches above the bar, or nil without one.
+function Extras.PreviewAlert(plate, db)
+    if not (db.overpowerEnabled and Extras.IsWarrior()) then
+        plate.alert:Hide()
+        return nil
+    end
+    plate.alert:Show()
+    return Extras.AlertBase(db) + db.overpowerY + db.overpowerSize + 4
+end
+
+-- ---------------------------------------------------------------------------
 -- Build and layout
 -- ---------------------------------------------------------------------------
 local WHITE = "Interface\\Buttons\\WHITE8X8"
@@ -404,6 +507,31 @@ function Extras.Build(plate)
         bg:SetColorTexture(0.1, 0.1, 0.1, 0.8)
         plate.comboPips[i] = pip
     end
+
+    -- Two frames for two questions (see Overpower above): the outer one is
+    -- "usable", the inner one "off cooldown".
+    local alert = CreateFrame("Frame", nil, plate.iconFrame)
+    alert:Hide()
+    local gate = CreateFrame("Frame", nil, alert)
+    gate:SetAllPoints(alert)
+    plate.alert, plate.alertGate = alert, gate
+    local halo = gate:CreateTexture(nil, "BACKGROUND")
+    halo:SetTexture(GLOW_TEX)
+    halo:SetVertexColor(1, 0.82, 0.2)
+    halo:SetBlendMode("ADD")
+    plate.alertHalo = halo
+    plate.alertIcon = gate:CreateTexture(nil, "ARTWORK")
+    plate.alertIcon:SetAllPoints(gate)
+    plate.alertIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    plate.alertEdges = ns.MakeEdges(gate, "OVERLAY")
+    -- the pulse is the halo's own, so it never fights the two gates
+    local beat = halo:CreateAnimationGroup()
+    beat:SetLooping("BOUNCE")
+    local b = beat:CreateAnimation("Alpha")
+    b:SetFromAlpha(1); b:SetToAlpha(0.3); b:SetDuration(0.45)
+    b:SetSmoothing("IN_OUT")
+    alert:SetScript("OnShow", function() beat:Play() end)
+    alert:SetScript("OnHide", function() beat:Stop() end)
 end
 
 function Extras.ApplyAppearance(plate)
@@ -440,11 +568,22 @@ function Extras.ApplyAppearance(plate)
 
     plate.comboBar:ClearAllPoints()
     plate.comboBar:SetPoint("TOP", plate.cast, "BOTTOM", 0, -db.comboOffset)
+
+    local alert, size = plate.alert, db.overpowerSize
+    alert:ClearAllPoints()
+    alert:SetSize(size, size)
+    alert:SetPoint("BOTTOM", hp, "TOP", db.overpowerX, Extras.AlertBase(db) + db.overpowerY)
+    plate.alertIcon:SetTexture(C_Spell.GetSpellTexture(OVERPOWER_ICON))
+    plate.alertHalo:ClearAllPoints()
+    plate.alertHalo:SetPoint("TOPLEFT", alert, "TOPLEFT", -size * 0.3, size * 0.3)
+    plate.alertHalo:SetPoint("BOTTOMRIGHT", alert, "BOTTOMRIGHT", size * 0.3, -size * 0.3)
+    NP.LayoutEdges(plate, plate.alertEdges, plate.alertGate, 1, 0, 0, 0, 1)
 end
 
 function Extras.Update(plate)
     Extras.UpdateExecute(plate)
     Extras.UpdateCombo(plate)
+    Extras.UpdateAlert(plate)
 end
 
 -- Every plate at once: the player's combo points changed.

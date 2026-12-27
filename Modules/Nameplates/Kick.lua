@@ -43,6 +43,7 @@ local function known(id, bank)
     end
     return ok and res == true
 end
+Kick.Known = known
 
 function Kick.Resolve()
     spell = nil

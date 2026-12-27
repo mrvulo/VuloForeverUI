@@ -633,6 +633,8 @@ ns:RegisterLocale("deDE", {
     ["Execute Threshold"] = "Schwelle",
     ["Combo Points"] = "Kombopunkte",
     ["Shows your combo points under the plate of your target."] = "Zeigt deine Kombopunkte unter der Plakette deines Ziels.",
+    ["Overpower Ready"] = "Überwältigen bereit",
+    ["Shows the Overpower icon above your target's nameplate as soon as you can use it: the target has dodged, you are in the right stance and have enough rage."] = "Zeigt das Symbol von Überwältigen über der Plakette deines Ziels, sobald du es einsetzen kannst: Das Ziel ist ausgewichen, du bist in der richtigen Haltung und hast genug Wut.",
     ["Pip Height"] = "Höhe der Punkte",
     ["Nameplates"] = "Namensplaketten",
     -- Cooldown Manager: Formen, Leuchten, Einstellungen pro Zauber
