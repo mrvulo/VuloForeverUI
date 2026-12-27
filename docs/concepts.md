@@ -707,7 +707,7 @@ scaled together as one mover (`classes_priest`).
   every spell the game does not flag for plates — many classic dots. Setting
   `allOwnDebuffs` (default on) drops that filter, like the client's CVar
   `nameplateShowAllPersonalAuras` does for its own plates.
-- **Overpower ready** (F-147, the player's wish 2026-12-27): a rounded icon above the
+- **Overpower ready** (F-147, the player's wish 2026-12-27): an icon (rounded, or square: `overpowerRound`) above the
   TARGET's plate only -- the dodge belongs to whom you are hitting. No combat
   log: `IsSpellUsable` (dodge, stance, rage) and the spell's own cooldown are
   folded into two nested frames. It stands above everything in the three upper

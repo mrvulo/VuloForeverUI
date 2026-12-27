@@ -685,14 +685,15 @@ function Extras.Build(plate)
     plate.alertIcon = gate:CreateTexture(nil, "ARTWORK")
     plate.alertIcon:SetAllPoints(gate)
     plate.alertIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    -- Rounded: the icon under a mask, and the black border is the same shape a
-    -- pixel larger underneath it (no ring art, so it is even all round).
+    -- The black border is the icon's own shape, a pixel larger underneath it (no
+    -- ring art, so it is even all round). Rounded = both under a mask, see
+    -- ApplyAppearance; without the masks both are square.
     plate.alertBorder = gate:CreateTexture(nil, "BORDER")
     plate.alertBorder:SetColorTexture(0, 0, 0, 1)
+    plate.alertRound = false
     plate.alertMask, plate.alertBorderMask = gate:CreateMaskTexture(), gate:CreateMaskTexture()
     for tex, mask in pairs({ [plate.alertIcon] = plate.alertMask, [plate.alertBorder] = plate.alertBorderMask }) do
         mask:SetTexture(ROUND_MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-        tex:AddMaskTexture(mask)
         tex:SetSnapToPixelGrid(false)
         tex:SetTexelSnappingBias(0)
     end
@@ -754,6 +755,13 @@ function Extras.ApplyAppearance(plate)
     alert:SetPoint("BOTTOM", hp, "TOP", db.overpowerX, Extras.AlertBase(db) + db.overpowerY)
     plate.alertIcon:SetTexture(C_Spell.GetSpellTexture(OVERPOWER_ICON))
     around(plate.alertHalo, alert, size * 0.3)
+    local round = db.overpowerRound
+    if plate.alertRound ~= round then
+        plate.alertRound = round
+        local fn = round and "AddMaskTexture" or "RemoveMaskTexture"
+        plate.alertIcon[fn](plate.alertIcon, plate.alertMask)
+        plate.alertBorder[fn](plate.alertBorder, plate.alertBorderMask)
+    end
     local px = NP.Pixel(plate, 1)
     around(plate.alertBorder, alert, px)
     around(plate.alertMask, alert, size * ROUND_MARGIN)

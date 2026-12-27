@@ -601,6 +601,7 @@ local function generalPage()
                 gear(L["Overpower Ready"], {
                     toggle("overpowerAnyStance", L["Also in other stances"],
                         { tooltip = L["In Berserker and Defensive Stance the icon shows pale and without its glow after a dodge: switch to Battle Stance to use it."] }),
+                    toggle("overpowerRound", L["Rounded"]),
                     slider("overpowerSize", L["Size"], 16, 64),
                     slider("overpowerX", L["X Offset"], -150, 150),
                     slider("overpowerY", L["Y Offset"], -100, 100),

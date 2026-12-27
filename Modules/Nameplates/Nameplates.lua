@@ -176,7 +176,7 @@ local M = ns:RegisterModule("nameplates", {
         comboEnabled = false, comboColor = c(1, .84, .3),
         comboHeight = 5, comboGap = 2, comboOffset = 2,
         -- warriors: the icon above the target's plate while Overpower can be pressed
-        overpowerEnabled = true, overpowerAnyStance = true,
+        overpowerEnabled = true, overpowerAnyStance = true, overpowerRound = true,
         overpowerSize = 32, overpowerX = 0, overpowerY = 0,
 
         -- friendly plates
