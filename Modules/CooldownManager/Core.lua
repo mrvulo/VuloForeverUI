@@ -597,13 +597,13 @@ function CM.PreviewFill(list, want)
 end
 
 -- Is this spell already on a bar? Used to grey it out in the picker.
-function CM.SpellBarName(spellID)
+function CM.SpellBarName(id, kind)
     local db = CM.db()
     for _, key in ipairs(db.barOrder or {}) do
         local bar = db.bars[key]
         if bar then
             for _, e in ipairs(CM.Spells(bar)) do
-                if CM.RowIs(e, spellID, "spell") then return bar.name end
+                if CM.RowIs(e, id, kind or "spell") then return bar.name end
             end
         end
     end

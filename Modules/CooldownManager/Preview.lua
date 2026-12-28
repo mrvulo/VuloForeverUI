@@ -282,6 +282,7 @@ local function ensurePlus()
         if key then ns:ShowPopupMenu(CM.Picker.Menu(key), self, self) end
     end)
     panel.plus = b
+    CM.LoadPotionNames()
     return b
 end
 

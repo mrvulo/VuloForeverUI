@@ -8,9 +8,10 @@
 -- thing (an equipment slot, the two trinkets), and then the spells this
 -- character actually has, with their artwork beside the name.
 --
--- The lists are built when the menu opens, never cached: a trinket is swapped,
--- a potion is drunk, a spell is learned, and a menu that remembered yesterday's
--- answer would offer rows that no longer exist.
+-- The lists are built when the menu opens, never cached (only the potion
+-- families are fixed, Potions.lua): a trinket is swapped, a potion is drunk, a
+-- spell is learned, and a menu that remembered yesterday's answer would offer
+-- rows that no longer exist.
 local _, ns = ...
 local L  = ns.L
 local CM = ns.CM
@@ -100,11 +101,21 @@ local function racialEntries()
     return out
 end
 
--- Potions and healthstones, from the BAGS: what is offered is what the player
--- is carrying, which is the only list that is ever right.
+-- One potion as a menu row; one that sits on a bar already says which.
+local function itemEntry(id)
+    local name = C_Item.GetItemNameByID(id) or ("#" .. id)
+    local on = CM.SpellBarName(id, "item")
+    return {
+        text = on and ("%s  |cff777777(%s)|r"):format(name, on) or name,
+        icon = C_Item.GetItemIconByID(id),
+        func = function() addAndRedraw(id, "item") end,
+    }
+end
+
+-- What the player carries: every potion, also those the families leave out.
 local POTION_SUBCLASS = { [1] = true, [8] = true }   -- Potion, Other (healthstones)
 
-local function potionEntries()
+local function carriedPotions()
     local out, seen = {}, {}
     for _, bag in ipairs(ns.CarriedBags()) do
         local slots = C_Container.GetContainerNumSlots(bag) or 0
@@ -116,11 +127,7 @@ local function potionEntries()
                 if classID == (Enum.ItemClass and Enum.ItemClass.Consumable or 0)
                    and POTION_SUBCLASS[subClassID] then
                     seen[id] = true
-                    out[#out + 1] = {
-                        text = (C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)) or ("#" .. id),
-                        icon = C_Item.GetItemIconByID and C_Item.GetItemIconByID(id) or nil,
-                        func = function() addAndRedraw(id, "item") end,
-                    }
+                    out[#out + 1] = itemEntry(id)
                 end
             end
         end
@@ -135,6 +142,33 @@ local function emptyNote(list, text)
 end
 
 -- ---------------------------------------------------------------- menu --
+
+-- The two stones as one row each, whichever rank you carry; then the bags, and
+-- every potion there is, by family (Potions.lua).
+local function potionMenu()
+    local list = {
+        { text = L["Healthstone (best in your bags)"], icon = C_Item.GetItemIconByID(CM.PRESETS[1].items[1]),
+          func = function() addAndRedraw(1, "preset") end },
+        { text = L["Soulstone (best in your bags)"], icon = C_Item.GetItemIconByID(CM.PRESETS[2].items[1]),
+          func = function() addAndRedraw(2, "preset") end },
+        { separator = true },
+        { text = L["In your bags"], submenu = function()
+            return emptyNote(carriedPotions(), L["Nothing to add"]) end },
+        { separator = true },
+    }
+    for _, family in ipairs(CM.POTIONS) do
+        list[#list + 1] = {
+            text = L[family.label],
+            icon = C_Item.GetItemIconByID(family.items[1]),
+            submenu = function()
+                local rows = {}
+                for i, id in ipairs(family.items) do rows[i] = itemEntry(id) end
+                return rows
+            end,
+        }
+    end
+    return list
+end
 
 -- A Buffs bar: its own id, then the buffs the client's cooldown viewer
 -- follows, then the way to add the missing ones there.
@@ -176,18 +210,7 @@ function Picker.Menu(barKey)
         { text = CM.SlotName(14), func = function() addAndRedraw(14, "slot") end },
         { text = L["Racial ability"], submenu = function()
             return emptyNote(racialEntries(), L["Nothing to add"]) end },
-        { text = L["Potions & healthstone"], submenu = function()
-            -- the two stones as one row each, whichever rank you carry
-            local list = {
-                { text = L["Healthstone (best in your bags)"], icon = C_Item.GetItemIconByID(CM.PRESETS[1].items[1]),
-                  func = function() addAndRedraw(1, "preset") end },
-                { text = L["Soulstone (best in your bags)"], icon = C_Item.GetItemIconByID(CM.PRESETS[2].items[1]),
-                  func = function() addAndRedraw(2, "preset") end },
-                { separator = true },
-            }
-            for _, e in ipairs(potionEntries()) do list[#list + 1] = e end
-            return list
-        end },
+        { text = L["Potions & healthstone"], submenu = potionMenu },
         { separator = true },
     }
 

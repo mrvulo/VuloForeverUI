@@ -864,7 +864,8 @@ local function paintTexts(bar, icon, entry, aura)
         if rkind == "item" and entry.kind ~= "slot" and type(rid) == "number" then
             local ok, n = pcall(C_Item.GetItemCount, rid)
             local readable = ok and ns.CanRead(n) and type(n) == "number"
-            icon.count:SetText((readable and n > 1) and tostring(n) or "")
+            -- none left says 0: the menu offers potions nobody carries yet
+            icon.count:SetText((readable and n ~= 1) and tostring(n) or "")
         elseif type(aura) == "table" then
             local ok = pcall(function()
                 icon.count:SetFormattedText("%d", aura.applications)

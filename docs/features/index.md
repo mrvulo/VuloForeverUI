@@ -125,6 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
+| F-151 | Cooldown Manager: alle Tränke im Menü „Tränke & Gesundheitsstein“, nach Art sortiert, auch ohne sie dabeizuhaben | Cooldown Manager | gebaut | – |
 | F-150 | Minimap: Biome wahlweise mit kurzen Namen, mit runden Symbolen und Namen oder nur als Symbole | Minimap | bestätigt | – |
 | F-149 | Auren: dunkler Rand mit weichem Schatten um die Symbole | Auren | gebaut | – |
 | F-148 | Auren: Aussehen wie die Reihe des Spiels auf Knopfdruck; Zeit unter dem Symbol, Zeitfarbe und Zeitformat | Auren | gebaut | – |
@@ -901,6 +902,28 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-151 Cooldown Manager: alle Tränke als Symbole
+- **Wenn** du in `/vfui → Cooldown Manager → Leisten` auf das Plus neben der
+  Vorschau klickst und auf „Tränke & Gesundheitsstein“ zeigst, **dann** stehen
+  dort die beiden Steine, „In deinen Taschen“ und zehn Gruppen: Heiltränke,
+  Manatränke, Gesundheit und Mana, Wuttränke, Schutztränke, Tränke des
+  Zauberschlags, der Raserei und des Heilers, Schaden und Schlächter, Andere
+  Tränke.
+- **Wenn** du auf eine Gruppe zeigst, **dann** öffnet sich daneben eine dritte
+  Spalte mit jedem Trank der Gruppe, Name in der Sprache des Spiels und Symbol,
+  der stärkste zuerst; am Bildschirmrand öffnet sie sich nach links.
+- **Wenn** du einen Trank anklickst, den du nicht dabeihast, **dann** steht sein
+  Symbol mit einer 0 auf der Leiste; hast du welche dabei, mit Anzahl (bei
+  genau einem ohne Zahl) und nach dem Trinken mit Abklingzeit, falls der Trank
+  eine hat. Die 0 gilt für alle Gegenstandszeilen, auch die beiden Steine.
+- **Angenommen** ein Trank ist schon auf einer Leiste, **dann** steht ihr Name
+  grau hinter ihm, und ein Klick holt ihn auf diese Leiste.
+- **Angenommen** „Gegenstände ausblenden, die du nicht dabeihast“ ist an,
+  **dann** nimmt ein Trank ohne Vorrat keinen Platz ein.
+- Bekannte Grenze: IDs aus den Spieldaten (Build 1.60.1.71619). Seelengebundene
+  Kopien mit gleichem Namen fehlen in den Gruppen und stehen nur unter „In
+  deinen Taschen“, wenn du sie trägst.
 
 ### F-150 Biome als Symbole oder kurze Namen
 - Angenommen du öffnest `/vfui → Minimap → Biom`, **dann** steht dort „Biome

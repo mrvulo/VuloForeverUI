@@ -493,6 +493,13 @@ These apply to every visible change, in every module.
   containers never change rows mid-fight). A new rank (SPELLS_CHANGED)
   restyles too, out of combat, for the containers' id sets.
 
+- **Every potion can be added** (`Potions.lua`, the player's request
+  2026-12-28), carried or not: the add menu lists them by family, one flyout
+  each, plus "In your bags" for what the families leave out (soulbound copies
+  with the same name, healthstones). A row is ONE item id, not a family. The
+  list is fixed data; a new build with new potions means a look at
+  Item/ItemSparse (class 0, subclass 1) again.
+
 - **One page per bar** (the player's call, 2026-11-28): three tabs, "Leisten"
   (id `spells`: every section of a bar on one grid page), "Pro Zauber" and
   "Leistenleuchten". The live bar above every tab is the spell list: drag

@@ -1,17 +1,17 @@
 -- Shared popup-menu helper, drawn in the suite's own style (the client's
 -- MenuUtil draws Blizzard's).
 --
--- Two levels: a root menu and one flyout. An entry with `submenu` (a table of
--- entries, or a function returning one) grows an arrow and opens the flyout on
--- hover, anchored to its right edge. Long flyouts (sound lists) window
--- themselves to MAX_VISIBLE rows and scroll on the mouse wheel. Clicking
--- anywhere outside closes the whole thing -- GLOBAL_MOUSE_DOWN, the same
--- event the client's own menus close on.
+-- A root menu and flyouts, as deep as the entries nest. An entry with `submenu`
+-- (a table of entries, or a function returning one) grows an arrow and opens the
+-- flyout on hover, anchored to its right edge, or to its left one where the
+-- screen ends. Long flyouts (sound lists) window themselves to MAX_VISIBLE rows
+-- and scroll on the mouse wheel. Clicking anywhere outside closes the whole
+-- thing -- GLOBAL_MOUSE_DOWN, the same event the client's own menus close on.
 local _, ns = ...
 
 local MAX_VISIBLE = 18
 
--- _levels[1] = root, _levels[2] = flyout; each { frame, buttons }
+-- _levels[1] = root, _levels[2..] = flyouts; each { frame, buttons }
 local _levels = {}
 
 local function menuColors()
@@ -32,10 +32,10 @@ end
 local function createLevel(i)
     local lv = _levels[i]
     if lv then return lv end
-    -- the root gets the global name for ESC; the flyout is PARENTED to the
-    -- root, so hiding or escaping the root takes the flyout with it
+    -- the root gets the global name for ESC; a flyout is PARENTED to the
+    -- level before it, so hiding or escaping the root takes them all with it
     local name   = (i == 1) and "VFUI_SharedPopupMenu" or nil
-    local parent = (i == 1) and UIParent or createLevel(1).frame
+    local parent = (i == 1) and UIParent or createLevel(i - 1).frame
     local f = CreateFrame("Frame", name, parent,
         BackdropTemplateMixin and "BackdropTemplate")
     f:SetFrameStrata("DIALOG")
@@ -66,8 +66,10 @@ local function createLevel(i)
         end)
         f:SetScript("OnEvent", function(self)
             if self:IsMouseOver() then return end
-            local fly = _levels[2] and _levels[2].frame
-            if fly and fly:IsShown() and fly:IsMouseOver() then return end
+            for n = 2, #_levels do
+                local fly = _levels[n].frame
+                if fly:IsVisible() and fly:IsMouseOver() then return end
+            end
             local a = self._openAnchor
             if type(a) == "table" and a.IsMouseOver and a:IsMouseOver() then return end
             self:Hide()
@@ -85,7 +87,7 @@ local function createLevel(i)
             renderLevel(i, me.entries, nil)
             -- the rows just re-mapped to different entries; a flyout still
             -- anchored to one of them would be lying about its parent
-            if i == 1 then hideFrom(2) end
+            hideFrom(i + 1)
         end
     end)
 
@@ -137,12 +139,10 @@ local function getMenuButton(lv, idx)
 
     btn:SetScript("OnEnter", function(self)
         if self._clickable then self.hl:Show() end
-        if self._level == 1 then
-            if self._submenu then
-                ns._OpenPopupSubmenu(self)
-            else
-                hideFrom(2)
-            end
+        if self._submenu then
+            ns._OpenPopupSubmenu(self)
+        else
+            hideFrom(self._level + 1)
         end
     end)
     btn:SetScript("OnLeave", function(self) self.hl:Hide() end)
@@ -164,7 +164,7 @@ renderLevel = function(i, entries, anchorFn)
     local last  = math.min(#entries, first + MAX_VISIBLE - 1)
 
     local y, maxTextWidth, shown = -6, 0, 0
-    local anyIcon = false
+    local anyIcon, anyShift = false, false
     for ei = first, last do
         if entries[ei] and entries[ei].icon then anyIcon = true; break end
     end
@@ -187,7 +187,11 @@ renderLevel = function(i, entries, anchorFn)
         if entry.icon and not entry.separator then
             btn.iconTex:SetTexture(entry.icon)
             btn.iconTex:Show()
-            btn.text:SetPoint("RIGHT", btn, "RIGHT", -26, 0)
+            -- beside the flyout arrow, not under it
+            local shift = (entry.submenu and not entry.disabled) and 14 or 0
+            if shift > 0 then anyShift = true end
+            btn.iconTex:SetPoint("RIGHT", btn, "RIGHT", -6 - shift, 0)
+            btn.text:SetPoint("RIGHT", btn, "RIGHT", -26 - shift, 0)
         else
             btn.text:SetPoint("RIGHT", btn, "RIGHT", -10, 0)
         end
@@ -228,7 +232,7 @@ renderLevel = function(i, entries, anchorFn)
                     if hasSub then
                         -- a flyout parent only opens its flyout; hover
                         -- already did, so a click is a no-op there
-                        if i == 1 then ns._OpenPopupSubmenu(self) end
+                        ns._OpenPopupSubmenu(self)
                         return
                     end
                     if not keepOpen then hideFrom(1) end
@@ -284,7 +288,7 @@ renderLevel = function(i, entries, anchorFn)
 
     -- keep the width over a wheel re-render: only the rows change, and a menu
     -- that breathes sideways under the cursor drops the hover
-    local desiredWidth = math.min(360, math.max(180, maxTextWidth + 52 + (anyIcon and 22 or 0)))
+    local desiredWidth = math.min(360, math.max(180, maxTextWidth + 52 + (anyIcon and 22 or 0) + (anyShift and 14 or 0)))
     if anchorFn or not lv.keptWidth then
         lv.keptWidth = desiredWidth
     end
@@ -295,19 +299,26 @@ renderLevel = function(i, entries, anchorFn)
     menu:Show()
 end
 
--- flyout for a hovered root button (module-internal, wired in OnEnter above)
+-- flyout for a hovered button with a submenu (module-internal, wired in OnEnter above)
 function ns._OpenPopupSubmenu(btn)
     local sub = btn._submenu
     if type(sub) == "function" then sub = sub() end
-    if type(sub) ~= "table" or #sub == 0 then hideFrom(2); return end
-    local fly = createLevel(2).frame
+    if type(sub) ~= "table" or #sub == 0 then hideFrom(btn._level + 1); return end
+    local level = btn._level + 1
+    local fly = createLevel(level).frame
     -- re-hovering the same parent must not reset an open, scrolled flyout
     if fly:IsShown() and fly._openFor == btn then return end
+    hideFrom(level + 1)
     fly._openFor = btn
-    renderLevel(2, sub, function(menu)
+    renderLevel(level, sub, function(menu)
         menu:ClearAllPoints()
         -- slight overlap so the cursor can cross without a gap dropping it
-        menu:SetPoint("TOPLEFT", btn, "TOPRIGHT", -2, 6)
+        local width = menu:GetWidth()
+        if btn:GetRight() + width > UIParent:GetRight() and btn:GetLeft() > width then
+            menu:SetPoint("TOPRIGHT", btn, "TOPLEFT", 2, 6)
+        else
+            menu:SetPoint("TOPLEFT", btn, "TOPRIGHT", -2, 6)
+        end
     end)
 end
 
