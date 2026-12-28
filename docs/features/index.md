@@ -125,7 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
-| F-150 | Minimap: Biome wahlweise mit kurzen Namen, mit runden Symbolen und Namen oder nur als Symbole | Minimap | gebaut | – |
+| F-150 | Minimap: Biome wahlweise mit kurzen Namen, mit runden Symbolen und Namen oder nur als Symbole | Minimap | bestätigt | – |
 | F-149 | Auren: dunkler Rand mit weichem Schatten um die Symbole | Auren | gebaut | – |
 | F-148 | Auren: Aussehen wie die Reihe des Spiels auf Knopfdruck; Zeit unter dem Symbol, Zeitfarbe und Zeitformat | Auren | gebaut | – |
 | F-147 | Namensplaketten: Symbol von Überwältigen über der Plakette des Ziels, sobald es einsetzbar ist | Namensplaketten | gebaut | – |
