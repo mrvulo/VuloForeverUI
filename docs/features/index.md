@@ -1006,7 +1006,10 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Angenommen** du spielst einen Druiden in Katzengestalt, kennst Zerfetzen und hast einen Gegner im Ziel, **wenn** du 3 oder mehr Kombopunkte und genug Energie hast, **dann** erscheint über seiner Plakette das Symbol von Zerfetzen, in Form, Rand und pulsierendem goldenem Schein wie bei Überwältigen (F-147).
 - **Wenn** du nur 2 Kombopunkte hast oder die Energie nicht reicht, **dann** bleibt es aus; **wenn** die Energie nachgeladen ist, **dann** erscheint es von selbst.
 - **Wenn** du Zerfetzen oder einen anderen Finisher benutzt oder die Katzengestalt verlässt, **dann** verschwindet es. All das gilt im Kampf genauso.
-- **Angenommen** du spielst einen Schurken, **dann** gilt dasselbe mit dem Symbol von Ausweiden.
+- **Angenommen** dein Zerfetzen läuft noch auf dem Ziel, **wenn** du wieder genug Kombopunkte und Energie hast, **dann** bleibt das Symbol aus, bis es weniger als 2 Sekunden läuft; ab da erscheint es.
+- **Wenn** du auf einen anderen Gegner ohne dein Zerfetzen wechselst, **dann** erscheint es dort sofort; zurück beim ersten bleibt es aus, solange Zerfetzen dort läuft.
+- **Wenn** der Gegner deinem Zerfetzen ausweicht und du die Kombopunkte behältst, **dann** ist das Symbol nach einer halben Sekunde wieder da.
+- **Angenommen** du spielst einen Schurken, **dann** gilt dasselbe mit dem Symbol von Ausweiden, ohne die Wartezeit, denn Ausweiden hinterlässt keine Blutung.
 - **Dann** erscheint es nur beim Ziel und verdeckt weder Name noch Symbole darüber.
 - **Wenn** du im Zahnrad „Nötige Kombopunkte“, „Abgerundet“, Größe oder Versatz änderst, **dann** gilt es sofort, Form und Platz auch in der Vorschau. Andere Klassen sehen den Schalter nicht.
 

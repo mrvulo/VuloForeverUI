@@ -788,7 +788,11 @@ scaled together as one mover (`classes_priest`).
   `IsSpellUsable` answers for form and energy (outer frame), the points are the
   inner frame's alpha -- compared when readable, otherwise a step curve in
   `UnitPowerPercent`. Which spell belongs to which class is the `ALERTS` table in
-  Extras.lua. A Rip still running on the target does not hold the icon back.
+  Extras.lua. While the player's own Rip still runs on the target for more than
+  2 s the icon stays away (the player's call the same day). The aura is closed in
+  a fight, so the end is counted from our own cast (12 s in the game data, every
+  rank), kept per enemy GUID, or on its plate where the GUID is secret. A cast
+  that did not take the combo points missed and does not count.
 
 ## Skins (`Modules/Skins/`)
 

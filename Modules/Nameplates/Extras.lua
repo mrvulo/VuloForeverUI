@@ -355,11 +355,12 @@ end
 -- end of a cooldown has no event of its own.
 -- ---------------------------------------------------------------------------
 -- Which spell the icon stands for, by class. `key` is the prefix of its
--- settings; the ranks are listed highest first.
+-- settings; the ranks are listed highest first. `lasts`: the seconds its bleed
+-- runs (every rank, whatever the points); while it does, there is no icon.
 local OVERPOWER = { key = "overpower", icon = 7384, ranks = { 11585, 11584, 7887, 7384 } }
 local ALERTS = {
     WARRIOR = OVERPOWER,
-    DRUID = { key = "finisher", icon = 1079,        -- Rip
+    DRUID = { key = "finisher", icon = 1079, lasts = 12,        -- Rip
         ranks = { 9896, 9894, 9752, 9493, 9492, 1079 } },
     ROGUE = { key = "finisher", icon = 2098,        -- Eviscerate
         ranks = { 31016, 11300, 11299, 8624, 8623, 6762, 6761, 6760, 2098 } },
@@ -455,6 +456,49 @@ local function pointsAlpha(need)
     return UnitPowerPercent("player", Enum.PowerType.ComboPoints, false, pointsCurve)
 end
 
+-- The bleed still on the target. Its aura cannot be read in a fight, so its end
+-- is counted from our own cast: per enemy where the GUID can be read, and on
+-- the plate for as long as that stays with this enemy. In the last seconds the
+-- icon may come back: time to put it on again.
+local REFRESH = 2
+local LANDED = 0.5                  -- the points go this close to a cast that landed
+local dotEnds = {}                  -- [guid] = when it runs out
+local spentAt = -math.huge          -- when the points last went down
+
+local function readableGUID(unit)
+    local guid = UnitGUID(unit)
+    return ns.CanRead(guid) and type(guid) == "string" and guid or nil
+end
+
+local function dotRuns(plate)
+    local guid = readableGUID(plate.unit)
+    local ends = guid and dotEnds[guid] or plate.dotEnds
+    return ends ~= nil and GetTime() < ends - REFRESH
+end
+
+local function dotCast(lasts)
+    local at, plate, guid = GetTime(), alertPlate, readableGUID("target")
+    for g, ends in pairs(dotEnds) do
+        if ends <= at then dotEnds[g] = nil end
+    end
+    local ends = at + lasts
+    local was = guid and dotEnds[guid] or plate and plate.dotEnds
+    local function set(from, to)
+        if guid and dotEnds[guid] == from then dotEnds[guid] = to end
+        if plate and plate.dotEnds == from then plate.dotEnds = to end
+    end
+    if guid then dotEnds[guid] = ends end
+    if plate then plate.dotEnds = ends end
+    -- "Succeeded" also comes for a cast that was dodged or missed. That one
+    -- keeps the points: then what was there before still counts.
+    C_Timer.After(LANDED, function()
+        local v = UnitPower("player", Enum.PowerType.ComboPoints)
+        if ns.CanRead(v) and type(v) == "number" and v > 0 and spentAt < at - LANDED then
+            set(ends, was)
+        end
+    end)
+end
+
 -- A finisher: usable (the form and the energy for it) and enough points. It has
 -- no cooldown of its own, so the inner frame is free for the points.
 local function paintFinisher(plate)
@@ -463,6 +507,7 @@ local function paintFinisher(plate)
     local usable = not dead and C_Spell.IsSpellUsable(finisher)
     if not ns.Exists(usable) then usable = false end
     if not ns.IsSecret(usable) and not usable then plate.alert:Hide(); return end
+    if dotRuns(plate) then plate.alert:Hide(); return end
     local enough = pointsAlpha(NP.db().finisherPoints)
     if not ns.Exists(enough) or (ns.CanRead(enough) and enough == 0) then plate.alert:Hide(); return end
     styleAlert(plate, false)
@@ -520,9 +565,14 @@ end
 -- over), none left closes it.
 -- For a finisher the count itself is the question: painted at once.
 function Extras.OnComboPoint()
-    if finisher and alertPlate then paintAlert() end
-    if not overpower then return end
     local v = UnitPower("player", Enum.PowerType.ComboPoints)
+    if finisher then
+        local count = ns.CanRead(v) and type(v) == "number" and v or 0
+        if count < points then spentAt = GetTime() end
+        points = count
+        if alertPlate then paintAlert() end
+    end
+    if not overpower then return end
     if not ns.CanRead(v) or type(v) ~= "number" then
         points, windowEnds = 0, 0
         return
@@ -578,9 +628,19 @@ function Extras.OnUnitCombat(_, unit, action)
     if alertPlate then paintAlert() end
 end
 
--- What the player cast last: whose dodge a point can be hangs on it.
+-- What the player cast last: whose dodge a point can be hangs on it, and for a
+-- finisher that bleeds, until when it does.
 function Extras.OnPlayerCast(_, unit, _, spellID)
-    if not overpower or not ns.CanRead(unit) or unit ~= "player" then return end
+    if not ns.CanRead(unit) or unit ~= "player" then return end
+    if finisher then
+        local lasts = Extras.AlertKind().lasts
+        if lasts and ns.CanRead(spellID) and C_Spell.GetSpellName(spellID) == C_Spell.GetSpellName(finisher) then
+            dotCast(lasts)
+            if alertPlate then paintAlert() end
+        end
+        return
+    end
+    if not overpower then return end
     local now = GetTime()
     local name = ns.CanRead(spellID) and C_Spell.GetSpellName(spellID) or nil
     if name and name == C_Spell.GetSpellName(overpower) then return end     -- cannot be dodged
@@ -609,6 +669,7 @@ end
 -- The plate goes back to the pool: the next enemy on it has dodged nothing.
 function Extras.DropAlert(plate)
     Extras.HideAlert(plate)
+    plate.dotEnds = nil
     if dodger == plate then dodger = nil end
     if dodgePlate == plate then dodgePlate = nil end
 end
@@ -644,24 +705,21 @@ function Extras.ResolveAlert()
     for _, plate in pairs(NP.plates) do Extras.UpdateAlert(plate) end
 end
 
--- The two events only Overpower needs. UNIT_COMBAT comes for everybody around
--- and often: a frame of its own takes it on the shortest way, and only while
--- there is an icon to show at all.
+-- The two events only the icon needs: what the player casts, and for Overpower
+-- UNIT_COMBAT. That one comes for everybody around and often: a frame of its own
+-- takes it on the shortest way, and only while there is an icon to show at all.
 local watcher = CreateFrame("Frame")
 watcher:SetScript("OnEvent", function(_, event, ...)
     if event == "UNIT_COMBAT" then Extras.OnUnitCombat(event, ...) else Extras.OnPlayerCast(event, ...) end
 end)
 
 function Extras.WatchAlert()
-    local want = NP.mod.active and overpower and NP.db().overpowerEnabled and true or false
+    local want = NP.mod.active and alertOn(NP.db()) and (overpower and "dodge" or "cast") or false
     if watcher.on == want then return end
     watcher.on = want
-    if want then
-        watcher:RegisterEvent("UNIT_COMBAT")
-        watcher:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
-    else
-        watcher:UnregisterAllEvents()
-    end
+    watcher:UnregisterAllEvents()
+    if want == "dodge" then watcher:RegisterEvent("UNIT_COMBAT") end
+    if want then watcher:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player") end
 end
 
 -- How far above the health bar the icon starts: over the name line and over
