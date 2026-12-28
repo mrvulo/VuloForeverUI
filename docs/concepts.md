@@ -1008,22 +1008,28 @@ scaled together as one mover (`classes_priest`).
   C_Item.GetItemInfo (GET_ITEM_INFO_RECEIVED only while one is uncached), read
   in the same OnShow post-hook; a font string on IconFrame top left (the
   client's Count is bottom right), weak side table.
-- **Tracking stays on** (F-98, `Tracking.lua`, `professions.keepTracking`,
-  default on): only the player's own calls say what is wanted. Post-hooks
-  on `C_Minimap.SetTracking` / `ClearAllTracking` (the client's menu goes
-  through them) snapshot the active set 1.5 s later into
-  `VuloForeverUICharDB.tracking` (per character; keys `s<spellID>`,
-  `f<filterID>`, `n<name>`). Death and logout change tracking without those
-  calls, so the wish survives them. Something active that is not in the
-  wish (a tracking spell cast from the action bar skips the hook) joins it;
-  a new tracking spell drops the wished spells that are off (one tracking
-  spell at a time). Restore out of combat and alive only: first one
-  direct try, then on the player's next key press (a keyboard frame, set to
-  propagate once out of combat, only EnableKeyboard toggled) -- a tracking
-  spell may need a hardware event and a call without one fails silently.
-  4 tries per entry until a login, resurrection or the end of a fight; a
-  tracking update never resets them, since our own try causes one. Wish,
-  tries and outcome go to the diag log, kind "tracking".
+- **Tracking stays on** (F-155 and F-98, `Tracking.lua`). Two switches, both
+  default on: `professions.gatherTracking` (Find Herbs / Find Minerals always
+  on, nothing to switch on first -- the player's call, 2026-12-28) and
+  `professions.keepTracking` (any other tracking spell the player switched
+  on). Spells only; the menu's filters are saved by the client.
+  **`C_Minimap.SetTracking` is not a click**: the client's tracking button
+  plays its whole list back through it at login, SPELLS_CHANGED and tracking
+  updates (23 calls in one second in the log). Only calls made while the
+  tracking menu is open (`MinimapCluster.Tracking.Button:IsMenuOpen()`) are
+  the player's; 1.5 s after one the active spells are the wish
+  (`VuloForeverUICharDB.tracking`, keys `s<spellID>`; the gathering spell that
+  was on last in `.gatherTracking`). Gathering switched off in the menu stays
+  off for the session, then it is back. An active spell that is not in the
+  wish (cast from the action bar) joins it and drops the wished ones that are
+  off. Another tracking spell that is on is never pushed out by gathering.
+  Restore out of combat, alive, not on a flight and never during a cast or
+  channel (it would end the fishing line): one direct try per spell, then on
+  the player's next key press (a keyboard frame, set to propagate once out of
+  combat, only EnableKeyboard toggled) -- a call without a hardware event may
+  fail silently. One spell per try (global cooldown), 4 tries per spell and
+  minute; a login, resurrection or the end of a fight starts over. Tries and
+  outcome go to the diag log, kind "tracking".
 - **Loot window look** (F-91, `LootLook.lua`, `lootClassic`, default OFF since
   2026-11-29 -- the player's call: back to the game's own window; it was on
   from 2026-11-28, "like the other windows"): the client's loot

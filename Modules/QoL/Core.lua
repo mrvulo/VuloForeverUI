@@ -133,7 +133,8 @@ local mod = ns:RegisterModule("qol", {
             sparkle    = true,      -- the nearest herb or ore sparkles (NodeSparkle.lua)
             sparkleColor = { r = 1, g = 0.76, b = 0.26 },
             giveWay    = true,      -- another addon that marks objects does it instead of us (SoftTarget.lua)
-            keepTracking = true,    -- minimap tracking you switched on comes back (Tracking.lua)
+            gatherTracking = true,  -- Find Herbs / Find Minerals always on (Tracking.lua)
+            keepTracking = true,    -- any other tracking spell you switched on comes back
         },
 
         -- ------------------------------------------------------------ fishing

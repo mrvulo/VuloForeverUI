@@ -638,8 +638,12 @@ local function professionsPage()
         toggle("professions", "giveWay", L["Leave it to other addons"],
             L["When another addon that marks objects in front of you is on, it does the marking, the fishing bobber included, and VuloForeverUI leaves the game's settings for it alone. Recognised by itself."]),
         { type = "header", text = L["Minimap tracking"] },
+        toggle("professions", "gatherTracking", L["Ore and herb tracking always on"], {
+            tooltip = L["Find Herbs or Find Minerals is checked at every login and reload, after dying and whenever it goes off, and switched on again by itself, at the latest with your next key press. Out of combat only. With both professions, the one you used last. If you switch it off in the tracking menu, it stays off until the next login or reload."],
+            after = function() if QoL.Tracking then QoL.Tracking.Restart() end end,
+        }),
         toggle("professions", "keepTracking", L["Keep tracking on"],
-            L["Tracking you switch on in the minimap's tracking menu, such as Find Herbs, comes back by itself after dying, after logging in or whenever it went off. Out of combat only. Switching it off in the menu is remembered too."]),
+            L["Any other tracking spell you switch on, such as Track Beasts or Find Treasure, comes back by itself after dying, after logging in or whenever it went off. Out of combat only. Switching it off in the menu is remembered too."]),
     }
 end
 

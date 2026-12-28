@@ -107,7 +107,7 @@ jemand ohne den Code prüfen kann.
 | F-95 | Cooldown Manager: Buff-Leiste – Zustand ohne Buff, Buff-Liste des Clients im Plus-Menü, nur Zahlen, Leistenhintergrund | Cooldown Manager | gebaut | – |
 | F-96 | Cooldown Manager: Leistenleuchten – ein Buff lässt einen Zauber leuchten, auf der Leiste und am Aktionsknopf | Cooldown Manager | gebaut | – |
 | F-97 | SpellID-Schild unter dem Buff-Tooltip der eigenen Aura-Zeilen | Auras / Tooltip IDs | gebaut | – |
-| F-98 | Minimap-Verfolgung (z. B. Kräutersuche) bleibt an: nach Tod, Einloggen oder wenn sie ausging | Komfort | gebaut | – |
+| F-98 | Andere Suchzauber der Minimap (Wildtiere aufspüren, Schatzsucher …) bleiben an: nach Tod, Einloggen oder wenn sie ausgingen | Komfort | gebaut | – |
 | F-99 | Automatischer Screenshot bei Stufenaufstieg (jede/5./10. Stufe), Bosskill, Erfolg und Schlachtfeldsieg | Komfort | gebaut | – |
 | F-100 | Würfelfenster des Spiels: Zähler unter Bedarf/Gier/Transmog/Passen, Namen beim Drüberfahren | Komfort | gebaut | – |
 | F-101 | Würfelfenster des Spiels: „BoP“ (rot) bzw. „BoE“ (grün) auf dem Symbol, je nach Bindung | Komfort | gebaut | – |
@@ -127,6 +127,7 @@ jemand ohne den Code prüfen kann.
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
 | F-152 | Zauberleisten der Gruppe: neben jedem Gruppenrahmen des Spiels, was dieses Mitglied gerade zaubert; nur in der Gruppe | Einheitenrahmen | gebaut | – |
 | F-151 | Cooldown Manager: alle Tränke im Menü „Tränke & Gesundheitsstein“, nach Art sortiert, auch ohne sie dabeizuhaben | Cooldown Manager | gebaut | – |
+| F-155 | Kräuter- und Erzsuche immer an: geprüft bei jedem Einloggen und Neuladen, nach dem Tod und wann immer sie ausgeht | Komfort | gebaut | – |
 | F-154 | Erinnerungen: alle stärkenden Verbrauchsgüter aus den Spieldaten je Rolle, Tränke/Öle gegen Elementare, Wildtiere, Dämonen und Untote, Lagerfeuer, Rolle nach Talenten | Erinnerungen | gebaut | – |
 | F-153 | Minimap: Kreaturenart des Ziels neben den Biomen, auf Wunsch „Biom“ davor | Minimap | bestätigt | – |
 | F-150 | Minimap: Biome wahlweise mit kurzen Namen, mit runden Symbolen und Namen oder nur als Symbole | Minimap | bestätigt | – |
@@ -842,14 +843,21 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** ein Fenster über den Buffs liegt oder du mit gedrückter Maustaste die Kamera drehst, **dann** erscheint kein Schild.
 - Bekannte Grenzen: Die Spiel-eigene Buffleiste (Auras aus) braucht das Schild nicht, dort steht die SpellID als Zeile im Tooltip. Mit „Zeigen“ auf einer Taste bleibt zwischen Symbol und Tooltip die Lücke für das Schild, auch ohne Taste. Private Auren (für Addons unsichtbar) verschieben die Zuordnung; dann zeigt das Schild ein anderes Symbol als der Buff darunter.
 
-### F-98 Minimap-Verfolgung bleibt an
-- **Angenommen** Komfort ist an und unter Berufe ist „Verfolgung eingeschaltet lassen“ an (Standard), und du hast im Verfolgungsmenü der Minimap Kräutersuche eingeschaltet, **wenn** du stirbst und wiederbelebt wirst oder als Geist zur Leiche läufst, **dann** ist Kräutersuche etwa eine Sekunde danach wieder an – spätestens beim nächsten Tastendruck (z. B. W zum Laufen), falls das Spiel den Zauber nur bei einer Eingabe zulässt.
-- **Wenn** du dich aus- und wieder einloggst oder `/reload` machst, **dann** ist Kräutersuche danach wieder an, falls sie ausgegangen war.
-- **Wenn** du Kräutersuche im Menü selbst ausschaltest, **dann** bleibt sie aus, auch nach Tod oder Einloggen. „Alle abwählen“ zählt genauso.
-- **Wenn** sie im Kampf ausgeht, **dann** kommt sie erst nach dem Kampf wieder.
-- Jeder Versuch steht im Diagnoseprotokoll (Art „tracking“: Wunsch, Versuch direkt/Taste, „back on“ oder „still off“).
-- Pro Charakter: was ein Kräuterkundiger eingeschaltet hat, gilt nicht für einen anderen Charakter.
-- Bekannte Grenze: Beim allerersten Start merkt sich das Addon, was gerade an ist. War Kräutersuche da schon aus, einmal im Menü einschalten.
+### F-98 Andere Suchzauber der Minimap bleiben an
+- **Angenommen** Komfort ist an und unter Berufe ist „Verfolgung eingeschaltet lassen“ an (Standard), und du hast einen anderen Suchzauber als Kräuter-/Mineraliensuche an (z. B. Wildtiere aufspüren), **wenn** du stirbst, dich neu einloggst oder er sonst ausgeht, **dann** ist er kurz danach wieder an, spätestens beim nächsten Tastendruck.
+- **Wenn** du ihn im Verfolgungsmenü selbst ausschaltest, **dann** bleibt er aus, auch nach dem Einloggen. „Alle abwählen“ zählt genauso.
+- Die Filter im selben Menü (Briefkasten, Gastwirt …) speichert das Spiel selbst; das Addon fasst sie nicht an.
+- Kräuter- und Mineraliensuche: siehe F-155.
+
+### F-155 Kräuter- und Erzsuche immer an
+- **Angenommen** du kannst Kräuterkunde oder Bergbau und „Kräuter- und Erzsuche immer an“ ist an (Standard), **wenn** du die Suche per Rechtsklick auf den Buff wegklickst, dich neu einloggst oder `/reload` machst, **dann** ist sie nach etwa einer Sekunde wieder an, spätestens beim nächsten Tastendruck (z. B. W), ohne dass du sie je selbst eingeschaltet haben musst.
+- **Wenn** du stirbst und wiederbelebt wirst, **dann** ist sie danach wieder an. Im Kampf passiert nichts, erst danach.
+- **Wenn** du angelst oder etwas wirkst, **dann** wartet das Addon, bis das fertig ist.
+- **Wenn** du sie im Verfolgungsmenü der Minimap ausschaltest, **dann** bleibt sie bis zum nächsten Einloggen oder `/reload` aus.
+- **Angenommen** du hast beide Berufe, **dann** gilt die zuletzt benutzte Suche; die andere von der Aktionsleiste zu wirken schaltet um.
+- **Wenn** ein anderer Suchzauber an ist (Wildtiere aufspüren), **dann** verdrängt die Kräuter-/Erzsuche ihn nicht.
+- Jeder Versuch steht im Diagnoseprotokoll (Art „tracking“: Versuch direkt/Taste, „back on“ oder „still off“).
+- 2026-12-28, Fehler behoben: Der Client spielt beim Einloggen seine ganze Verfolgungsliste selbst wieder ein. Das galt als Klick des Spielers, und „Kräutersuche aus“ wurde als Wunsch gespeichert; darum kam sie nie zurück.
 
 ### F-99 Screenshots zu besonderen Momenten
 - **Angenommen** Komfort ist an und unter Allgemein → Screenshots ist „Beim Stufenaufstieg“ an mit „Alle 10 Stufen“ (Standard), **wenn** du Stufe 10, 20, 30 … erreichst, **dann** macht das Spiel etwa eine Sekunde danach einen Screenshot (oben erscheint die Meldung des Spiels, das Bild liegt im Screenshots-Ordner); auf Stufe 11 nicht. „Jede Stufe“ und „Alle 5 Stufen“ wirken entsprechend.
