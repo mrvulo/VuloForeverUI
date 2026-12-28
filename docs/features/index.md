@@ -125,7 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
-| F-150 | Minimap: Biome wahlweise mit kurzen Namen, mit runden Symbolen und Namen oder nur als Symbole | Minimap | bestätigt | – |
+| F-150 | Minimap: Biome wahlweise mit kurzen Namen, mit runden Symbolen und Namen oder nur als Symbole | Minimap | gebaut | – |
 | F-149 | Auren: dunkler Rand mit weichem Schatten um die Symbole | Auren | gebaut | – |
 | F-148 | Auren: Aussehen wie die Reihe des Spiels auf Knopfdruck; Zeit unter dem Symbol, Zeitfarbe und Zeitformat | Auren | gebaut | – |
 | F-147 | Namensplaketten: Symbol von Überwältigen über der Plakette des Ziels, sobald es einsetzbar ist | Namensplaketten | gebaut | – |
@@ -910,8 +910,9 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
   „Wald · Schnee · Berge“, nach höchstens einer Sekunde und in den Farben der
   Biome.
 - **Wenn** du eine Wahl mit Symbolen triffst, **dann** hat jedes Biom ein
-  rundes Bild (Tannen, Schilf, kahler Baum, Schneeflocke, Gipfel, Kaktus, Geist,
-  Vulkan, Höhle, Burg), auf Höhe des Textes und scharf; nichts überlappt die
+  rundes Bild im Goldring, eine kleine Landschaft (Tannen, Schilf am Wasser,
+  kahler Baum, verschneite Tanne, Gipfel, Kaktus, Geist vor dem Mond, Vulkan,
+  Kristallhöhle, Burg), auf Höhe des Textes und scharf; nichts überlappt die
   Uhr darüber oder die Ausrüstungsreihe darunter.
 - **Wenn** du „Größe“ änderst, **dann** wachsen die Symbole mit.
 - **Wenn** du mit Symbolen über die Zeile fährst, **dann** steht im Tooltip

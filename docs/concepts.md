@@ -346,7 +346,9 @@ These apply to every visible change, in every module.
   them, the gear column stays green/grey because it answers "works here".
   How the line reads is `biomeLook` (F-150, the player's wish 2026-12-28):
   full names (default), one-word names (`SHORT`), either of them behind a round
-  symbol, or symbols alone. The symbols are our own drawings
+  symbol, or symbols alone. The symbols are our own drawings,
+  little landscapes in a golden ring -- the player picked them on 2026-12-28 over
+  flat signs on a coloured badge and over figures without a badge
   (`tools/gen_biomeicons.py`, needs pillow), put into the text as |T marks, so
   the line stays one text and no frames are added. Two sheets, 32 and 64 texels
   a cell: shrunk to under half a symbol frays. The cells follow
