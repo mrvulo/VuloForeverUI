@@ -120,10 +120,10 @@ end
 -- ones"), or "off" (the preview's switched on but not due).
 function R.PaintIcon(f, it, size, state)
     f.icon:SetTexture(it.icon or 134400)
-    f.icon:SetDesaturated(state ~= "due")
+    f.icon:SetDesaturated(state ~= "due" or it.absent == true)
     if state == "on" then
         R.StyleIcon(f, size, 0.2, 0.8, 0.2)
-    elseif state == "off" then
+    elseif state == "off" or it.absent then
         R.StyleIcon(f, size, 0.3, 0.3, 0.3)
     elseif it.soon then
         R.StyleIcon(f, size, 1, 0.82, 0)
@@ -271,10 +271,11 @@ end
 function R.Show(items)
     local db = R.mod.db
     local size, gap = db.size, db.spacing
-    -- more than there is room for: the ones already on you go first
+    -- more than there is room for: what is not in the bags goes first (it
+    -- stands last), then what is already on you
     for i = #items, 1, -1 do
         if #items <= MAX_SHOWN then break end
-        if not items[i].due then table.remove(items, i) end
+        if items[i].absent or not items[i].due then table.remove(items, i) end
     end
     local n = math.min(#items, MAX_SHOWN)
     local width = n * size + math.max(n - 1, 0) * gap
@@ -293,7 +294,7 @@ function R.Show(items)
             -- one that is on you takes no click: no second flask by mistake
             setAction(b, it.due and it or {})
             b:Show()
-            if it.due then
+            if it.due and not it.absent then
                 if not b.pulse:IsPlaying() then b.pulse:Play() end
             else
                 b.pulse:Stop()

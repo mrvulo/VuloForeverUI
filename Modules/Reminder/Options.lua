@@ -128,6 +128,8 @@ function mod:GetOptions()
     -- one toggle per elixir kind (F-102); nil = on
     o[#o + 1] = { type = "header", text = L["Elixirs"] }
     o[#o + 1] = { type = "desc", text = L["|cffaaaaaaYour role decides which of these apply. Switch off a kind you do not want to be reminded of.|r"] }
+    o[#o + 1] = flag("elixirsAbsent", L["Also show elixirs that are not in your bags"],
+        L["Every elixir for your role that is not on you shows, even when you carry none: grey, at the end of the row, with nothing to click."])
     db.elixirKinds = db.elixirKinds or {}
     for _, k in ipairs(R.ELIXIR_KINDS) do
         local names = {}

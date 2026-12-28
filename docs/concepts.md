@@ -954,8 +954,13 @@ scaled together as one mover (`classes_priest`).
 - **All elixirs at once** (the player's word, 2026-12-28; the tables do not say
   it): every elixir works beside every other. So each elixir with an effect of
   its own is a chain of its own, and Mongoose on you does not settle Greater
-  Agility. Only the ranks of the same elixir share a chain. The preview stands
-  in one uncarried elixir per kind, or it would shrink to nothing.
+  Agility. Only the ranks of the same elixir share a chain.
+- **Missing elixirs show without stock** (the player's call, 2026-12-28;
+  `elixirsAbsent`, on): the one exception to "only what is in the bags". Such
+  an icon is grey, does not pulse, carries a 0, takes no click and stands
+  last, so what a click can fix stays in front. While an item name is loading
+  nothing is called missing. With the switch off the preview stands in one
+  uncarried elixir per kind.
 - **Never due while cooling down:** the Blasted Lands items share an hour.
 - **Fallback food** stays with the role's side: casters and healers, or those
   who hit things; stamina is for both.

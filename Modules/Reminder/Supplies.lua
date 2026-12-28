@@ -432,9 +432,9 @@ R.KIND_NAMES = { undead = "Undead", demon = "Demons", beast = "Beasts", elementa
 --
 -- The reminder row's consumables: per chain of the role (weapon items and
 -- potions aside), an icon when none of its ranks is on you AND you carry one the level
--- allows -- a reminder about something not in the bags could not be acted
--- on. A click uses the best rank you carry. Food counts as on you while
--- "Well Fed" is up, whatever was eaten.
+-- allows. A click uses the best rank you carry. Elixirs also show when you
+-- carry none (db.elixirsAbsent): grey, last in the row, nothing to click.
+-- Food counts as on you while "Well Fed" is up, whatever was eaten.
 
 local CONSUMABLE = { flask = "Flask", elixir = "Elixir", food = "Food", vs = "Other", other = "Other", scroll = "Scrolls" }
 
@@ -514,17 +514,19 @@ local function fedLeftNow()
     return best
 end
 
+-- Second value: a name is still loading, so "not on you" is not certain yet.
 local function itemsLeft(items)
-    local best
+    local best, loading
     for _, it in ipairs(items) do
         local name = C_Item.GetItemSpell(it[1])
         if name then
             best = longer(best, auraLeft(name, true))
         else
+            loading = true
             C_Item.RequestLoadItemDataByID(it[1])
         end
     end
-    return best
+    return best, loading
 end
 
 -- Only one flask works at a time, so any of them settles the flask reminder:
@@ -714,8 +716,9 @@ function R.ConsumableReminders(all, aurasOk, warn)
     -- food can have a warn time of its own ("show below"); 0 = the general one
     local foodWarn = (R.mod.db.foodMinutes or 0) * 60
     local ownFood
-    -- the preview stands in one elixir per kind for those not in the bags;
-    -- all of them would shrink it to nothing
+    -- the row leaves out elixirs not in the bags: then the preview stands in
+    -- one per kind, all of them would shrink it for nothing
+    local wantAbsent = R.mod.db.elixirsAbsent
     local kindShown = {}
     for _, c in ipairs(R.SUPPLIES) do
         if CONSUMABLE[c.cat] and not c.quiet and R.SupplyFits(c, role, ctx) and R.KindOn(c.elixir or c.cat)
@@ -727,13 +730,15 @@ function R.ConsumableReminders(all, aurasOk, warn)
                 ownFood = true
                 pick = R.FoodToEat(ctx, role)
             end
-            local left = aurasOk and chainLeft(c) or nil
+            local left, loading
+            if aurasOk then left, loading = chainLeft(c) end
+            local absent = c.elixir and wantAbsent and not pick and not left and not loading
             -- on you but none left in the bags: still shown (with a 0) to
             -- the row that keeps active ones, so the empty stock is seen
             -- only what the row was about before; juju and scrolls are not missed
             local stocked = c.cat ~= "other" and c.cat ~= "scroll" and c.cat ~= "vs"
-            if c.elixir and kindShown[c.elixir] then stocked = false end
-            local shown = pick or ((left or (all and stocked)) and R.BestRank(c.items, ctx.level))
+            if c.elixir and not wantAbsent and kindShown[c.elixir] then stocked = false end
+            local shown = pick or ((left or absent or (all and stocked)) and R.BestRank(c.items, ctx.level))
             if shown then
                 if c.elixir then kindShown[c.elixir] = true end
                 out[#out + 1] = {
@@ -742,13 +747,16 @@ function R.ConsumableReminders(all, aurasOk, warn)
                     itemID = shown,
                     count  = C_Item.GetItemCount(shown) or 0,
                     short  = L[c.vs and R.KIND_NAMES[c.vs] or CONSUMABLE[c.cat]],
-                    line   = left and L["Runs out soon"] or L["Not active"],
+                    line   = left and L["Runs out soon"] or (absent and L["Not active · not in your bags"])
+                        or L["Not active"],
                     hint   = pick and L["Left click: use"] or nil,
                     macro  = pick and ("/use item:" .. pick .. (c.onWeapon and "\n/use 16" or "")) or nil,
                     soon   = left ~= nil,
                     left   = left,
                     active = left ~= nil,
-                    due    = aurasOk and pick ~= nil and (not left or left < limit) and not cooling(pick),
+                    absent = absent or nil,
+                    due    = aurasOk and (absent or (pick ~= nil and (not left or left < limit)
+                        and not cooling(pick))) or false,
                     food   = c.cat == "food" or nil,     -- a right click picks another one
                 }
             end

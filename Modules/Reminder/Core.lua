@@ -47,6 +47,7 @@ local mod = ns:RegisterModule("reminders", {
         weapons     = true,
         consumables = true,     -- flasks, elixirs, food from the bags (Supplies.lua)
         consumablesInstances = true,  -- ... only in dungeons and raids
+        elixirsAbsent = true,   -- missing elixirs that are not in the bags as well
         camp        = false,    -- the campfire buff; opt-in, it is missing most of the time
         customIDs   = {},       -- spell IDs the user tracks, in the order added
         warnMinutes = 0,        -- 0 = only when missing
@@ -339,7 +340,7 @@ local function add(items, it, all)
 end
 
 -- item: { key, icon, title, short, line, hint, spell, tip, itemID, count, macro,
---         soon, left, active, due }
+--         soon, left, active, due, absent }
 function R.Collect(all)
     local items = {}
     local db = mod.db
@@ -463,6 +464,12 @@ function R.Collect(all)
             end
         end
     end
+    -- what a click can fix comes first, what is not in the bags last
+    local last = {}
+    for i = #items, 1, -1 do
+        if items[i].absent then table.insert(last, 1, table.remove(items, i)) end
+    end
+    for _, it in ipairs(last) do items[#items + 1] = it end
     return items
 end
 
