@@ -133,7 +133,7 @@ jemand ohne den Code prüfen kann.
 | F-150 | Minimap: Biome wahlweise mit kurzen Namen, mit runden Symbolen und Namen oder nur als Symbole | Minimap | bestätigt | – |
 | F-149 | Auren: dunkler Rand mit weichem Schatten um die Symbole | Auren | gebaut | – |
 | F-148 | Auren: Aussehen wie die Reihe des Spiels auf Knopfdruck; Zeit unter dem Symbol, Zeitfarbe und Zeitformat | Auren | gebaut | – |
-| F-156 | Namensplaketten: Symbol von Zerfetzen (Druide) oder Ausweiden (Schurke) über der Plakette des Ziels ab 3 Kombopunkten und mit genug Energie | Namensplaketten | gebaut | – |
+| F-156 | Namensplaketten: Symbol von Zerfetzen (Druide) oder Ausweiden (Schurke) über der Plakette des Ziels ab 3 Kombopunkten und mit genug Energie | Namensplaketten | bestätigt | 0.40.0 |
 | F-147 | Namensplaketten: Symbol von Überwältigen über der Plakette des Ziels, sobald es einsetzbar ist | Namensplaketten | gebaut | – |
 | F-146 | Eintrag in den Optionen des Spiels unter AddOns, mit Knopf zu den Einstellungen | Oberfläche | gebaut | – |
 | F-145 | Namensplaketten zusätzlich als eigenes Addon VuloPlates; neben VuloForeverUI hält es still | Namensplaketten | gebaut | – |
