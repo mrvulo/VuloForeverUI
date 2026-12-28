@@ -6,7 +6,10 @@
 --
 --   Your spells         the class buffs from Data.lua the character knows
 --   From other classes  group buffs (Supplies.lua), for this role
+--   At a campfire       what a profession can set up there, for this role
 --   World buffs         from level 55
+--   Against certain     potions, oils and stones that only count against one
+--   creatures           kind; gold where the instance is full of that kind
 --   Weapons             each weapon slot's temporary enchant, shaman imbues,
 --                       the recommended poison / stone / oil, the bag's own
 --   Flasks, Elixirs, Food, Scrolls, Other, Potions
@@ -45,6 +48,7 @@ local CAT_OF = {
     [CS.Itemenhancement or -1] = "weapon", [CS.ItemenhancementTemporary or -1] = "weapon",
 }
 local GROUPS = {
+    { cat = "vs",     label = "Against certain creatures" },
     { cat = "flask",  label = "Flasks" },
     { cat = "elixir", label = "Elixirs" },
     { cat = "food",   label = "Food" },
@@ -150,7 +154,7 @@ local function groupClasses()
     return out, true
 end
 
-local function recommendedRow(id, isWeapon, chainItems)
+local function recommendedRow(id, isWeapon, chainItems, vs, enchant)
     local count = C_Item.GetItemCount(id) or 0
     local row = { icon = C_Item.GetItemIconByID(id), item = id, name = itemName(id),
                   count = count > 0 and count or nil, use = count > 0, weapon = isWeapon }
@@ -162,6 +166,8 @@ local function recommendedRow(id, isWeapon, chainItems)
             if s == false then state = false; break end
             if s and (not state or s > state) then state = s end
         end
+    elseif enchant then
+        state = R.EnchantIDLeft(enchant)
     end
     if state ~= nil then
         row.line, row.color = status(state)
@@ -169,6 +175,14 @@ local function recommendedRow(id, isWeapon, chainItems)
         row.line, row.color = L["Recommended · in your bags"], GOLD
     else
         row.line, row.color, row.dim = L["Recommended · not in your bags"], GREY, true
+    end
+    if vs and state == nil then
+        local kind = L[R.KIND_NAMES[vs]]
+        if R.KindHere(vs) then
+            row.line, row.color = L["Against %s · they are in here"]:format(kind), GOLD
+        else
+            row.line, row.color = L["Against %s"]:format(kind), GREY
+        end
     end
     return row
 end
@@ -186,8 +200,10 @@ local function collect()
     for _, e in ipairs(R.classBuffs) do
         local cast = R.CastFor(R.EntryCfg(e), e.cast)
         if cast then
-            local line, color = status(auraAny(e.ids))
-            spells[#spells + 1] = { icon = C_Spell.GetSpellTexture(cast), spell = cast, cast = true,
+            local state = auraAny(e.ids)
+            local line, color = status(state)
+            spells[#spells + 1] = { icon = C_Spell.GetSpellTexture(cast), spell = cast,
+                cast = not (e.form and type(state) ~= "nil"),
                 name = e.label and L[e.label] or R.SpellName(cast), line = line, color = color }
         end
     end
@@ -230,6 +246,24 @@ local function collect()
     end
     if #others > 0 then head(L["From other classes"]); addAll(others) end
 
+    -- at a campfire: which of them is on you stands in the tooltip of the
+    -- camp buff itself, the single ones carry no text of their own
+    local camp = {}
+    local campName = R.SpellName(R.CAMP)
+    if campName then
+        local line, color = status(auraAny({ R.CAMP }))
+        camp[1] = { icon = C_Spell.GetSpellTexture(R.CAMP), spell = R.CAMP, name = campName, line = line, color = color }
+    end
+    for _, c in ipairs(R.CAMP_ITEMS) do
+        if (not c.faction or c.faction == faction) and fits(c, role, ctx) then
+            local count = C_Item.GetItemCount(c.item) or 0
+            camp[#camp + 1] = { icon = C_Item.GetItemIconByID(c.item), item = c.item, name = itemName(c.item),
+                count = count > 0 and count or nil, line = L["Set up beside a campfire"], color = GREY,
+                dim = count == 0 }
+        end
+    end
+    head(L["At a campfire"]); addAll(camp)
+
     -- world buffs
     if ctx.level >= 55 then
         local world = {}
@@ -256,7 +290,8 @@ local function collect()
                 shown[id] = true
                 local list = byCat[chainDef.cat] or {}
                 byCat[chainDef.cat] = list
-                list[#list + 1] = recommendedRow(id, chainDef.cat == "weapon", chainDef.items)
+                list[#list + 1] = recommendedRow(id, chainDef.cat == "weapon" or chainDef.onWeapon == true,
+                    chainDef.items, chainDef.vs, chainDef.enchant)
             end
         end
     end
@@ -517,6 +552,13 @@ local function queue()
     C_Timer.After(0.1, function() pending = nil; render() end)
 end
 
+-- The role was picked somewhere: here or on the options page.
+function R.RefreshCatalog()
+    if not (win and win:IsShown()) then return end
+    if rolePick._button and rolePick._button._refresh then rolePick._button._refresh() end
+    render()
+end
+
 local function build()
     local UI = ns.UI
     win = CreateFrame("Frame", "VFUI_ReminderCatalog", UIParent)
@@ -552,7 +594,11 @@ local function build()
     rolePick = UI:CreateDropdown(win, {
         label = L["Role"], width = W - 2 * PAD, values = R.ROLES,
         get = function() return R.Role() end,
-        set = function(_, v) R.SetRole(v); render() end,
+        set = function(_, v)
+            R.SetRole(v)
+            -- the options page has the same choice
+            if ns.UI._currentBuildKey == "reminders" then ns.NextFrame(function() ns.UI:RebuildCurrentPage() end) end
+        end,
     })
     rolePick:SetPoint("TOPLEFT", win, "TOPLEFT", PAD, -50)
 
@@ -575,12 +621,14 @@ local function build()
         if ev == "UNIT_AURA" and unit ~= "player" then return end
         -- the last moment protected changes are allowed: no click button in a fight
         if ev == "PLAYER_REGEN_DISABLED" then dropCatcher() end
+        -- other talents can mean another role, until one is picked
+        if ev == "SPELLS_CHANGED" and rolePick._button and rolePick._button._refresh then rolePick._button._refresh() end
         queue()
     end)
     win:SetScript("OnShow", function(self)
         for _, ev in ipairs({ "UNIT_AURA", "BAG_UPDATE_DELAYED", "WEAPON_ENCHANT_CHANGED",
                               "PLAYER_EQUIPMENT_CHANGED", "GET_ITEM_INFO_RECEIVED", "SPELL_DATA_LOAD_RESULT",
-                              "PLAYER_LEVEL_UP", "GROUP_ROSTER_UPDATE", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }) do
+                              "PLAYER_LEVEL_UP", "SPELLS_CHANGED", "GROUP_ROSTER_UPDATE", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }) do
             self:RegisterEvent(ev)
         end
         self.ticker = C_Timer.NewTicker(5, queue)   -- the minutes count down

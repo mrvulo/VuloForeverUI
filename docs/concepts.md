@@ -920,6 +920,29 @@ scaled together as one mover (`classes_priest`).
   table; its 21546 is Elixir of Holy Power, not a fire elixir. Firewater is an
   elixir there (attack power), no longer "other". The "Endless" elixirs
   (level 1, % effects) are left out.
+- **What makes a role stronger** (F-154, the player's wish 2026-12-28): the
+  chains hold every consumable of the client's tables that raises a role's
+  stats, ordered by the effect, not by the name or by what Classic had --
+  Forever's food gives 28 spell damage (Baked Salmon) where Classic had
+  intellect. `python3 -I tools/check_supplies.py <dir> --fetch` checks IDs and
+  levels against a new build and lists what nobody is offered. `bagOnly` marks
+  ranks the tables know but whose source is unknown (left over from an earlier
+  season) or that only a holiday hands out: never recommended, used when
+  carried. `hyjal` flasks count only around Mount Hyjal.
+- **Against a kind of creature:** chains with `cat = "vs"`. A creature's kind is
+  hidden in instances, so the instance table of the biome gear row
+  (`CreatureData.lua`, F-133) decides; the row reminds only for the two most
+  common kinds, because the potions last five minutes. The oil and the stone
+  against undead are told from others by their enchant ID (second argument of
+  `ns.WeaponEnchant`), and the weapon reminder goes back to the item used before
+  them elsewhere. No consumable asks for a biome; only gear does.
+- **Role guess:** until the player picks one (options page or the window), a
+  spell only one talent tree gives decides (`ROLE_SIGNS`, Shadowform = spell
+  damage), else the class.
+- **One flask at a time:** any flask on you settles the flask reminder.
+- **Never due while cooling down:** the Blasted Lands items share an hour.
+- **Fallback food** stays with the role's side: casters and healers, or those
+  who hit things; stamina is for both.
 - **Row states:** due = missing or below `warnMinutes` (consumables too,
   from the aura's expiration) -> coloured, pulsing, clickable. With
   `showActive` an item that is on you (`it.active`) stays in the row grey

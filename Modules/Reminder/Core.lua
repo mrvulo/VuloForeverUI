@@ -278,7 +278,13 @@ local function matchWeaponItem()
     for _, s in ipairs(R.SLOTS) do
         local t = gainedAt[s.key]
         if t and math.abs(t - lastUsedAt) <= MATCH then
-            weaponItems()[s.key] = lastUsed
+            local items = weaponItems()
+            -- an oil against undead is for that one place: keep what was
+            -- used before it for everywhere else
+            if R.VS_WEAPON[lastUsed] and not R.VS_WEAPON[items[s.key]] then
+                items[s.key .. "Before"] = items[s.key]
+            end
+            items[s.key] = lastUsed
             gainedAt[s.key] = nil
         end
     end
@@ -408,6 +414,8 @@ function R.Collect(all)
                 }
                 local cast = class == "SHAMAN" and R.CastFor(cfg, R.IMBUES) or nil
                 local itemID = remembered[s.key]
+                local vs = itemID and R.VS_WEAPON[itemID]
+                if vs and not R.KindHere(vs) then itemID = remembered[s.key .. "Before"] end
                 if cast then
                     it.spell, it.icon, it.hint = cast, C_Spell.GetSpellTexture(cast), L["Left click: cast"]
                 elseif itemID and (C_Item.GetItemCount(itemID) or 0) > 0 then

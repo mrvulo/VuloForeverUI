@@ -2,17 +2,26 @@
 --
 -- What the "Possible buffs" window recommends, per role. Item and spell IDs
 -- and required levels are checked against the client's item and spell tables
--- (2026-10-10); a wrong one would show the wrong name, so nothing here is
--- typed from memory.
+-- (1.60.1.71619, 2026-12-28; `tools/check_supplies.py` does it again for a new
+-- build); a wrong one would show the wrong name, so nothing here is typed from
+-- memory. The order in a chain follows the effect the spell table gives.
 --
 -- A CHAIN is one buff in several ranks, best first, each { itemID, level }.
 -- The window shows the best rank the character may use; a chain with no
 -- usable rank is left out, so a level 20 character sees level 20 things.
+-- Two marks on a rank:
+--   bagOnly = true   never recommended unless you carry it: the tables know it,
+--                    but not whether this client still hands it out
+--   hyjal = true     its extra only works around Mount Hyjal
 --
---   cat      weapon, flask, elixir, food, scroll, other, potion
+--   cat      weapon, flask, elixir, food, scroll, other, potion, vs
+--   vs       only stronger against this kind of creature (cat "vs"), a key of
+--            CreatureData.lua;  onWeapon: goes on the weapon, `enchant` = its ID
+--   quiet    recommended in the window, never in the reminder row
 --   roles    set of roles it is for; nil = every role
 --   mana     only for a class that has mana
 --   class    only for these classes;  noClass: never for these
+--   without  never for a character who knows this spell
 --   weapon   "edge" / "blunt": only for that kind of main-hand weapon
 --   from     not before this character level (end-game items with no level)
 --   kind     "heal" / "mana": the two potion chains the macro factory reads
@@ -44,15 +53,81 @@ end
 
 local M, RA, C, H, T = "melee", "ranged", "caster", "healer", "tank"
 
--- the generic Well Fed foods (stamina and spirit) a character finds while levelling
-local FOOD_BASE = { { 18045, 40 }, { 12210, 25 }, { 3727, 15 }, { 6888, 1 } }
-local FOOD_MANA = { { 13931, 35 }, { 21217, 30 }, { 21072, 10 } }
-
-local function chain(best, rest)
-    local t = { unpack(best) }
-    for _, v in ipairs(rest) do t[#t + 1] = v end
-    return t
-end
+-- FOOD
+--
+-- One food buff at a time, so one list per role, the strongest first. Forever's
+-- own foods give a single stat, spell damage, healing, attack power or crit for
+-- 15 minutes; teas and smoothies count as food here (they leave "Well Fed").
+-- Spell damage goes before intellect, 1% crit before 20 agility for a rogue or
+-- a cat; a hunter gets two attack power per agility.
+local FOOD = {
+    caster = {
+        { 13935, 45 }, { 13933, 45 },                                       -- 28 spell damage
+        { 238639, 55, bagOnly = true },                                     -- 25, and stamina
+        { 13931, 35 }, { 6887, 35 },                                        -- 22
+        { 274971, 25 },                                                     -- 14
+        { 250066, 45 }, { 250067, 45 }, { 250075, 45 },                     -- 20 intellect
+        { 18254, 35 }, { 250076, 35 },                                      -- 15
+        { 4457, 25 }, { 12216, 25 }, { 250073, 25 },                        -- 10
+        { 21217, 30 },                                                      -- 7 spell damage
+        { 12210, 15 },                                                      -- 5 intellect
+        { 21072, 10 },                                                      -- 4 spell damage
+        { 1082, 5 }, { 2683, 5 }, { 250077, 5 },                            -- 3 intellect
+        { 5095, 5 },                                                        -- 1 spell damage
+        { 2682, 1 }, { 5477, 1 }, { 12224, 1 }, { 250079, 1 },              -- 1 intellect
+    },
+    healer = {
+        { 238639, 55, bagOnly = true },                                     -- 55 healing
+        { 249870, 45 }, { 249869, 35 }, { 249868, 25 },                     -- 44, 33, 22
+        { 249876, 45 }, { 249875, 35 },                                     -- 20, 15 spirit
+        { 249867, 15 }, { 249874, 25 },                                     -- 11 healing, 10 spirit
+        { 249866, 5 }, { 249873, 15 }, { 249872, 5 },                       -- 7 healing, 5, 3 spirit
+        { 250066, 45 }, { 250067, 45 }, { 250075, 45 },                     -- 20 intellect
+        { 18254, 35 }, { 250076, 35 },                                      -- 15
+        { 249865, 1 }, { 249871, 1 },
+        { 4457, 25 }, { 12216, 25 }, { 250073, 25 }, { 12210, 15 },         -- 10, 5
+        { 1082, 5 }, { 2683, 5 }, { 250077, 5 },                            -- 3
+        { 2682, 1 }, { 5477, 1 }, { 12224, 1 }, { 250079, 1 },
+    },
+    strength = {
+        { 238637, 55, bagOnly = true },                                     -- 25 strength
+        { 20452, 45 }, { 250070, 45 }, { 250071, 45 },                      -- 20
+        { 13934, 45 }, { 13932, 35 },                                       -- 40 attack power
+        { 250065, 35 }, { 13927, 35 },                                      -- 15 strength, 30 attack power
+        { 250074, 25 }, { 274976, 25 }, { 8364, 25 },                       -- 10, 20
+        { 2685, 15 }, { 5480, 15 }, { 4592, 5 },                            -- 5, 10
+        { 724, 5 }, { 2687, 5 }, { 3220, 5 }, { 3726, 5 }, { 787, 1 },      -- 3, 6
+        { 2681, 1 }, { 2888, 1 }, { 6890, 1 }, { 6290, 1 },
+    },
+    agility = {
+        { 238638, 55, bagOnly = true },                                     -- 25 agility
+        { 13928, 35 }, { 13929, 35 },                                       -- 1% crit
+        { 250069, 45 }, { 250072, 45 },                                     -- 20 agility
+        { 13934, 45 }, { 13932, 35 },                                       -- 40 attack power
+        { 18045, 35 }, { 12212, 35 }, { 13927, 35 },                        -- 15, 30
+        { 3728, 25 }, { 13851, 25 }, { 20074, 25 }, { 8364, 25 },           -- 10, 20
+        { 3727, 15 }, { 1017, 15 }, { 3664, 15 }, { 12209, 15 }, { 4592, 5 },   -- 5, 10
+        { 2684, 5 }, { 3662, 5 }, { 787, 1 }, { 2680, 1 }, { 6290, 1 },
+    },
+    ranged = {
+        { 238638, 55, bagOnly = true },
+        { 250069, 45 }, { 250072, 45 },
+        { 13934, 45 }, { 13932, 35 }, { 13928, 35 }, { 13929, 35 },
+        { 18045, 35 }, { 12212, 35 }, { 13927, 35 },
+        { 3728, 25 }, { 13851, 25 }, { 20074, 25 }, { 8364, 25 },
+        { 3727, 15 }, { 1017, 15 }, { 3664, 15 }, { 12209, 15 }, { 4592, 5 },
+        { 2684, 5 }, { 3662, 5 }, { 787, 1 }, { 2680, 1 }, { 6290, 1 },
+    },
+    tank = {
+        { 21023, 45 }, { 250068, 45 }, { 250081, 45 },                      -- 25, 20 stamina
+        { 12218, 35 }, { 16766, 35 }, { 17222, 35 }, { 286152, 35 },        -- 15, 150 armor
+        { 16971, 40 },                                                      -- 12 stamina and spirit
+        { 6038, 25 }, { 12215, 25 }, { 250078, 25 },                        -- 10
+        { 3665, 15 }, { 3666, 15 }, { 3729, 15 }, { 5527, 15 }, { 12214, 15 },  -- 5
+        { 3663, 1 }, { 5479, 5 }, { 5526, 5 }, { 12213, 5 }, { 250080, 5 },     -- 3
+        { 6888, 1 }, { 5472, 1 }, { 5474, 1 }, { 5525, 1 },
+    },
+}
 
 R.SUPPLIES = {
     -- weapons: poisons for rogues, stones for blades and blunt weapons, oils
@@ -68,45 +143,62 @@ R.SUPPLIES = {
     { cat = "weapon", roles = set(C), items = { { 20749, 45 }, { 20750, 40 }, { 20746, 30 }, { 20744, 5 } } },  -- wizard oil
     { cat = "weapon", roles = set(H), items = { { 20748, 45 }, { 20747, 40 }, { 20745, 20 } } },               -- mana oil
 
-    -- flasks
-    { cat = "flask", roles = set(M, RA, T), items = { { 13510, 50 } } },   -- Titans
+    -- flasks: one at a time, whichever it is. The Natural ones are 30 stamina
+    -- anywhere and 2% crit, hit, haste or expertise around Mount Hyjal.
+    { cat = "flask", roles = set(M), items = {
+        { 274274, 55, hyjal = true }, { 274273, 55, hyjal = true }, { 274276, 55, hyjal = true },
+        { 274275, 55, hyjal = true }, { 13510, 50 } } },                   -- else Titans
+    { cat = "flask", roles = set(RA), items = {
+        { 274274, 55, hyjal = true }, { 274273, 55, hyjal = true }, { 274276, 55, hyjal = true },
+        { 13510, 50 } } },                                                 -- expertise is for melee
+    { cat = "flask", roles = set(T), items = { { 13510, 50 } } },          -- Titans
     { cat = "flask", roles = set(C), items = { { 13512, 50 } } },          -- Supreme Power
     { cat = "flask", roles = set(H), items = { { 13511, 50 } } },          -- Distilled Wisdom
 
-    -- elixirs
-    { cat = "elixir", roles = set(M, RA, T), items = {
-        { 13452, 46 }, { 9187, 38 }, { 8949, 27 }, { 3390, 18 }, { 2457, 2 } } },               -- agility
-    { cat = "elixir", roles = set(M, T), items = { { 9206, 38 }, { 3391, 20 }, { 2454, 1 } } }, -- strength
-    { cat = "elixir", roles = set(T), items = { { 13445, 43 }, { 8951, 29 }, { 3389, 16 }, { 5997, 1 } } },  -- armor
-    { cat = "elixir", roles = set(T), items = { { 3825, 25 }, { 2458, 2 } } },                  -- fortitude
-    { cat = "elixir", roles = set(T), items = { { 9088, 38 } } },                               -- Gift of Arthas
-    { cat = "elixir", roles = set(C, H), items = { { 13447, 44 }, { 9179, 37 }, { 3383, 10 } } },  -- intellect
+    -- elixirs for attributes and crit
+    { cat = "elixir", elixir = "stats", roles = set(M, RA, T), items = {
+        { 13452, 46 }, { 9187, 38 }, { 250328, 55 }, { 8949, 27 }, { 3390, 18 }, { 2457, 2 } } },   -- agility
+    { cat = "elixir", elixir = "stats", roles = set(M, T), items = {
+        { 250351, 55 }, { 250350, 55 }, { 9206, 48 }, { 13453, 45 }, { 250349, 45 },
+        { 3391, 20 }, { 2454, 1 } } },                                                           -- strength
+    { cat = "elixir", elixir = "stats", roles = set(C, H), mana = true, items = {
+        { 250337, 55 }, { 9179, 37 }, { 250328, 55 }, { 13447, 38 }, { 250354, 45 },
+        { 250353, 25 }, { 3383, 10 } } },                                                        -- intellect
+    { cat = "elixir", elixir = "stats", roles = set(C, H), mana = true, items = {
+        { 250348, 55 }, { 250338, 55 }, { 250347, 55 }, { 250346, 45 }, { 250345, 25 }, { 250344, 5 } } },  -- spirit
+
+    -- elixirs for armor and health
+    { cat = "elixir", elixir = "defense", roles = set(T), items = {
+        { 13445, 43 }, { 8951, 29 }, { 3389, 16 }, { 5997, 1 } } },                              -- armor
+    { cat = "elixir", elixir = "defense", roles = set(T), items = {
+        { 250329, 55 }, { 250335, 55 }, { 250334, 45 }, { 3825, 25 }, { 2458, 2 } } },           -- health
+    { cat = "elixir", elixir = "defense", roles = set(T), items = { { 9088, 38 } } },            -- Gift of Arthas
 
     -- elixirs by kind (F-102): one toggle per kind (Reminder options).
     -- Forever's item table, 1.60.1.71139 (2026-12-01).
     { cat = "elixir", elixir = "spell", roles = set(C), items = {
-        { 13454, 47 }, { 9155, 37 }, { 250342, 25 }, { 217398, 28 }, { 247754, 1 } } },     -- spell power
+        { 13454, 47 }, { 9155, 37 }, { 250342, 25 }, { 217398, 28, bagOnly = true }, { 247754, 1 } } },     -- spell power
     { cat = "elixir", elixir = "mana", roles = set(C, H), mana = true, items = {
         { 250341, 55 }, { 20007, 40 }, { 250340, 25 }, { 250339, 5 } } },                    -- Mageblood
     { cat = "elixir", elixir = "health", roles = set(T), items = {
         { 20004, 53 }, { 250336, 55 }, { 3826, 26 }, { 3388, 15 }, { 3382, 1 } } },          -- troll's blood, Wicked Regeneration
     { cat = "elixir", elixir = "healing", roles = set(H), items = {
         { 250333, 55 }, { 250332, 45 }, { 250331, 25 }, { 250330, 5 } } },                   -- Cleric's
-    { cat = "elixir", elixir = "attack", roles = set(M, RA, T), items = {
-        { 246948, 45 }, { 12820, 45 } } },                                                    -- Firewater
+    { cat = "elixir", elixir = "attack", roles = set(M, T), items = {
+        { 246948, 45 }, { 12820, 45 }, { 247755, 1 } } },                                    -- Firewater (melee only)
     { cat = "elixir", elixir = "school", roles = set(C), class = set("MAGE", "WARLOCK"), items = { { 6373, 18 } } },     -- fire
     { cat = "elixir", elixir = "school", roles = set(C), class = set("WARLOCK", "PRIEST"), items = { { 9264, 40 } } },  -- shadow
     { cat = "elixir", elixir = "school", roles = set(C), class = set("MAGE"), items = { { 17708, 28 } } },              -- frost
-    { cat = "elixir", elixir = "school", roles = set(C), class = set("PRIEST", "PALADIN"), items = { { 21546, 40 } } }, -- holy
+    { cat = "elixir", elixir = "school", roles = set(C), class = set("PRIEST", "PALADIN"), without = 15473,
+      items = { { 21546, 40 } } },                                                           -- holy; not with Shadowform
     { cat = "elixir", elixir = "school", roles = set(C), class = set("DRUID", "SHAMAN"), items = { { 250343, 55 } } },  -- nature
 
-    -- food: one Well Fed at a time, so one chain per role
-    { cat = "food", roles = set(M), class = set("ROGUE", "DRUID"), items = chain({ { 13928, 35 } }, FOOD_BASE) },
-    { cat = "food", roles = set(M), noClass = set("ROGUE", "DRUID"), items = chain({ { 20452, 45 } }, FOOD_BASE) },
-    { cat = "food", roles = set(RA), items = chain({ { 13928, 35 } }, FOOD_BASE) },
-    { cat = "food", roles = set(C), items = chain({ { 18254, 45 } }, FOOD_MANA) },
-    { cat = "food", roles = set(H), items = FOOD_MANA },
-    { cat = "food", roles = set(T), items = chain({ { 21023, 55 } }, FOOD_BASE) },
+    { cat = "food", roles = set(M), class = set("ROGUE", "DRUID"), items = FOOD.agility },
+    { cat = "food", roles = set(M), noClass = set("ROGUE", "DRUID"), items = FOOD.strength },
+    { cat = "food", roles = set(RA), items = FOOD.ranged },
+    { cat = "food", roles = set(C), items = FOOD.caster },
+    { cat = "food", roles = set(H), items = FOOD.healer },
+    { cat = "food", roles = set(T), items = FOOD.tank },
 
     -- scrolls
     { cat = "scroll", roles = set(M, RA), items = { { 10309, 55 }, { 4425, 40 }, { 1477, 25 }, { 3012, 10 } } },  -- agility
@@ -115,24 +207,64 @@ R.SUPPLIES = {
     { cat = "scroll", items = { { 10307, 50 }, { 4422, 35 }, { 1711, 20 }, { 1180, 5 } } },                       -- stamina
     { cat = "scroll", roles = set(C, H), items = { { 10308, 50 }, { 4419, 35 }, { 2290, 20 }, { 955, 5 } } },     -- intellect
     { cat = "scroll", roles = set(C, H), items = { { 10306, 45 }, { 4424, 30 }, { 1712, 15 }, { 1181, 1 } } },    -- spirit
+    { cat = "scroll", roles = set(C), class = set("MAGE"), items = { { 277493, 25 }, { 277483, 16 }, { 275069, 5 } } },  -- familiars (intellect)
 
     -- other end-game consumables
     { cat = "other", from = 55, items = { { 20079, 55 } } },                                    -- Spirit of Zanza
-    { cat = "other", from = 50, roles = set(M, T), items = { { 21151, 0 } } },                  -- Rumsey Rum Black Label
+    { cat = "other", from = 50, roles = set(M, T), quiet = true, items = { { 21151, 0 } } },                  -- Rumsey Rum Black Label
     { cat = "other", from = 50, roles = set(M, T), items = { { 12451, 0 } } },                  -- Juju Power
-    { cat = "other", from = 50, roles = set(M, T), items = { { 12460, 0 } } },                  -- Juju Might
+    { cat = "other", from = 50, roles = set(M, RA, T), items = { { 12460, 0 } } },              -- Juju Might
     { cat = "other", from = 50, roles = set(M, T), items = { { 8410, 0 } } },                   -- R.O.I.D.S.
     { cat = "other", from = 50, roles = set(M, RA), items = { { 8412, 0 } } },                  -- Ground Scorpok Assay
     { cat = "other", from = 50, roles = set(C, H), items = { { 8423, 0 } } },                   -- Cerebral Cortex Compound
+    { cat = "other", from = 50, roles = set(H), items = { { 8424, 0 } } },                      -- Gizzard Gum
+    { cat = "other", from = 50, roles = set(C, H), items = { { 12458, 0 } } },                  -- Juju Guile
     { cat = "other", from = 50, roles = set(T), items = { { 8411, 0 } } },                      -- Lung Juice Cocktail
+    -- holiday treats, an hour each and beside the food buff
+    { cat = "other", roles = set(C), items = { { 22238, 0, bagOnly = true }, { 23326, 1, bagOnly = true } } },  -- 23 spell damage
+    { cat = "other", roles = set(H), items = { { 22239, 0, bagOnly = true }, { 23211, 1, bagOnly = true } } },  -- 44 healing
+    { cat = "other", roles = set(T), items = { { 22236, 0, bagOnly = true }, { 23435, 1, bagOnly = true } } },  -- 13 defense
+
+    -- against one kind of creature
+    { cat = "vs", vs = "elemental", roles = set(C), items = { { 250954, 40 } } },               -- 105 spell damage, 5 min
+    { cat = "vs", vs = "beast", roles = set(M, RA, T), items = { { 250955, 40 } } },            -- 180 attack power, 5 min
+    { cat = "vs", vs = "demon", roles = set(M, RA, T), items = { { 9224, 40 } } },              -- 180 attack power, 5 min
+    { cat = "vs", vs = "undead", roles = set(M, T), items = { { 20620, 0, bagOnly = true } } },  -- Holy Mightstone (melee, holy)
+    { cat = "vs", vs = "undead", roles = set(C), class = set("PRIEST", "PALADIN"), without = 15473,
+      items = { { 20620, 0, bagOnly = true } } },
+    { cat = "vs", vs = "undead", roles = set(C), noClass = set("SHAMAN"), onWeapon = true, enchant = 2685, items = { { 23123, 50 } } },  -- 60 spell damage, 1 h
+    { cat = "vs", vs = "undead", roles = set(M, T), noClass = set("ROGUE", "SHAMAN"), onWeapon = true, enchant = 2684,
+      items = { { 23122, 50 } } },                                                               -- 100 attack power, 1 h
 
     -- potions
     { cat = "potion", kind = "heal", items = { { 13446, 45 }, { 3928, 35 }, { 1710, 21 }, { 929, 12 }, { 858, 3 }, { 118, 1 } } },  -- healing
     { cat = "potion", kind = "mana", mana = true, items = {
         { 13444, 49 }, { 13443, 41 }, { 6149, 31 }, { 3827, 22 }, { 3385, 14 }, { 2455, 5 } } },                    -- mana
+    { cat = "potion", mana = true, items = { { 18253, 50 }, { 9144, 35 }, { 2456, 5 } } },                          -- rejuvenation
+    { cat = "potion", roles = set(C), items = {
+        { 250937, 55 }, { 250936, 45 }, { 250935, 35 }, { 250934, 25 }, { 250933, 15 }, { 250932, 5 } } },          -- Spellblasting
+    { cat = "potion", roles = set(H), items = {
+        { 250949, 55 }, { 250948, 45 }, { 250947, 35 }, { 250946, 25 }, { 250945, 15 }, { 250944, 5 } } },          -- Mender's
+    { cat = "potion", roles = set(M, RA), items = {
+        { 250943, 55 }, { 250942, 45 }, { 250941, 35 }, { 250940, 25 }, { 250939, 15 }, { 250938, 5 } } },          -- Frenzy
     { cat = "potion", class = set("WARRIOR"), items = { { 13442, 46 }, { 5633, 25 }, { 5631, 4 } } },                -- rage
     { cat = "potion", roles = set(T), items = { { 13455, 46 }, { 4623, 33 } } },                                    -- stoneshield
-    { cat = "potion", mana = true, from = 50, items = { { 12662, 0 } } },                                           -- Demonic Rune
+    { cat = "potion", mana = true, from = 50, items = { { 12662, 0 }, { 20520, 0 } } },                             -- Demonic and Dark Rune
+}
+
+-- What a campfire can give the role: things a profession lets you set up beside
+-- it, for everyone sitting there, an hour each.
+R.CAMP_ITEMS = {
+    { item = 279979 },                                   -- Camp Chair: 2% crit
+    { item = 279962, roles = set(C, H), mana = true },   -- Incense Candle: intellect
+    { item = 279956, mana = true },                      -- Mana Well: mana regeneration
+    { item = 279972, faction = "Horde", roles = set(C, H), mana = true },      -- Faction Banner: spirit
+    { item = 279973, faction = "Alliance", roles = set(C, H), mana = true },
+    { item = 279967 },                                   -- Fish Bowl: 8% attributes
+    { item = 279976 },                                   -- Enchanted Lute: armor and attributes
+    { item = 279960, roles = set(M, T) },                -- Lodestone: melee attack power
+    { item = 279944, roles = set(M, T) },                -- Sharpening Wheel: strength
+    { item = 279968 },                                   -- First Aid Kit: stamina
 }
 
 -- Buffs other classes give. Recognised by name like the class buffs, so the
@@ -169,9 +301,10 @@ R.WORLD_BUFFS = {
     { ids = { 24425 } },    -- Spirit of Zandalar
     { ids = { 16609 }, faction = "Horde" },   -- Warchief's Blessing
     { ids = { 15366 } },    -- Songflower Serenade
-    { ids = { 22817 }, roles = set(M, RA, T) },   -- Fengus' Ferocity
+    { ids = { 22817 } },    -- Fengus' Ferocity: attack power, and spell damage and healing here
     { ids = { 22818 } },    -- Mol'dar's Moxie
-    { ids = { 22820 }, roles = set(C, H) },       -- Slip'kik's Savvy
+    { ids = { 22820 } },    -- Slip'kik's Savvy: crit with spells and attacks here
+    { ids = { 23768 }, roles = set(M, RA, C) },   -- Sayge's Dark Fortune of Damage
 }
 
 -- ---------------------------------------------------------------- role --
@@ -181,12 +314,25 @@ local function charDB()
     return type(c) == "table" and c or nil
 end
 
--- The role picked in the "Possible buffs" window, per character; the class
--- guess until the player picks one.
+-- A spell only one talent tree gives: knowing it settles the guess for a class
+-- that can fill more than one role.
+local ROLE_SIGNS = {
+    PRIEST  = { { 15473, C } },                                   -- Shadowform
+    DRUID   = { { 24858, C }, { 18562, H }, { 17007, M } },       -- Moonkin Form, Swiftmend, Leader of the Pack
+    SHAMAN  = { { 17364, M }, { 16190, H }, { 16166, C } },       -- Stormstrike, Mana Tide, Lightning Mastery
+    PALADIN = { { 20925, T }, { 20066, M }, { 20473, H } },       -- Holy Shield, Repentance, Holy Shock
+    WARRIOR = { { 23922, T } },                                   -- Shield Slam
+}
+
+-- The role picked on the options page or in the "Possible buffs" window, per
+-- character; until the player picks one, what the talents say, else the class.
 function R.Role()
     local c = charDB()
     local v = c and c.reminderRole
     for _, r in ipairs(R.ROLES) do if r.value == v then return v end end
+    for _, sign in ipairs(ROLE_SIGNS[R.class] or {}) do
+        if #R.KnownList({ sign[1] }) > 0 then return sign[2] end
+    end
     return R.ROLE_DEFAULT[R.class] or "melee"
 end
 
@@ -194,6 +340,7 @@ function R.SetRole(v)
     local c = charDB()
     if c then c.reminderRole = v end
     R.Queue()
+    if R.RefreshCatalog then R.RefreshCatalog() end
 end
 
 -- ---------------------------------------------------------------- matching --
@@ -221,26 +368,63 @@ function R.SupplyFits(e, role, ctx)
     if e.class and not e.class[R.class] then return false end
     if e.noClass and e.noClass[R.class] then return false end
     if e.from and ctx.level < e.from then return false end
+    if e.without and #R.KnownList({ e.without }) > 0 then return false end
     if e.weapon and ctx.weapon and e.weapon ~= ctx.weapon then return false end
     return true
+end
+
+-- Around Mount Hyjal: the zone, Hyjal Summit and the Barrow Deeps.
+local HYJAL_MAPS, HYJAL_AREA = { [2981] = true, [3052] = true }, 616
+local function atHyjal()
+    if HYJAL_MAPS[select(8, GetInstanceInfo())] then return true end
+    local zone = C_Map.GetAreaInfo(HYJAL_AREA)
+    return zone ~= nil and zone == GetRealZoneText()
+end
+
+local function carried(id) return (C_Item.GetItemCount(id) or 0) > 0 end
+
+-- May this rank be used at this level, and does it do something here?
+local function usable(it, level)
+    return it[2] <= level and (not it.hyjal or atHyjal())
 end
 
 -- The best rank this level may use; nil when none.
 function R.BestRank(items, level)
     for _, it in ipairs(items) do
-        if it[2] <= level then return it[1] end
+        if usable(it, level) and (not it.bagOnly or carried(it[1])) then return it[1] end
     end
 end
 
+-- The best rank in the bags; nil when none.
+local function carriedRank(items, level)
+    for _, it in ipairs(items) do
+        if usable(it, level) and carried(it[1]) then return it[1] end
+    end
+end
+
+-- Is the instance we are in full of this kind? main: among its two most common
+-- kinds -- enough for a five minute potion, while "some of them" is not. The
+-- kind of a single creature is hidden from addons in there.
+function R.KindHere(kind, main)
+    local data = ns.CreatureData
+    local kinds = data and data.INSTANCES[select(8, GetInstanceInfo())]
+    for i, k in ipairs(kinds or {}) do
+        if k == kind then return not main or i <= 2 end
+    end
+    return false
+end
+
+R.KIND_NAMES = { undead = "Undead", demon = "Demons", beast = "Beasts", elemental = "Elementals" }
+
 -- ---------------------------------------------------------------- reminders --
 --
--- The reminder row's consumables: per flask, elixir and food chain of the
--- role, an icon when none of its ranks is on you AND you carry one the level
+-- The reminder row's consumables: per chain of the role (weapon items and
+-- potions aside), an icon when none of its ranks is on you AND you carry one the level
 -- allows -- a reminder about something not in the bags could not be acted
 -- on. A click uses the best rank you carry. Food counts as on you while
 -- "Well Fed" is up, whatever was eaten.
 
-local CONSUMABLE = { flask = "Flask", elixir = "Elixir", food = "Food" }
+local CONSUMABLE = { flask = "Flask", elixir = "Elixir", food = "Food", vs = "Other", other = "Other", scroll = "Scrolls" }
 
 -- The elixir kinds with a toggle of their own, in the order the options list
 -- them; db.elixirKinds[value] == false switches one off.
@@ -251,7 +435,25 @@ R.ELIXIR_KINDS = {
     { value = "healing", text = "Healing done" },
     { value = "attack",  text = "Attack power" },
     { value = "school",  text = "School damage" },
+    { value = "stats",   text = "Attributes and crit" },
+    { value = "defense", text = "Armor and health" },
 }
+
+-- The same for whole categories (cat); off = not until switched on.
+R.MORE_KINDS = {
+    { value = "vs",     text = "Against the creatures here",
+      tip = "In a dungeon or raid full of elementals, beasts, demons or undead: the potion, oil or stone from your bags that makes you stronger against them." },
+    { value = "other",  text = "Juju, Zanza and the like" },
+    { value = "scroll", text = "Scrolls", off = true },
+}
+local OFF = {}
+for _, k in ipairs(R.MORE_KINDS) do OFF[k.value] = k.off end
+
+function R.KindOn(key)
+    local v = (R.mod.db.elixirKinds or {})[key]
+    if type(v) == "nil" then return not OFF[key] end
+    return v
+end
 
 -- What food leaves on you. Most foods give "Well Fed"; the best ones give a
 -- buff of their own name (spell table, 2026-10-10): Nightfin Soup "Mana
@@ -300,11 +502,9 @@ local function fedLeftNow()
     return best
 end
 
--- The longest time left on any rank of the chain, nil when none is on you.
-local function chainLeft(c)
+local function itemsLeft(items)
     local best
-    if c.cat == "food" then return fedLeftNow() end
-    for _, it in ipairs(c.items) do
+    for _, it in ipairs(items) do
         local name = C_Item.GetItemSpell(it[1])
         if name then
             best = longer(best, auraLeft(name, true))
@@ -313,6 +513,46 @@ local function chainLeft(c)
         end
     end
     return best
+end
+
+-- Only one flask works at a time, so any of them settles the flask reminder:
+-- a click on another would throw the running one away.
+local FLASKS = { { 13513, 50 } }        -- Chromatic Resistance, in no role's chain
+for _, c in ipairs(R.SUPPLIES) do
+    if c.cat == "flask" then
+        for _, it in ipairs(c.items) do FLASKS[#FLASKS + 1] = it end
+    end
+end
+
+-- Seconds left on this one enchant of the main hand, math.huge when nobody
+-- knows for how long, nil when it is not on.
+function R.EnchantIDLeft(enchant)
+    local on, secs = ns.WeaponEnchant(Enum.WeaponSlot.MainHand, enchant)
+    if on then return secs or math.huge end
+end
+
+-- The items of those chains: item -> kind of creature.
+R.VS_WEAPON = {}
+for _, c in ipairs(R.SUPPLIES) do
+    if c.onWeapon then
+        for _, it in ipairs(c.items) do R.VS_WEAPON[it[1]] = c.vs end
+    end
+end
+
+-- Still cooling down (longer than the global cooldown)? The Blasted Lands
+-- items share an hour, potions two minutes: a click would do nothing.
+local function cooling(id)
+    local start, duration = C_Item.GetItemCooldown(id)
+    start, duration = ns.Num(start, 0), ns.Num(duration, 0)
+    return start > 0 and duration > 2 and start + duration > GetTime()
+end
+
+-- The longest time left on any rank of the chain, nil when none is on you.
+local function chainLeft(c)
+    if c.cat == "food" then return fedLeftNow() end
+    if c.cat == "flask" then return itemsLeft(FLASKS) end
+    if c.onWeapon then return R.EnchantIDLeft(c.enchant) end
+    return itemsLeft(c.items)
 end
 
 -- THE PLAYER'S OWN FOOD
@@ -370,7 +610,8 @@ end
 --
 -- In this order: the player's right-click choice, then the food last eaten
 -- (while carried), then the best for the role, then the best known buff food
--- of any chain the level allows. "Last eaten" is learned, not guessed: a
+-- that does anything for the role: casters and healers share theirs, so do
+-- the ones who hit things, and stamina is for everyone. "Last eaten" is learned, not guessed: a
 -- food or drink went down in the bags and a food buff came up within
 -- FED_MATCH seconds. Eating and drinking at once drop two different items;
 -- then only a known buff food is learned, otherwise nothing.
@@ -408,29 +649,35 @@ function R.WatchFood()
     local before = fedLeft
     fedLeft = left
     -- only what went down in the last FED_MATCH seconds, each item once
-    local now, n, only, known = GetTime(), 0, nil, nil
+    local now, n, only, known, buffs = GetTime(), 0, nil, nil, 0
     for id, t in pairs(dropped) do
         if now - t > FED_MATCH then
             dropped[id] = nil
         else
             n, only = n + 1, id
-            if BUFF_FOOD[id] then known = id end
+            if BUFF_FOOD[id] then known, buffs = id, buffs + 1 end
         end
     end
     if not left or n == 0 then return end
     if before and (left == math.huge or before == math.huge or left <= before + 60) then return end
-    local pick = (n == 1) and only or known
+    -- two buff foods at once: nobody knows which one it was
+    local pick = (n == 1) and only or (buffs == 1 and known) or nil
     wipe(dropped)
     local c = _G.VuloForeverUICharDB
     if pick and type(c) == "table" then c.reminderLastFood = pick end
 end
 
--- The best known buff food in the bags this level may eat.
-local function bestBagFood(level)
+local SPELL_FOOD = { FOOD.caster, FOOD.healer, FOOD.tank }
+local BLOW_FOOD = { FOOD.strength, FOOD.agility, FOOD.tank }
+
+-- The best buff food in the bags this level may eat and this role gains by.
+local function bestBagFood(level, role)
     local best, bestLevel
-    for id, need in pairs(BUFF_FOOD) do
-        if need <= level and (not bestLevel or need > bestLevel) and (C_Item.GetItemCount(id) or 0) > 0 then
-            best, bestLevel = id, need
+    for _, list in ipairs((role == C or role == H) and SPELL_FOOD or BLOW_FOOD) do
+        for _, it in ipairs(list) do
+            if it[2] <= level and (not bestLevel or it[2] > bestLevel) and carried(it[1]) then
+                best, bestLevel = it[1], it[2]
+            end
         end
     end
     return best
@@ -439,17 +686,12 @@ end
 -- The best carried rank of the first food chain that fits the role.
 local function roleFood(ctx, role)
     for _, c in ipairs(R.SUPPLIES) do
-        if c.cat == "food" and R.SupplyFits(c, role, ctx) then
-            for _, it in ipairs(c.items) do
-                if it[2] <= ctx.level and (C_Item.GetItemCount(it[1]) or 0) > 0 then return it[1] end
-            end
-            return nil
-        end
+        if c.cat == "food" and R.SupplyFits(c, role, ctx) then return carriedRank(c.items, ctx.level) end
     end
 end
 
 function R.FoodToEat(ctx, role)
-    return R.FoodChoice() or R.FoodLast() or roleFood(ctx, role) or bestBagFood(ctx.level)
+    return R.FoodChoice() or R.FoodLast() or roleFood(ctx, role) or bestBagFood(ctx.level, role)
 end
 
 -- all = the preview's question (every chain, due or not); aurasOk = the
@@ -460,14 +702,11 @@ function R.ConsumableReminders(all, aurasOk, warn)
     -- food can have a warn time of its own ("show below"); 0 = the general one
     local foodWarn = (R.mod.db.foodMinutes or 0) * 60
     local ownFood
-    local kinds = R.mod.db.elixirKinds or {}
     for _, c in ipairs(R.SUPPLIES) do
-        if CONSUMABLE[c.cat] and R.SupplyFits(c, role, ctx) and not (c.elixir and kinds[c.elixir] == false) then
+        if CONSUMABLE[c.cat] and not c.quiet and R.SupplyFits(c, role, ctx) and R.KindOn(c.elixir or c.cat)
+            and (not c.vs or R.KindHere(c.vs, true)) and (not c.onWeapon or R.IsWeapon(16)) then
             local limit = (c.cat == "food" and foodWarn > 0) and foodWarn or warn
-            local pick
-            for _, it in ipairs(c.items) do
-                if it[2] <= ctx.level and (C_Item.GetItemCount(it[1]) or 0) > 0 then pick = it[1]; break end
-            end
+            local pick = carriedRank(c.items, ctx.level)
             -- choice, last eaten, role, any buff food (one icon only)
             if c.cat == "food" and not ownFood then
                 ownFood = true
@@ -476,21 +715,23 @@ function R.ConsumableReminders(all, aurasOk, warn)
             local left = aurasOk and chainLeft(c) or nil
             -- on you but none left in the bags: still shown (with a 0) to
             -- the row that keeps active ones, so the empty stock is seen
-            local shown = pick or ((all or left) and R.BestRank(c.items, ctx.level))
+            -- only what the row was about before; juju and scrolls are not missed
+            local stocked = c.cat ~= "other" and c.cat ~= "scroll" and c.cat ~= "vs"
+            local shown = pick or ((left or (all and stocked)) and R.BestRank(c.items, ctx.level))
             if shown then
                 out[#out + 1] = {
                     key    = "cons:" .. c.items[1][1],
                     icon   = C_Item.GetItemIconByID(shown),
                     itemID = shown,
                     count  = C_Item.GetItemCount(shown) or 0,
-                    short  = L[CONSUMABLE[c.cat]],
+                    short  = L[c.vs and R.KIND_NAMES[c.vs] or CONSUMABLE[c.cat]],
                     line   = left and L["Runs out soon"] or L["Not active"],
                     hint   = pick and L["Left click: use"] or nil,
-                    macro  = pick and ("/use item:" .. pick) or nil,
+                    macro  = pick and ("/use item:" .. pick .. (c.onWeapon and "\n/use 16" or "")) or nil,
                     soon   = left ~= nil,
                     left   = left,
                     active = left ~= nil,
-                    due    = aurasOk and pick ~= nil and (not left or left < limit),
+                    due    = aurasOk and pick ~= nil and (not left or left < limit) and not cooling(pick),
                     food   = c.cat == "food" or nil,     -- a right click picks another one
                 }
             end

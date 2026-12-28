@@ -127,6 +127,7 @@ jemand ohne den Code prüfen kann.
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
 | F-152 | Zauberleisten der Gruppe: neben jedem Gruppenrahmen des Spiels, was dieses Mitglied gerade zaubert; nur in der Gruppe | Einheitenrahmen | gebaut | – |
 | F-151 | Cooldown Manager: alle Tränke im Menü „Tränke & Gesundheitsstein“, nach Art sortiert, auch ohne sie dabeizuhaben | Cooldown Manager | gebaut | – |
+| F-154 | Erinnerungen: alle stärkenden Verbrauchsgüter aus den Spieldaten je Rolle, Tränke/Öle gegen Elementare, Wildtiere, Dämonen und Untote, Lagerfeuer, Rolle nach Talenten | Erinnerungen | gebaut | – |
 | F-153 | Minimap: Kreaturenart des Ziels neben den Biomen, auf Wunsch „Biom“ davor | Minimap | bestätigt | – |
 | F-150 | Minimap: Biome wahlweise mit kurzen Namen, mit runden Symbolen und Namen oder nur als Symbole | Minimap | bestätigt | – |
 | F-149 | Auren: dunkler Rand mit weichem Schatten um die Symbole | Auren | gebaut | – |
@@ -870,10 +871,10 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Wenn** der Schalter aus ist, **dann** verschwindet das Etikett sofort von offenen Fenstern.
 
 ### F-102 Elixier-Erinnerung nach Art
-- **Dann** stehen unter Erinnerungen → Verbrauchsgüter → „Elixiere“ sechs Schalter (Standard an): Zaubermacht, Manaregeneration, Gesundheitsregeneration, Heilung, Angriffskraft, Schulschaden.
+- **Dann** stehen unter Erinnerungen → Verbrauchsgüter → „Elixiere“ Schalter je Art (Standard an): Zaubermacht, Manaregeneration, Gesundheitsregeneration, Heilung, Angriffskraft, Schulschaden (und seit F-154 zwei weitere).
 - Angenommen deine Rolle ist Heiler und du hast ein Elixier, das die Heilung erhöht („Cleric's Elixir“ in allen Rängen), in den Taschen, aber nicht aktiv, **dann** zeigt die Erinnerungsleiste sein Symbol; ein Linksklick trinkt es. Dasselbe gilt für Manaregeneration (Mageblood-Elixiere, Zauber und Heiler).
-- Angenommen deine Rolle ist Nahkampf, Fernkampf oder Tank und du hast „Winterfall Firewater“ oder „Distilled Firewater“ dabei, **dann** erinnert das Symbol „Angriffskraft“ daran.
-- Angenommen du bist Zauberschaden-Magier, **dann** erinnern Elixiere der Feuer- und Frostmacht; Hexenmeister Feuer und Schatten, Priester Schatten und Heilig, Paladin Heilig, Druide und Schamane Natur.
+- Angenommen deine Rolle ist Nahkampf oder Tank (nicht Fernkampf: es hebt nur die Nahkampf-Angriffskraft) und du hast „Winterfall Firewater“ oder „Distilled Firewater“ dabei, **dann** erinnert das Symbol „Angriffskraft“ daran.
+- Angenommen du bist Zauberschaden-Magier, **dann** erinnern Elixiere der Feuer- und Frostmacht; Hexenmeister Feuer und Schatten, Priester Schatten und (ohne Schattengestalt) Heilig, Paladin Heilig, Druide und Schamane Natur.
 - Angenommen deine Rolle ist Tank, **dann** erinnern die Trollblut-Elixiere und „Elixir of Wicked Regeneration“ an Gesundheitsregeneration.
 - **Wenn** du einen Schalter ausmachst, **dann** verschwindet das Symbol dieser Art sofort aus Leiste und Vorschau; „Mögliche Buffs“ listet die Elixiere weiter.
 
@@ -935,6 +936,18 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Bekannte Grenze: IDs aus den Spieldaten (Build 1.60.1.71619). Seelengebundene
   Kopien mit gleichem Namen fehlen in den Gruppen und stehen nur unter „In
   deinen Taschen“, wenn du sie trägst.
+
+### F-154 Stärkende Verbrauchsgüter je Rolle und Gegnerart
+- Angenommen du bist Priester, kannst Schattengestalt und hast noch nie eine Rolle gewählt, **dann** steht unter Erinnerungen → Verbrauchsgüter → „Rolle“ von selbst „Zauberschaden“. **Wenn** du dort oder in „Mögliche Buffs“ eine andere wählst, **dann** wechseln Leiste, Vorschau und Fenster sofort mit, und deine Wahl bleibt.
+- **Dann** empfiehlt „Mögliche Buffs“ einem Schattenpriester der Stufe 60 unter anderem: Elixier der Eule, des Wals, der Schattenmacht, Großes Arkanelixier, Großes Magierblutelixier, Gebackenen Lachs (28 Zauberschaden) und den Major Spellblasting Potion; das Elixier der Heiligmacht nicht.
+- **Dann** steht dort ein Abschnitt „Gegen bestimmte Kreaturen“: für Zauberschaden der Potion of Elemental Purging und das Gesegnete Zauberöl, für Nahkampf, Fernkampf und Tank die Tränke gegen Wildtiere und Dämonen. In einer Instanz mit dieser Art ist die Zeile gold und sagt „hier vertreten“.
+- Angenommen du hast den Potion of Elemental Purging in den Taschen und bist im Geschmolzenen Kern, **dann** erinnert die Leiste mit dem Text „Elementare“ daran; in Stratholme nicht, dort stattdessen „Untote“ für das Gesegnete Zauberöl, und ein Klick streicht es auf die Waffenhand. Erinnert wird nur an die zwei häufigsten Arten einer Instanz.
+- Angenommen du hast R.O.I.D.S. und Ground Scorpok Assay dabei und benutzt eins, **dann** erinnert die Leiste nicht an das andere, solange die gemeinsame Abklingzeit läuft.
+- Angenommen irgendein Fläschchen wirkt schon, **dann** erinnert die Leiste an kein anderes (nur eins wirkt zugleich).
+- **Dann** stehen unter „Weitere Verbrauchsgüter“ drei Schalter: „Gegen die Kreaturen hier“ und „Juju, Zanza und Ähnliches“ (an), „Rollen“ (aus); unter „Elixiere“ kommen „Attribute und kritische Treffer“ und „Rüstung und Gesundheit“ dazu (an).
+- **Dann** zeigt das Fenster „Am Lagerfeuer“ den Lagerfeuer-Buff und, was Berufe daneben aufstellen können (Campingstuhl 2% kritisch, Räucherkerze Intelligenz …).
+- Angenommen du kannst Schattengestalt und bist nicht darin, **dann** erinnert die Leiste daran (abschaltbar unter Buffs); Schattenwache gibt es dort auch, Standard aus.
+- Bekannte Grenzen: Verbrauchsgüter, die nur in einem Biom wirken, gibt es in den Spieldaten nicht, nur Ausrüstung (Biomleiste). In der offenen Welt erinnert nichts an Tränke gegen eine Kreaturenart. Ob sich zwei Elixiere gegenseitig verdrängen, steht nicht in den Tabellen.
 
 ### F-153 Art des Ziels neben den Biomen
 - **Wenn** du unter `/vfui → Minimap → Biom` „Art des Ziels anzeigen“

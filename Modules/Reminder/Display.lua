@@ -14,7 +14,7 @@ local R = ns.Reminder
 
 local holder, mover
 local buttons = {}
-local MAX_SHOWN = 12        -- room for the active ones too
+local MAX_SHOWN = 20        -- room for the active ones too; see R.Show
 
 function R.IsBuilt() return holder ~= nil end
 
@@ -271,6 +271,11 @@ end
 function R.Show(items)
     local db = R.mod.db
     local size, gap = db.size, db.spacing
+    -- more than there is room for: the ones already on you go first
+    for i = #items, 1, -1 do
+        if #items <= MAX_SHOWN then break end
+        if not items[i].due then table.remove(items, i) end
+    end
     local n = math.min(#items, MAX_SHOWN)
     local width = n * size + math.max(n - 1, 0) * gap
     for i = 1, math.max(n, #buttons) do

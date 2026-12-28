@@ -112,6 +112,12 @@ function mod:GetOptions()
     end
 
     o[#o + 1] = { type = "header", text = L["Consumables"] }
+    local roles = {}
+    for _, r in ipairs(R.ROLES) do roles[#roles + 1] = { value = r.value, text = L[r.text] } end
+    o[#o + 1] = { type = "dropdown", label = L["Role"], width = 220, values = roles,
+        tooltip = L["Decides which flasks, elixirs, food and potions count for you. Until you pick one it follows your talents, Shadowform for example means spell damage. The same choice is in Possible buffs."],
+        get = function() return R.Role() end,
+        set = function(_, v) R.SetRole(v) end }
     o[#o + 1] = flag("consumables", L["Remind about flasks, elixirs and food"],
         L["Shows an icon when a flask, elixir or Well Fed food that suits your role is in your bags but not on you. A click uses it. The role is the one picked in Possible buffs."])
     o[#o + 1] = flag("consumablesInstances", L["Only in dungeons and raids"])
@@ -134,9 +140,17 @@ function mod:GetOptions()
             end
         end
         o[#o + 1] = toggle(L[k.text],
-            function() return db.elixirKinds[k.value] ~= false end,
+            function() return R.KindOn(k.value) end,
             function(v) db.elixirKinds[k.value] = v end,
             L["For: %s"]:format(table.concat(names, ", ")))
+    end
+
+    o[#o + 1] = { type = "header", text = L["More consumables"] }
+    for _, k in ipairs(R.MORE_KINDS) do
+        o[#o + 1] = toggle(L[k.text],
+            function() return R.KindOn(k.value) end,
+            function(v) db.elixirKinds[k.value] = v end,
+            k.tip and L[k.tip] or nil)
     end
 
     o[#o + 1] = { type = "header", text = L["Tracked spells"] }

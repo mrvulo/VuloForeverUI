@@ -15,6 +15,7 @@ ns.Reminder = R
 -- on:    default state; false for the situational ones.
 -- group: the group version a click casts when two or more need it; the
 --        entry then checks your group too (party, or your raid subgroup).
+-- form:  casting it again would leave it, so the window offers no click then.
 -- tip:   the option's tooltip (a locale key).
 R.BUFFS = {
     MAGE = {
@@ -25,6 +26,8 @@ R.BUFFS = {
     PRIEST = {
         { key = "fortitude",  short = "Fortitude", ids = { 1243, 21562 }, cast = { 1243 } },
         { key = "innerfire",  short = "Inner Fire", ids = { 588 }, cast = { 588 } },
+        { key = "shadowform", short = "Shadowform", ids = { 15473 }, cast = { 15473 }, form = true },
+        { key = "shadowguard", short = "Shadowguard", ids = { 18137 }, cast = { 18137 }, on = false },
         { key = "spirit",     short = "Spirit", ids = { 14752, 27681 }, cast = { 14752 } },
         { key = "shadowprot", short = "Shadow", ids = { 976, 27683 }, cast = { 976 }, on = false,
           group = { 27683 },

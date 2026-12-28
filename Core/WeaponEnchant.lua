@@ -55,8 +55,9 @@ local function secondsLeft(slot, e)
 end
 
 -- slot: an Enum.WeaponSlot value. Returns whether a temporary enchant is on,
--- the seconds left (nil when nobody knows) and its charges.
-function ns.WeaponEnchant(slot)
+-- the seconds left (nil when nobody knows) and its charges. want: only the
+-- enchant with this ID counts, whatever else is on the weapon.
+function ns.WeaponEnchant(slot, want)
     if slot == nil then return false end
     local ok, list = pcall(C_Item.GetWeaponEnchantInfo, slot)
     if not ok or type(list) ~= "table" then return false end
@@ -64,7 +65,8 @@ function ns.WeaponEnchant(slot)
     local on, charges = false, 0
     for _, e in pairs(list) do
         if ns.CanRead(e.hasEnchant) and e.hasEnchant
-            and ns.CanRead(e.enchantType) and e.enchantType ~= Enum.ItemEnchantType.Permanent then
+            and ns.CanRead(e.enchantType) and e.enchantType ~= Enum.ItemEnchantType.Permanent
+            and (not want or ns.Num(e.enchantID, nil) == want) then
             local secs = secondsLeft(slot, e)
             if secs then return true, secs, ns.Num(e.charges, 0) end
             if not on then on, charges = true, ns.Num(e.charges, 0) end
