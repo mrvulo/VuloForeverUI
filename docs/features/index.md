@@ -127,7 +127,7 @@ jemand ohne den Code prüfen kann.
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
 | F-152 | Zauberleisten der Gruppe: neben jedem Gruppenrahmen des Spiels, was dieses Mitglied gerade zaubert; nur in der Gruppe | Einheitenrahmen | gebaut | – |
 | F-151 | Cooldown Manager: alle Tränke im Menü „Tränke & Gesundheitsstein“, nach Art sortiert, auch ohne sie dabeizuhaben | Cooldown Manager | gebaut | – |
-| F-153 | Minimap: Kreaturenart des Ziels neben den Biomen, auf Wunsch „Biom“ davor | Minimap | gebaut | – |
+| F-153 | Minimap: Kreaturenart des Ziels neben den Biomen, auf Wunsch „Biom“ davor | Minimap | bestätigt | – |
 | F-150 | Minimap: Biome wahlweise mit kurzen Namen, mit runden Symbolen und Namen oder nur als Symbole | Minimap | bestätigt | – |
 | F-149 | Auren: dunkler Rand mit weichem Schatten um die Symbole | Auren | gebaut | – |
 | F-148 | Auren: Aussehen wie die Reihe des Spiels auf Knopfdruck; Zeit unter dem Symbol, Zeitfarbe und Zeitformat | Auren | gebaut | – |
