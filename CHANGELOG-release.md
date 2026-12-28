@@ -1,20 +1,15 @@
-## 0.40.0
+## 0.41.0
 
 **New**
 
-- **Nameplates** — druids see the Rip icon and rogues the Eviscerate icon above
-  their target's nameplate as soon as they have 3 combo points and enough
-  energy, in the same look as the Overpower icon. While your Rip is still on the
-  target the icon stays away until the last 2 seconds. How many points it takes,
-  shape, size and position are set with the gear at "Rip Ready" or "Eviscerate
-  Ready" under General → Extras. On by default.
-- **Quality of Life** — "Ore and herb tracking always on": Find Herbs or Find
-  Minerals is switched on again by itself after logging in, a reload, dying or
-  whenever it goes off, at the latest with your next key press and never in
-  combat. Switched off in the tracking menu, it stays off until the next login
-  or reload. On by default, under Professions.
+- **Reminders** — elixirs for your role that are not on you now show even when
+  you carry none: grey, with a 0, at the end of the row and with nothing to
+  click. The switch "Also show elixirs that are not in your bags" is under
+  Consumables, Elixirs. On by default.
 
-**Fixed**
+**Changed**
 
-- **Quality of Life** — tracking that should have come back after logging in
-  stayed off.
+- **Reminders** — every elixir counts for itself. With the Elixir of the
+  Mongoose on you, the row still reminds you of the others for your role, and
+  "Possible buffs" lists each one in a line of its own. Only the ranks of the
+  same elixir still count as one.
