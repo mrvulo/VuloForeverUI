@@ -595,7 +595,19 @@ local function generalPage()
         toggle("showEnemyPets", L["Show Enemy Pet Nameplates"], { after = function() NP.ApplyCVars() end }),
         toggle("hideEnemyPlatesOOC", L["Hide Enemy Nameplates out of Combat"], { after = function() NP.ApplyShowEnemies() end }),
     }
-    if NP.Extras.IsWarrior() then
+    local alert = NP.Extras.AlertKind()
+    if alert and alert.key == "finisher" then
+        extras[#extras + 1] = toggle("finisherEnabled", NP.Extras.AlertLabel(),
+            { tooltip = L["Shows the icon of your finisher above your target's nameplate as soon as you have the combo points and the energy for it."], inline = {
+                gear(NP.Extras.AlertLabel(), {
+                    slider("finisherPoints", L["Combo points needed"], 1, 5),
+                    toggle("finisherRound", L["Rounded"]),
+                    slider("finisherSize", L["Size"], 16, 64),
+                    slider("finisherX", L["X Offset"], -150, 150),
+                    slider("finisherY", L["Y Offset"], -100, 100),
+                }),
+            } })
+    elseif alert then
         extras[#extras + 1] = toggle("overpowerEnabled", L["Overpower Ready"],
             { tooltip = L["Shows the Overpower icon above your target's nameplate as soon as you can use it: the target has dodged, you are in the right stance and have enough rage."], inline = {
                 gear(L["Overpower Ready"], {

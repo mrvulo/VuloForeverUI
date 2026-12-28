@@ -782,6 +782,13 @@ scaled together as one mover (`classes_priest`).
   Cost: the icon is built for a plate only when it first needs one (the
   target's, a warrior's), hidden while the answer is no (its pulse stops), and
   UNIT_COMBAT is listened to on a frame of its own, only while the icon is on.
+- **Finisher ready** (F-156, the player's wish 2026-12-28): the same icon, same
+  look and place, for druids (Rip) and rogues (Eviscerate), on by default. Shown
+  with at least `finisherPoints` (3) combo points AND enough energy:
+  `IsSpellUsable` answers for form and energy (outer frame), the points are the
+  inner frame's alpha -- compared when readable, otherwise a step curve in
+  `UnitPowerPercent`. Which spell belongs to which class is the `ALERTS` table in
+  Extras.lua. A Rip still running on the target does not hold the icon back.
 
 ## Skins (`Modules/Skins/`)
 

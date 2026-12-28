@@ -178,6 +178,9 @@ local M = ns:RegisterModule("nameplates", {
         -- warriors: the icon above the target's plate while Overpower can be pressed
         overpowerEnabled = true, overpowerAnyStance = true, overpowerRound = true,
         overpowerSize = 32, overpowerX = 0, overpowerY = 0,
+        -- druids and rogues: the same for Rip / Eviscerate from this many points on
+        finisherEnabled = true, finisherPoints = 3, finisherRound = true,
+        finisherSize = 32, finisherX = 0, finisherY = 0,
 
         -- friendly plates
         showFriendlyPlayers = true, friendlyNameOnly = true, showFriendlyNPCs = false,

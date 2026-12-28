@@ -409,7 +409,7 @@ function Preview.Refresh(force)
     -- region of a plate is exactly what this module does not do.
     local alertTop = NP.Extras.PreviewAlert(plate, db)
     header:Spot("overpower", plate.alert, { mod = "nameplates", tab = "general",
-        label = L["Overpower Ready"], section = L["Extras"] }, 0, 1)
+        label = NP.Extras.AlertLabel(), section = L["Extras"] }, 0, 1)
     local up, down, side = extents(db, alertTop)
     local wide  = db.healthBarWidth + 2 * side
     local high  = up + db.healthBarHeight + down

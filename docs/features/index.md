@@ -133,6 +133,7 @@ jemand ohne den Code prüfen kann.
 | F-150 | Minimap: Biome wahlweise mit kurzen Namen, mit runden Symbolen und Namen oder nur als Symbole | Minimap | bestätigt | – |
 | F-149 | Auren: dunkler Rand mit weichem Schatten um die Symbole | Auren | gebaut | – |
 | F-148 | Auren: Aussehen wie die Reihe des Spiels auf Knopfdruck; Zeit unter dem Symbol, Zeitfarbe und Zeitformat | Auren | gebaut | – |
+| F-156 | Namensplaketten: Symbol von Zerfetzen (Druide) oder Ausweiden (Schurke) über der Plakette des Ziels ab 3 Kombopunkten und mit genug Energie | Namensplaketten | gebaut | – |
 | F-147 | Namensplaketten: Symbol von Überwältigen über der Plakette des Ziels, sobald es einsetzbar ist | Namensplaketten | gebaut | – |
 | F-146 | Eintrag in den Optionen des Spiels unter AddOns, mit Knopf zu den Einstellungen | Oberfläche | gebaut | – |
 | F-145 | Namensplaketten zusätzlich als eigenes Addon VuloPlates; neben VuloForeverUI hält es still | Namensplaketten | gebaut | – |
@@ -1000,6 +1001,14 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Angenommen** die Zeit steht „Unter dem Symbol“ und die Buffs füllen zwei Reihen, **dann** verdeckt keine Zeit die Symbole der nächsten Reihe, auch wenn die Reihen nach oben wachsen, und der Kasten im Edit Mode umschließt die Zeiten.
 - **Dann** laufen die Zeiten auch im Kampf weiter, und das SpellID-Schild trifft weiter das richtige Symbol, auch in der zweiten Reihe.
 - „Position der Zeit“, „Zeitformat“ und „Farbe der Zeit“ lassen sich einzeln einstellen.
+
+### F-156 Zerfetzen / Ausweiden bereit
+- **Angenommen** du spielst einen Druiden in Katzengestalt, kennst Zerfetzen und hast einen Gegner im Ziel, **wenn** du 3 oder mehr Kombopunkte und genug Energie hast, **dann** erscheint über seiner Plakette das Symbol von Zerfetzen, in Form, Rand und pulsierendem goldenem Schein wie bei Überwältigen (F-147).
+- **Wenn** du nur 2 Kombopunkte hast oder die Energie nicht reicht, **dann** bleibt es aus; **wenn** die Energie nachgeladen ist, **dann** erscheint es von selbst.
+- **Wenn** du Zerfetzen oder einen anderen Finisher benutzt oder die Katzengestalt verlässt, **dann** verschwindet es. All das gilt im Kampf genauso.
+- **Angenommen** du spielst einen Schurken, **dann** gilt dasselbe mit dem Symbol von Ausweiden.
+- **Dann** erscheint es nur beim Ziel und verdeckt weder Name noch Symbole darüber.
+- **Wenn** du im Zahnrad „Nötige Kombopunkte“, „Abgerundet“, Größe oder Versatz änderst, **dann** gilt es sofort, Form und Platz auch in der Vorschau. Andere Klassen sehen den Schalter nicht.
 
 ### F-147 Überwältigen bereit
 - **Angenommen** du spielst einen Krieger in Kampfhaltung mit genug Wut und hast einen Gegner im Ziel, **wenn** er einem deiner Angriffe ausweicht, **dann** erscheint über seiner Plakette das Symbol von Überwältigen mit abgerundeten Ecken und pulsierendem goldenem Schein.

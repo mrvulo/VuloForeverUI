@@ -2,8 +2,9 @@
 --
 -- The four things a plate shows that are neither health, cast nor aura:
 -- a marker on a quest mob, a glow when the target is low enough to finish,
--- the combo points on the plate of whatever you are hitting, and a warrior's
--- Overpower above it while the target's dodge allows it.
+-- the combo points on the plate of whatever you are hitting, and above it the
+-- one spell to press now: a warrior's Overpower while the target's dodge allows
+-- it, a druid's Rip or a rogue's Eviscerate with the points and energy for it.
 --
 -- Three of them look like they need a comparison and do not:
 --
@@ -15,6 +16,7 @@
 --     power. The third pip fills when the value passes 3. Geometry again.
 --   * "Overpower can be pressed" is two answers of the client, each folded into
 --     the alpha of a frame of its own; one sits in the other, so they multiply.
+--     A finisher's two are "usable" (form, energy) and "enough combo points".
 --
 -- The quest scan is the exception: tooltip lines really are read, so every
 -- field is checked for readability first. Its answer is cached per unit; one
@@ -352,15 +354,36 @@ end
 -- Asked ten times a second, only while the icon's plate is the target's: the
 -- end of a cooldown has no event of its own.
 -- ---------------------------------------------------------------------------
-local OVERPOWER = { 11585, 11584, 7887, 7384 }      -- every rank, highest first
-local OVERPOWER_ICON = 7384
+-- Which spell the icon stands for, by class. `key` is the prefix of its
+-- settings; the ranks are listed highest first.
+local OVERPOWER = { key = "overpower", icon = 7384, ranks = { 11585, 11584, 7887, 7384 } }
+local ALERTS = {
+    WARRIOR = OVERPOWER,
+    DRUID = { key = "finisher", icon = 1079,        -- Rip
+        ranks = { 9896, 9894, 9752, 9493, 9492, 1079 } },
+    ROGUE = { key = "finisher", icon = 2098,        -- Eviscerate
+        ranks = { 31016, 11300, 11299, 8624, 8623, 6762, 6761, 6760, 2098 } },
+}
 
-local overpower                     -- the rank this character has, or nil
+local overpower, finisher           -- the rank this character has, or nil; never both
 local alertPlate, alertTicker       -- the one plate that carries the icon now
 local ensureAlert                   -- below, with the other building
 
-function Extras.IsWarrior()
-    return UnitClassBase("player") == "WARRIOR"
+-- This class's entry above, or nil: then there is no icon and no setting.
+function Extras.AlertKind()
+    return ALERTS[UnitClassBase("player")]
+end
+
+-- Its name in the settings.
+function Extras.AlertLabel()
+    local L, kind = ns.L, Extras.AlertKind()
+    if kind == ALERTS.DRUID then return L["Rip Ready"] end
+    if kind == ALERTS.ROGUE then return L["Eviscerate Ready"] end
+    return L["Overpower Ready"]
+end
+
+local function alertOn(db)
+    return (overpower and db.overpowerEnabled) or (finisher and db.finisherEnabled) or false
 end
 
 -- The other two stances. There the client answers "not usable" whatever the
@@ -408,13 +431,54 @@ local function styleAlert(plate, cue)
     plate.alertHalo:SetShown(not cue)
 end
 
+-- "At least that many combo points" as an alpha. A count that can be read is
+-- compared; a secret one goes through a curve that is 0 below the mark and 1
+-- from it on, so the client compares. Nil: neither way is open.
+local pointsCurve, pointsCurveAt
+
+local function pointsAlpha(need)
+    local v = UnitPower("player", Enum.PowerType.ComboPoints)
+    if ns.CanRead(v) then
+        return type(v) == "number" and v >= need and 1 or 0
+    end
+    local max = comboMax()
+    if max < need or not (UnitPowerPercent and C_CurveUtil and C_CurveUtil.CreateCurve) then return nil end
+    local mark = (need - 0.5) / max         -- between two counts: no rounding decides
+    if pointsCurveAt ~= mark then
+        local new = C_CurveUtil.CreateCurve()
+        new:AddPoint(0, 0)
+        new:AddPoint(mark, 0)
+        new:AddPoint(mark + 0.0001, 1)
+        new:AddPoint(1, 1)
+        pointsCurve, pointsCurveAt = new, mark
+    end
+    return UnitPowerPercent("player", Enum.PowerType.ComboPoints, false, pointsCurve)
+end
+
+-- A finisher: usable (the form and the energy for it) and enough points. It has
+-- no cooldown of its own, so the inner frame is free for the points.
+local function paintFinisher(plate)
+    local dead = UnitIsDeadOrGhost(plate.unit)
+    dead = ns.CanRead(dead) and dead == true
+    local usable = not dead and C_Spell.IsSpellUsable(finisher)
+    if not ns.Exists(usable) then usable = false end
+    if not ns.IsSecret(usable) and not usable then plate.alert:Hide(); return end
+    local enough = pointsAlpha(NP.db().finisherPoints)
+    if not ns.Exists(enough) or (ns.CanRead(enough) and enough == 0) then plate.alert:Hide(); return end
+    styleAlert(plate, false)
+    ns.AlphaFromBool(plate.alert, usable, 1, 0)
+    plate.alertGate:SetAlpha(enough)
+    plate.alert:Show()
+end
+
 local function paintAlert()
     local plate = alertPlate
-    if not (plate and plate.unit and overpower) then
+    if not (plate and plate.unit and (overpower or finisher)) then
         ns:CancelTicker(alertTicker)
         alertTicker = nil
         return
     end
+    if finisher then paintFinisher(plate); return end
     local form = GetShapeshiftFormID()
     -- a stance that cannot be read counts as the right one: no cue
     local now = not ns.CanRead(form) or type(form) ~= "number" or form == BATTLE_STANCE
@@ -454,7 +518,9 @@ end
 
 -- The player's combo points changed: one more opens the window (or starts it
 -- over), none left closes it.
+-- For a finisher the count itself is the question: painted at once.
 function Extras.OnComboPoint()
+    if finisher and alertPlate then paintAlert() end
     if not overpower then return end
     local v = UnitPower("player", Enum.PowerType.ComboPoints)
     if not ns.CanRead(v) or type(v) ~= "number" then
@@ -553,7 +619,7 @@ function Extras.HideAlert(plate)
 end
 
 function Extras.UpdateAlert(plate)
-    if not (overpower and NP.db().overpowerEnabled and plate.unit and plate.isTarget)
+    if not (alertOn(NP.db()) and plate.unit and plate.isTarget)
         or plate.friendly then
         Extras.HideAlert(plate)
         return
@@ -566,17 +632,19 @@ end
 
 -- A new rank trained, a talent build swapped: which one is in the book.
 function Extras.ResolveAlert()
-    overpower = nil
-    if Extras.IsWarrior() then
-        for _, id in ipairs(OVERPOWER) do
-            if NP.Kick.Known(id) then overpower = id; break end
+    overpower, finisher = nil, nil
+    local kind = Extras.AlertKind()
+    for _, id in ipairs(kind and kind.ranks or {}) do
+        if NP.Kick.Known(id) then
+            if kind == OVERPOWER then overpower = id else finisher = id end
+            break
         end
     end
     Extras.WatchAlert()
     for _, plate in pairs(NP.plates) do Extras.UpdateAlert(plate) end
 end
 
--- The two events only the icon needs. UNIT_COMBAT comes for everybody around
+-- The two events only Overpower needs. UNIT_COMBAT comes for everybody around
 -- and often: a frame of its own takes it on the shortest way, and only while
 -- there is an icon to show at all.
 local watcher = CreateFrame("Frame")
@@ -615,16 +683,17 @@ function Extras.AlertBase(db)
     return reach
 end
 
--- The settings preview has no target to dodge: a warrior sees the icon as it
+-- The settings preview has no target to dodge or finish: the icon is shown as it
 -- will stand. Returns how far it reaches above the bar, or nil without one.
 function Extras.PreviewAlert(plate, db)
-    if not (db.overpowerEnabled and Extras.IsWarrior()) then
+    local kind = Extras.AlertKind()
+    if not (kind and db[kind.key .. "Enabled"]) then
         if plate.alert then plate.alert:Hide() end
         return nil
     end
     ensureAlert(plate)
     plate.alert:Show()
-    return Extras.AlertBase(db) + db.overpowerY + db.overpowerSize + 4
+    return Extras.AlertBase(db) + db[kind.key .. "Y"] + db[kind.key .. "Size"] + 4
 end
 
 -- ---------------------------------------------------------------------------
@@ -642,7 +711,7 @@ local GLOW_TEX = "Interface\\AddOns\\VuloForeverUI\\Media\\textures\\soft-glow"
 local ROUND_MASK = "Interface\\AddOns\\VuloForeverUI\\Media\\Masks\\csquare_mask.tga"
 local ROUND_MARGIN = 10 / 108       -- the file leaves 10 of 128 px empty on each side
 local ROUND_RADIUS = 0.14           -- its corner radius as a share of the shape, measured
--- the ready glow of the Overpower icon: the same art cut closer to its corners,
+-- the ready glow of the spell icon: the same art cut closer to its corners,
 -- and no middle, the icon covers that
 local HALO_CUT = 0.3
 local HC1, HC2 = HALO_CUT, 1 - HALO_CUT
@@ -737,11 +806,11 @@ local function layoutSlices(h, frame, corner)
     end
 end
 
--- The Overpower icon. Built for a plate the first time it is needed: only the
--- target's plate ever shows it, and only a warrior's.
+-- The spell icon. Built for a plate the first time it is needed: only the
+-- target's plate ever shows it, and only for a class in ALERTS.
 local function buildAlert(plate)
     -- Two frames for two questions (see Overpower above): the outer one is
-    -- "usable", the inner one "off cooldown".
+    -- "usable", the inner one "off cooldown" or "enough combo points".
     local alert = CreateFrame("Frame", nil, plate.iconFrame)
     alert:Hide()
     local gate = CreateFrame("Frame", nil, alert)
@@ -784,12 +853,14 @@ end
 
 local function layoutAlert(plate)
     local db, hp = NP.db(), plate.health
-    local alert, size = plate.alert, db.overpowerSize
+    local kind = Extras.AlertKind()
+    local key = kind.key
+    local alert, size = plate.alert, db[key .. "Size"]
     alert:ClearAllPoints()
     alert:SetSize(size, size)
-    alert:SetPoint("BOTTOM", hp, "TOP", db.overpowerX, Extras.AlertBase(db) + db.overpowerY)
-    plate.alertIcon:SetTexture(C_Spell.GetSpellTexture(OVERPOWER_ICON))
-    local round = db.overpowerRound
+    alert:SetPoint("BOTTOM", hp, "TOP", db[key .. "X"], Extras.AlertBase(db) + db[key .. "Y"])
+    plate.alertIcon:SetTexture(C_Spell.GetSpellTexture(kind.icon))
+    local round = db[key .. "Round"]
     -- The glow file fades out over 18 of its 64 pixels, in circles around the
     -- corners. Those circles start where the icon's own corner rounding does (at
     -- the very corner of a square one), so the glow is equally wide all round
