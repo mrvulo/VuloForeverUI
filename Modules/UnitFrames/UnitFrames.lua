@@ -114,6 +114,7 @@ local mod = ns:RegisterModule("unitframes", {
         boss         = { enabled = false, x =  620, y =  120, scale = 1, modern = unitDefaults("boss") },
         arena        = { enabled = true,  x =  560, y =  160, scale = 1, modern = unitDefaults("arena") },
         partytarget  = { enabled = false, x =  400, y =  160, scale = 1, modern = unitDefaults("partytarget") },
+        groupCasts   = UF.GroupCasts.DEFAULTS,      -- cast bars at the party frames (GroupCasts.lua)
         blizzPos    = {},       -- where our edit mode put Blizzard's frames, per frame key
     },
 })
@@ -180,10 +181,15 @@ mod.ApplyStyle = applyStyle
 function mod:OnEnable()
     -- PLAYER_ENTERING_WORLD: Blizzard's frames exist and have laid out by then,
     -- and it also covers a /reload.
+    -- The group's cast bars are not protected and do not wait for a fight to end.
     self:RegisterEvent("PLAYER_ENTERING_WORLD", function()
         applyStyle()
+        UF.GroupCasts.Enable(mod)
     end)
-    if IsLoggedIn and IsLoggedIn() then applyStyle() end
+    if IsLoggedIn and IsLoggedIn() then
+        applyStyle()
+        UF.GroupCasts.Enable(mod)
+    end
 end
 
 function mod:OnDisable()
@@ -200,6 +206,7 @@ function mod:OnDisable()
     if UF.Classic then UF.Classic.Disable() end
     if UF.ApplyBlizzMovers then UF.ApplyBlizzMovers(mod) end
     if UF.DispelGlow then UF.DispelGlow.Refresh() end
+    UF.GroupCasts.Disable()
     if needsReloadFrom(oldStyle) then
         StaticPopup_Show("VFUI_UNITFRAMES_RELOAD")
     end
@@ -445,7 +452,24 @@ end
 -- keep Blizzard's frames. Each is a card near the top: its switch in plain
 -- sight, its settings folded under it. They used to share one picker at the
 -- page's end, and the player did not find the group targets (2026-12-27).
-local function alwaysCards()
+-- Modern has the two columns in its unit picker; the group's cast bars belong
+-- to no unit frame and are a card there too (castsOnly).
+local function groupCastsCard()
+    local items = UF.GroupCasts.Options()
+    table.insert(items, 1, { type = "desc",
+        text = L["|cffaaaaaaA cast bar beside each party frame of the game, only while that member is casting. In a party only, not in a raid. Members far away may show no casts.|r"] })
+    return { type = "card", key = "groupcasts", title = L["Group cast bars"],
+        desc = L["What your group members are casting, beside the game's party frames."],
+        icon = "Interface\\Icons\\Spell_Frost_IceStorm",
+        values = { { value = "on", text = L["On"] }, { value = "off", text = L["Off"] } },
+        get = function() return mod.db.groupCasts.enabled and "on" or "off" end,
+        set = function(_, v) UF.GroupCasts.SetEnabled(v == "on") end,
+        items = items }
+end
+
+local function alwaysCards(castsOnly)
+    local title = { type = "header", text = L["Own frames in every style"] }
+    if castsOnly then return { title, groupCastsCard() } end
     local cards
     local function card(unit, title, desc, icon, text)
         local rows = modernOptions(unit)
@@ -473,8 +497,10 @@ local function alwaysCards()
             L["Who carries the flag; a click targets the carrier."],
             "Interface\\Icons\\INV_BannerPVP_02",
             L["|cffaaaaaaThe game's frames for the flag carriers in a battleground, replaced by our own: click one to target the carrier. Moved with Edit Mode.|r"]),
+        groupCastsCard(),
     }
-    return { { type = "header", text = L["Own frames in every style"] }, cards[1], cards[2] }
+    cards[3].siblings = cards[1].siblings
+    return { title, cards[1], cards[2], cards[3] }
 end
 
 -- The unit the page shows; the pinned header's dropdown switches it.
@@ -504,10 +530,8 @@ function mod:GetOptions()
         { type = "desc", text = L["|cffaaaaaaClassic reskins Blizzard's frames; Modern is our own frame, moved with /vedit. Leaving Classic or Modern asks for a reload.|r"] },
         { type = "spacer", height = 8 },
     }
-    if mod.db.style ~= "modern" then
-        for _, row in ipairs(alwaysCards()) do items[#items + 1] = row end
-        items[#items + 1] = { type = "spacer", height = 8 }
-    end
+    for _, row in ipairs(alwaysCards(mod.db.style == "modern")) do items[#items + 1] = row end
+    items[#items + 1] = { type = "spacer", height = 8 }
 
     -- Blizzard's own percent box on target and focus. A game setting, not
     -- ours: both styles that keep Blizzard's frames show it (Classic moves it

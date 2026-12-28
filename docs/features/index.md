@@ -125,6 +125,7 @@ jemand ohne den Code prüfen kann.
 | F-127 | Haltbarkeitswarnung nennt dieselbe Prozentzahl wie die Plätze im Charakterfenster (gerundet) | QoL | gebaut | – |
 | F-128 | Haltbarkeitswarnung per Mittelklick für 5 Minuten (oder bis zum Neuladen) ausblenden | QoL | gebaut | – |
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
+| F-152 | Zauberleisten der Gruppe: neben jedem Gruppenrahmen des Spiels, was dieses Mitglied gerade zaubert; nur in der Gruppe | Einheitenrahmen | gebaut | – |
 | F-151 | Cooldown Manager: alle Tränke im Menü „Tränke & Gesundheitsstein“, nach Art sortiert, auch ohne sie dabeizuhaben | Cooldown Manager | gebaut | – |
 | F-150 | Minimap: Biome wahlweise mit kurzen Namen, mit runden Symbolen und Namen oder nur als Symbole | Minimap | bestätigt | – |
 | F-149 | Auren: dunkler Rand mit weichem Schatten um die Symbole | Auren | gebaut | – |
@@ -902,6 +903,15 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - **Dann** erscheinen andere rote Fehler (z. B. „Ihr müsst Euch dem Ziel zuwenden“, „Taschen sind voll“) weiter.
 - Angenommen der Schalter steht auf „Alle ausblenden“, **dann** erscheint keine rote Fehlerzeile mehr; gelber Questfortschritt („Wolfsfell: 3/8“) erscheint weiter.
 - **Wenn** du zurück auf „Alle anzeigen“ stellst, **dann** erscheinen alle Meldungen sofort wieder, ohne /reload.
+
+### F-152 Zauberleisten der Gruppe
+- **Angenommen** „Zauberleisten der Gruppe“ ist an (Standard: aus) und du bist in einer Gruppe, **wenn** ein Mitspieler zaubert oder kanalisiert, **dann** erscheint neben seinem Gruppenrahmen eine Leiste mit Symbol, Zaubername und Restzeit, auch im Kampf und im Dungeon. Endet der Zauber oder wird er unterbrochen, ist sie sofort weg.
+- **Dann** gilt das für beide Gruppenrahmen des Spiels, den normalen und den im Schlachtzugsstil, und jede Leiste steht beim richtigen Spieler, auch wenn das Spiel die Gruppe sortiert oder jemand dazukommt oder geht.
+- **Angenommen** du bist im Schlachtzug oder allein, **dann** gibt es keine Leisten.
+- **Wenn** du „Beispielleisten zeigen/ausblenden“ klickst, **dann** stehen 15 Sekunden lang Beispiele an den Gruppenrahmen, allein an Platzhaltern links im Bild; jede Einstellung wirkt sofort darauf.
+- **Wenn** du „Auch eigene Zauber zeigen“ einschaltest, **dann** hat im Schlachtzugsstil auch dein eigener Rahmen eine Leiste; im normalen Stil gibt es dort keinen Rahmen für dich.
+- **Dann** kommt durch die Leisten keine Meldung über eine blockierte Aktion und kein neuer Fehler aus `CompactUnitFrame.lua`.
+- Bekannte Grenze: Bei weit entfernten Mitspielern meldet der Client Zauber vermutlich nicht. Gemessen ist das alles bisher nur bei Gegnern.
 
 ### F-151 Cooldown Manager: alle Tränke als Symbole
 - **Wenn** du in `/vfui → Cooldown Manager → Leisten` auf das Plus neben der

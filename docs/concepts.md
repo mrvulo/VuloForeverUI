@@ -615,6 +615,20 @@ These apply to every visible change, in every module.
   In Standard and Classic its settings are a card right under the frame style,
   next to the flag carriers' (`alwaysCards`); in a picker at the page's end the
   player did not find it (2026-12-27).
+- **Group cast bars** (F-152, `groupCasts`, `GroupCasts.lua`; the player's
+  wish of 2026-12-28, in parties only, never in a raid): our own unprotected
+  bars beside the game's party frames, both looks, in every frame style, off
+  by default. The client's frames are only read (`unit` / `unitToken`,
+  visible or not) and anchored to: nothing written, hooked or parented there
+  (`PartyFrame` lays out its children, and these frames have open taint bugs).
+  The raid-style look sorts its members, so the frame is looked up by unit at
+  each cast start and every 0.5 s while one runs. That same look asks for
+  `castBarID`, the one cast field that is never secret, and takes a bar down
+  whose member went out of sight before the stop event. A FAILED ends a bar
+  only with the bar's own id: a key pressed during a cast sends one too. A
+  cast found by asking (no event) needs an id, because one that has just ended
+  can still be answered in a fight. Its settings are a
+  card next to group targets and flag carriers, in Modern a card of its own.
 - **Flag carriers** (F-104, `arena` = arena1..5): the client's frames
   (`Blizzard_Deprecated_ArenaUI`, only used for battleground flag carriers)
   sit in `ArenaEnemyFramesContainer`, a right-hand managed frame the client
