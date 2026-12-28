@@ -86,7 +86,8 @@ end
 -- The icon row under it (BiomeBar.lua) looks again when this changes.
 local function biomeText()
     local d = db()
-    local text = MM.Biome.Text(d.biomeColor, d.biomeLook, d.biomeSize or 11, ns:Pixel(MM.Elements.Box("biome"), 1))
+    local text = MM.Biome.Text(d.biomeColor, d.biomeLook, d.biomeSize or 11,
+        ns:Pixel(MM.Elements.Box("biome"), 1), d.biomeCaption)
     MM.BiomeBar.Note(text)
     return text
 end
@@ -299,10 +300,11 @@ local function moverLabel(key)
 end
 
 -- The box follows the text, so the edit box covers what it moves. box.least:
--- the biome symbols stand taller than the letters around them.
+-- the biome symbols stand taller than the letters around them. box.targetWidth:
+-- the room for the target's kind of creature beside them.
 local function fitBox(box)
     local w, h = box.text:GetStringWidth() or 0, box.text:GetStringHeight() or 0
-    box:SetSize(math.max(w, 16), math.max(h, box.least or 10))
+    box:SetSize(math.max(w + (box.targetWidth or 0), 16), math.max(h, box.least or 10))
 end
 
 local editPreview   -- below; the movers need it
@@ -367,6 +369,10 @@ local function apply(def)
         local symbol = MM.Biome.SymbolSize(d.biomeLook, d.biomeSize or 11)
         box.least = symbol > 0 and symbol or nil
         if box.least then point = "CENTER" end      -- room above and below for the symbols
+        MM.Biome.SetUpTarget(box, d.biomeTarget)
+        if box.targetWidth then point = "LEFT" end
+        -- longer than the map is wide, and the map sits in a corner of the screen
+        box:SetClampedToScreen(box.targetWidth ~= nil)
     end
     fs:ClearAllPoints()
     fs:SetPoint(point, box, point, 0, 0)
@@ -575,6 +581,13 @@ function Elements.Options(set, positions)
                   { value = "symbols", text = L["Only symbols"] },
               },
               get = function() return d.biomeLook end, set = set("biomeLook") },
+            { type = "toggle", label = L["Show the target's kind"],
+              tooltip = L["Beside the biomes: what kind of creature your target is, such as Undead or Beast."],
+              disabled = function() return d.biomeMode == "none" end,
+              get = function() return d.biomeTarget end, set = set("biomeTarget") },
+            { type = "toggle", label = L["Write Biome in front"],
+              disabled = function() return d.biomeMode == "none" end,
+              get = function() return d.biomeCaption end, set = set("biomeCaption") },
             { type = "toggle", label = L["Colour each biome"],
               tooltip = L["Each biome in its own colour: green forest, blue snow, sandy desert, gold cities."],
               get = function() return d.biomeColor end, set = set("biomeColor") },

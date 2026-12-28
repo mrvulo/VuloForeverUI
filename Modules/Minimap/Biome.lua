@@ -102,6 +102,7 @@ local COLORS = {
 }
 
 local SEPARATOR = " \194\183 "
+local CAPTION = "|cffa0a0a0%s|r"      -- the grey words "Biome" and "Target"
 
 local function tinted(key, name)
     local hex = COLORS[key]
@@ -213,13 +214,15 @@ function Biome.Current()
 end
 
 -- The line itself, nil where there is no biome. look: a key of LOOKS, "names"
--- when it is none; size and px only matter to a look with symbols. The last
--- answer is kept for as long as nothing asked for changes.
+-- when it is none; size and px only matter to a look with symbols; caption: the
+-- word "Biome" in front. The last answer is kept for as long as nothing asked
+-- for changes.
 local line = {}
 
-function Biome.Text(colored, look, size, px)
+function Biome.Text(colored, look, size, px, caption)
     local set = Biome.Current()
-    if line.set ~= set or line.colored ~= colored or line.look ~= look or line.size ~= size or line.px ~= px then
+    if line.set ~= set or line.colored ~= colored or line.look ~= look or line.size ~= size or line.px ~= px
+        or line.caption ~= caption then
         local how, side = LOOKS[look] or LOOKS.names, Biome.SymbolSize(look, size or 12)
         local words = {}
         for _, key in ipairs(DATA.ORDER) do
@@ -232,10 +235,65 @@ function Biome.Text(colored, look, size, px)
         end
         -- a symbol already sets one biome apart from the next: no dot needed
         local between = not how.symbol and SEPARATOR or how.name and "   " or " "
-        line = { set = set, colored = colored, look = look, size = size, px = px,
-                 text = #words > 0 and table.concat(words, between) or nil }
+        local front = caption and CAPTION:format(L["Biome"]) .. "  " or ""
+        line = { set = set, colored = colored, look = look, size = size, px = px, caption = caption,
+                 text = #words > 0 and front .. table.concat(words, between) or nil }
     end
     return line.text
+end
+
+-- What kind of creature the target is, beside the biomes in the same box.
+--
+-- Inside an instance the client may hand out the kind as a secret: it can be
+-- shown, not read, and a text that shows one has no width we could ask for. So
+-- it is a text of its own, nothing is anchored to it, and the room for it is as
+-- wide as the widest kind there is. That also keeps the biomes where they are
+-- when the target changes.
+local TARGET_GAP, WORD_GAP = 14, 4
+local KINDS = 9        -- Beast to Mechanical; beyond are "Not specified" and pets
+
+-- After the box's own text has its font. box.targetWidth: the room it takes, or nil.
+function Biome.SetUpTarget(box, on)
+    box.targetWidth = nil
+    if not box.target and not on then return end
+    if not box.target then
+        box.targetCaption = box:CreateFontString(nil, "OVERLAY")
+        box.target = box:CreateFontString(nil, "OVERLAY")
+    end
+    local caption, target = box.targetCaption, box.target
+    caption:SetShown(on)
+    target:SetShown(on)
+    if not on then return end
+    local face, size, flags = box.text:GetFont()
+    local object = box.text:GetFontObject()       -- carries the shadow, if there is one
+    for _, fs in ipairs({ caption, target }) do
+        if object then fs:SetFontObject(object) end
+        fs:SetFont(face, size, flags)
+    end
+    local widest = 0
+    for id = 1, KINDS do
+        local info = C_CreatureInfo.GetCreatureTypeInfo(id)
+        if info then
+            caption:SetText(info.name)
+            widest = math.max(widest, caption:GetStringWidth())
+        end
+    end
+    caption:SetText(CAPTION:format(L["Target"]))
+    local word = caption:GetStringWidth() + WORD_GAP
+    box.targetWidth = TARGET_GAP + word + widest
+    caption:ClearAllPoints()
+    caption:SetPoint("LEFT", box, "RIGHT", -word - widest, 0)
+    target:ClearAllPoints()
+    target:SetPoint("LEFT", box, "RIGHT", -widest, 0)
+    Biome.ShowTarget(box)
+end
+
+function Biome.ShowTarget(box)
+    if not (box and box.targetWidth) then return end
+    local kind
+    if UnitExists("target") then kind = UnitCreatureType("target") end
+    if type(kind) == "nil" then kind = "-" end      -- the one question a secret answers
+    box.target:SetText(kind)
 end
 
 function Biome.Time()

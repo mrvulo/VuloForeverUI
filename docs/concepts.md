@@ -354,6 +354,11 @@ These apply to every visible change, in every module.
   a cell: shrunk to under half a symbol frays. The cells follow
   `BiomeData.ORDER`; a new biome there needs a drawing. With symbols the line's
   box is as tall as they are and the tooltip heading shows them beside the names.
+  The target's kind of creature (F-153, the player's wish 2026-12-28,
+  `biomeTarget`, off by default) is a text of its own in the same box:
+  `UnitCreatureType` can be secret in an instance, so it is only ever handed to
+  SetText, never joined to the line or measured. Its room is the widest kind,
+  measured from `C_CreatureInfo`, so nothing moves when the target changes.
 - **Biome gear row** (F-130, `BiomeBar.lua`, the player's wish 2026-12-22:
   "simple"): icons at the biome readout, green = worn and works here, gold =
   in the bags and would work here, blue = what a click took off, offered once

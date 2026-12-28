@@ -509,6 +509,9 @@ function Bar.Enable(mod)
             Bar.Queue()
         end
     end)
+    for _, event in ipairs({ "PLAYER_TARGET_CHANGED", "PLAYER_ENTERING_WORLD" }) do
+        mod:RegisterEvent(event, function() Biome.ShowTarget(MM.Elements.Box("biome")) end)
+    end
     fighting = InCombatLockdown()
     for _, event in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP",
                              "PLAYER_ENTERING_WORLD", "DIEL_CYCLE_CHANGED" }) do

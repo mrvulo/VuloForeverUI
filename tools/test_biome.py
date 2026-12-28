@@ -121,6 +121,51 @@ check("no symbols nowhere", looks("symbols"), None)
 check("every biome has a short name", lua.eval("""(function() for _, k in ipairs(ns.BiomeData.ORDER) do
     if ns.MM.Biome.Short(k) == k then return k end end end)()"""), None)
 
+# the word in front
+here("Tanaris", "Gadgetzan", 1)
+check("the caption", lua.eval("ns.MM.Biome.Text(false, 'short', 11, 1, true)"),
+      "|cffa0a0a0Biome|r  Wastes \u00b7 Desert \u00b7 City")
+
+# the target: ten units wide per letter; a secret is a table here, so whatever
+# joins, compares or measures it goes wrong
+lua.execute("""
+target, SECRET = nil, setmetatable({}, { __concat = error, __len = error, __lt = error })
+local kinds = { "Beast", "Dragonkin", "Demon", "Elemental", "Giant", "Undead", "Humanoid", "Critter", "Mechanical" }
+C_CreatureInfo = { GetCreatureTypeInfo = function(i) return kinds[i] and { id = i, name = kinds[i] } end }
+function UnitExists() return target ~= nil end
+function UnitCreatureType() if target ~= "unknown" then return target end end
+local function text()
+    local fs = { shown = true }
+    function fs:SetText(s) self.s = s end
+    function fs:GetStringWidth()
+        assert(type(self.s) == "string", "measured a secret")
+        return #self.s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") * 10
+    end
+    function fs:SetShown(on) assert(type(on) == "boolean") self.shown = on end
+    function fs:GetFont() return "face", 11, "OUTLINE" end
+    function fs:GetFontObject() end
+    function fs:SetFont(face, size, flags) self.font = face .. size .. flags end
+    function fs:ClearAllPoints() self.at = nil end
+    function fs:SetPoint(_, _, _, x) self.at = x end
+    return fs
+end
+box = { text = text(), CreateFontString = text }
+function show(t) target = t ns.MM.Biome.ShowTarget(box) return box.target and box.target.s end
+""")
+lua.execute("ns.MM.Biome.SetUpTarget(box, false)")
+check("switched off nothing is made", lua.eval("box.target == nil and box.targetWidth == nil and show('Undead') == nil"), True)
+lua.execute("target = nil ns.MM.Biome.SetUpTarget(box, true)")
+check("room for the widest kind", lua.eval("box.targetWidth"), 14 + 60 + 4 + 100)
+check("where the two texts begin", lua.eval("box.targetCaption.at .. ' ' .. box.target.at"), "-164 -100")
+check("the font of the line", lua.eval("box.target.font"), "face11OUTLINE")
+check("no target", lua.eval("box.target.s"), "-")
+check("a target", lua.eval("show('Undead')"), "Undead")
+check("a secret one is only shown", lua.eval("show(SECRET) == SECRET"), True)
+check("the room stays as it was", lua.eval("box.targetWidth"), 178)
+check("a target without a kind", lua.eval("show('unknown')"), "-")
+lua.execute("ns.MM.Biome.SetUpTarget(box, false)")
+check("switched off again", lua.eval("box.targetWidth == nil and not box.target.shown and not box.targetCaption.shown"), True)
+
 # standing still costs no memory
 here("Winterspring", "Everlook", 1)
 grown = lua.eval("""function()
@@ -155,5 +200,5 @@ check("a set with two such bonuses", lua.eval("""(function() local out = {}
     for _, s in ipairs(ns.MM.Biome.Sets()) do out[#out + 1] = s.id .. ":" .. s.worn .. "/" .. s.need .. " " .. s.biomes[1] end
     return table.concat(out, ", ") end)()"""), "261:3/2 humanoid, 261:3/3 night")
 
-print(f"test_biome: {len(CASES) + 25} checks, {failed} failed")
+print(f"test_biome: {len(CASES) + 36} checks, {failed} failed")
 sys.exit(1 if failed else 0)

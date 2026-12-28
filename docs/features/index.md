@@ -127,6 +127,7 @@ jemand ohne den Code prüfen kann.
 | F-129 | Minimap: Schriftart, Umrandung (auch monochrom), Schatten mit Abstand und Farbe für jeden Minimap-Text einzeln | Minimap | gebaut | – |
 | F-152 | Zauberleisten der Gruppe: neben jedem Gruppenrahmen des Spiels, was dieses Mitglied gerade zaubert; nur in der Gruppe | Einheitenrahmen | gebaut | – |
 | F-151 | Cooldown Manager: alle Tränke im Menü „Tränke & Gesundheitsstein“, nach Art sortiert, auch ohne sie dabeizuhaben | Cooldown Manager | gebaut | – |
+| F-153 | Minimap: Kreaturenart des Ziels neben den Biomen, auf Wunsch „Biom“ davor | Minimap | gebaut | – |
 | F-150 | Minimap: Biome wahlweise mit kurzen Namen, mit runden Symbolen und Namen oder nur als Symbole | Minimap | bestätigt | – |
 | F-149 | Auren: dunkler Rand mit weichem Schatten um die Symbole | Auren | gebaut | – |
 | F-148 | Auren: Aussehen wie die Reihe des Spiels auf Knopfdruck; Zeit unter dem Symbol, Zeitfarbe und Zeitformat | Auren | gebaut | – |
@@ -934,6 +935,19 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Bekannte Grenze: IDs aus den Spieldaten (Build 1.60.1.71619). Seelengebundene
   Kopien mit gleichem Namen fehlen in den Gruppen und stehen nur unter „In
   deinen Taschen“, wenn du sie trägst.
+
+### F-153 Art des Ziels neben den Biomen
+- **Wenn** du unter `/vfui → Minimap → Biom` „Art des Ziels anzeigen“
+  einschaltest, **dann** steht rechts neben den Biomen in Grau „Ziel“ und
+  dahinter die Kreaturenart deines Ziels, etwa „Untoter“, in der offenen Welt
+  wie in Dungeons und im Kampf.
+- **Wenn** du das Ziel wechselst, **dann** ändert sich nur dieses Wort, sofort;
+  die Biome bleiben, wo sie sind. Ohne Ziel steht dort „-“.
+- **Wenn** du „„Biom“ davor schreiben“ einschaltest, **dann** steht in Grau
+  „Biom“ vor der Zeile.
+- **Dann** ragt die Zeile an der Minimap in der Bildschirmecke nicht aus dem
+  Bild, und im Edit Mode lässt sie sich frei verschieben, etwa oben in die Mitte.
+- Beides ist von Anfang an aus. VuloBiom hat dieselben Schalter.
 
 ### F-150 Biome als Symbole oder kurze Namen
 - Angenommen du öffnest `/vfui → Minimap → Biom`, **dann** steht dort „Biome
