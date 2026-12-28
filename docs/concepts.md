@@ -344,6 +344,14 @@ These apply to every visible change, in every module.
   toggle `biomeColor`, on by default), written as |c codes into the text so
   the separator keeps the readout's colour; the tooltip heading always uses
   them, the gear column stays green/grey because it answers "works here".
+  How the line reads is `biomeLook` (F-150, the player's wish 2026-12-28):
+  full names (default), one-word names (`SHORT`), either of them behind a round
+  symbol, or symbols alone. The symbols are our own drawings
+  (`tools/gen_biomeicons.py`, needs pillow), put into the text as |T marks, so
+  the line stays one text and no frames are added. Two sheets, 32 and 64 texels
+  a cell: shrunk to under half a symbol frays. The cells follow
+  `BiomeData.ORDER`; a new biome there needs a drawing. With symbols the line's
+  box is as tall as they are and the tooltip heading shows them beside the names.
 - **Biome gear row** (F-130, `BiomeBar.lua`, the player's wish 2026-12-22:
   "simple"): icons at the biome readout, green = worn and works here, gold =
   in the bags and would work here, blue = what a click took off, offered once

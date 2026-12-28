@@ -40,7 +40,7 @@ carry() {
 carry VuloBiom "Shared Media" -- \
     Modules/Minimap/BiomeData.lua Modules/Minimap/CreatureData.lua Modules/Minimap/Biome.lua \
     Modules/Minimap/BiomeBar.lua Modules/Minimap/Style.lua \
-    Media/Masks/iconring.tga Media/Masks/iconmask.tga Locales
+    Media/Masks/iconring.tga Media/Masks/iconmask.tga Media/Masks/biomes32.tga Media/Masks/biomes64.tga Locales
 carry VuloPlates "Shared Media VuloPlates.toc" -- \
     Core UI Libs Locales Media Modules/Nameplates Modules/Profiles.lua VuloForeverUI.toc
 exit 0

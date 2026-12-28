@@ -62,7 +62,7 @@ function GetInventoryItemLink(_, slot) return worn[slot] and "item:" .. worn[slo
 wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
 C_Item = { GetItemSetInfo = function() end, IsItemDataCachedByID = function() return true end,
            IsEquippableItem = function() return true end, GetItemStats = function() return {} end }
-ns = { L = setmetatable({}, { __index = function(_, k) return k end }), MM = { mod = { db = {} } } }
+ns = { NAME = "VuloForeverUI", L = setmetatable({}, { __index = function(_, k) return k end }), MM = { mod = { db = {} } } }
 """)
 for f in ("BiomeData", "CreatureData", "Biome"):
     text = open(os.path.join(ROOT, "Modules", "Minimap", f + ".lua"), encoding="utf8").read()
@@ -94,6 +94,32 @@ check("kinds stay out of the biomes", lua.eval("ns.MM.Biome.Current().undead == 
 check("the line", (here("Winterspring", "Everlook", 1), lua.eval("ns.MM.Biome.Text(false)"))[1],
       "Forest and Grassland \u00b7 Snowy \u00b7 Mountainous \u00b7 Strongholds and Cities")
 check("no line", (here("", "", 0), lua.eval("ns.MM.Biome.Text(false)"))[1], None)
+
+
+# the looks: one word per biome, symbols off the sheets in the order of the data
+def looks(look, size=11, px=1.0):
+    return lua.eval("function(l, s, p) return ns.MM.Biome.Text(false, l, s, p) end")(look, size, px)
+
+
+def mark(col, row, side, cell=32):
+    x, y, all_ = col * cell, row * cell, cell * 4
+    return (f"|TInterface\\AddOns\\VuloForeverUI\\Media\\Masks\\biomes{cell}:{side}:{side}:0:0:{all_}:{all_}"
+            f":{x}:{x + cell}:{y}:{y + cell}|t")
+
+
+here("Tanaris", "Gadgetzan", 1)     # wasteland 3rd, desert 6th, city 10th
+check("short names", looks("short"), "Wastes \u00b7 Desert \u00b7 City")
+check("symbols and short names", looks("symbolsShort"),
+      f"{mark(2, 0, 16)} Wastes   {mark(1, 1, 16)} Desert   {mark(1, 2, 16)} City")
+check("only symbols", looks("symbols"), f"{mark(2, 0, 21)} {mark(1, 1, 21)} {mark(1, 2, 21)}")
+check("the large sheet on many pixels", looks("symbols", 11, 0.5),
+      f"{mark(2, 0, 21, 64)} {mark(1, 1, 21, 64)} {mark(1, 2, 21, 64)}")
+check("an unknown look is the full names", looks("nonsense"), "Wasteland \u00b7 Desert \u00b7 Strongholds and Cities")
+check("a coloured short name", lua.eval("ns.MM.Biome.Text(true, 'short')").split(" ")[0], "|cffc9a26bWastes|r")
+here("", "", 0)
+check("no symbols nowhere", looks("symbols"), None)
+check("every biome has a short name", lua.eval("""(function() for _, k in ipairs(ns.BiomeData.ORDER) do
+    if ns.MM.Biome.Short(k) == k then return k end end end)()"""), None)
 
 # standing still costs no memory
 here("Winterspring", "Everlook", 1)
@@ -129,5 +155,5 @@ check("a set with two such bonuses", lua.eval("""(function() local out = {}
     for _, s in ipairs(ns.MM.Biome.Sets()) do out[#out + 1] = s.id .. ":" .. s.worn .. "/" .. s.need .. " " .. s.biomes[1] end
     return table.concat(out, ", ") end)()"""), "261:3/2 humanoid, 261:3/3 night")
 
-print(f"test_biome: {len(CASES) + 17} checks, {failed} failed")
+print(f"test_biome: {len(CASES) + 25} checks, {failed} failed")
 sys.exit(1 if failed else 0)

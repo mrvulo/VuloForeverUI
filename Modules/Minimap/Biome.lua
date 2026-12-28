@@ -62,6 +62,27 @@ function Biome.Name(key)
     return NAMES[key] or key
 end
 
+-- One word per biome, for a line that stays short.
+local SHORT
+
+function Biome.Short(key)
+    if not SHORT then
+        SHORT = {
+            forest    = L["Forest"],
+            marsh     = L["Swamp"],
+            wasteland = L["Wastes"],
+            snowy     = L["Snow"],
+            mountain  = L["Mountains"],
+            desert    = L["Desert"],
+            haunted   = L["Haunts"],
+            volcanic  = L["Volcano"],
+            cavern    = L["Cave"],
+            city      = L["City"],
+        }
+    end
+    return SHORT[key] or Biome.Name(key)
+end
+
 -- One colour per biome, picked to read as the land itself and to stay apart
 -- from each other on a dark map edge. Hex for |c codes; the separator between
 -- two names keeps the readout's own colour.
@@ -82,10 +103,45 @@ local COLORS = {
 
 local SEPARATOR = " \194\183 "
 
-function Biome.Colored(key)
+local function tinted(key, name)
     local hex = COLORS[key]
-    if not hex then return Biome.Name(key) end
-    return "|cff" .. hex .. Biome.Name(key) .. "|r"
+    return hex and "|cff" .. hex .. name .. "|r" or name
+end
+
+function Biome.Colored(key) return tinted(key, Biome.Name(key)) end
+
+-- How the line reads (the setting biomeLook). `symbol` is the height of the
+-- round symbol against the text size; nil means the look has none.
+local LOOKS = {
+    names        = { name = Biome.Name },
+    short        = { name = Biome.Short },
+    symbolsNames = { name = Biome.Name, symbol = 1.45 },
+    symbolsShort = { name = Biome.Short, symbol = 1.45 },
+    symbols      = { symbol = 1.9 },
+}
+
+-- In the client's own units, whole ones: a texture inside a text takes no
+-- fractions. 0 for a look without symbols.
+function Biome.SymbolSize(look, size)
+    local symbol = LOOKS[look] and LOOKS[look].symbol
+    return symbol and math.floor(size * symbol + 0.5) or 0
+end
+
+-- The symbols lie on two sheets (tools/gen_biomeicons.py), four by four cells
+-- in the order of DATA.ORDER. The large one from where the small one would have
+-- to be stretched. `px`: one screen pixel in the units of `side`.
+local ART = "Interface\\AddOns\\" .. ns.NAME .. "\\Media\\Masks\\biomes"
+
+local function symbol(key, side, px)
+    local cell = side / (px or 1) > 32 and 64 or 32
+    for i, k in ipairs(DATA.ORDER) do
+        if k == key then
+            local x, y = (i - 1) % 4 * cell, math.floor((i - 1) / 4) * cell
+            return ("|T%s%d:%d:%d:0:0:%d:%d:%d:%d:%d:%d|t"):format(ART, cell, side, side,
+                cell * 4, cell * 4, x, x + cell, y, y + cell)
+        end
+    end
+    return ""
 end
 
 -- zones: zone name -> { biome = true }. Forever has twin area records under one
@@ -156,16 +212,30 @@ function Biome.Current()
     return place.set
 end
 
-function Biome.Text(colored)
-    local set, slot = Biome.Current(), colored and "colored" or "plain"
-    if place[slot] == nil then
-        local words, name = {}, colored and Biome.Colored or Biome.Name
+-- The line itself, nil where there is no biome. look: a key of LOOKS, "names"
+-- when it is none; size and px only matter to a look with symbols. The last
+-- answer is kept for as long as nothing asked for changes.
+local line = {}
+
+function Biome.Text(colored, look, size, px)
+    local set = Biome.Current()
+    if line.set ~= set or line.colored ~= colored or line.look ~= look or line.size ~= size or line.px ~= px then
+        local how, side = LOOKS[look] or LOOKS.names, Biome.SymbolSize(look, size or 12)
+        local words = {}
         for _, key in ipairs(DATA.ORDER) do
-            if set[key] then words[#words + 1] = name(key) end
+            if set[key] then
+                local name = how.name and how.name(key)
+                if name and colored then name = tinted(key, name) end
+                if how.symbol then name = symbol(key, side, px) .. (name and " " .. name or "") end
+                words[#words + 1] = name
+            end
         end
-        place[slot] = #words > 0 and table.concat(words, SEPARATOR)
+        -- a symbol already sets one biome apart from the next: no dot needed
+        local between = not how.symbol and SEPARATOR or how.name and "   " or " "
+        line = { set = set, colored = colored, look = look, size = size, px = px,
+                 text = #words > 0 and table.concat(words, between) or nil }
     end
-    return place[slot] or nil
+    return line.text
 end
 
 function Biome.Time()
@@ -325,7 +395,9 @@ function Biome.ShowTooltip(owner)
     local here, kinds = Biome.Here(), Biome.Kinds()
     GameTooltip:SetOwner(owner, "ANCHOR_BOTTOM")
     GameTooltip:SetText(L["Biome"])
-    GameTooltip:AddLine((Biome.Text(true) or L["No biome here"]) .. SEPARATOR .. Biome.Colored(Biome.Time()), 1, 1, 1, true)
+    -- symbols in the line: the heading says which one is which
+    local look = Biome.SymbolSize(MM.mod.db.biomeLook, 1) > 0 and "symbolsNames" or "names"
+    GameTooltip:AddLine((Biome.Text(true, look, 12, ns:Pixel(owner, 1)) or L["No biome here"]) .. SEPARATOR .. Biome.Colored(Biome.Time()), 1, 1, 1, true)
     if kinds then GameTooltip:AddLine(L["Creatures here: %s"]:format(Biome.Names(kinds)), 0.9, 0.7, 0.6, true) end
     GameTooltip:AddLine(" ")
     local gear, sets = Biome.Gear(), Biome.Sets()

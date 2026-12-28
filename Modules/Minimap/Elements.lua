@@ -85,7 +85,8 @@ end
 
 -- The icon row under it (BiomeBar.lua) looks again when this changes.
 local function biomeText()
-    local text = MM.Biome.Text(db().biomeColor)
+    local d = db()
+    local text = MM.Biome.Text(d.biomeColor, d.biomeLook, d.biomeSize or 11, ns:Pixel(MM.Elements.Box("biome"), 1))
     MM.BiomeBar.Note(text)
     return text
 end
@@ -157,12 +158,15 @@ local function want(def)
 end
 
 -- The little nudge each mode adds on top of the offsets: "edge" hangs the text
--- just outside the map, "inside" lays it on top.
+-- just outside the map, "inside" lays it on top. What the biome symbols are
+-- taller than the text goes away from the map, not into the clock.
 local function modeNudge(def)
     local d = db()
     local point = d[def.pos] or "BOTTOM"
     if d[def.mode] == "edge" then
-        if point:find("TOP") then return 14 elseif point:find("BOTTOM") then return -14 end
+        local size = d[def.size] or 11
+        local taller = def.key == "biome" and math.max(0, MM.Biome.SymbolSize(d.biomeLook, size) - size) or 0
+        if point:find("TOP") then return 14 + taller elseif point:find("BOTTOM") then return -14 - taller end
     else
         if point:find("TOP") then return -4 elseif point:find("BOTTOM") then return 4 end
     end
@@ -294,10 +298,11 @@ local function moverLabel(key)
     return L["Minimap: %s"]:format(name)
 end
 
--- The box follows the text, so the edit box covers what it moves.
+-- The box follows the text, so the edit box covers what it moves. box.least:
+-- the biome symbols stand taller than the letters around them.
 local function fitBox(box)
     local w, h = box.text:GetStringWidth() or 0, box.text:GetStringHeight() or 0
-    box:SetSize(math.max(w, 16), math.max(h, 10))
+    box:SetSize(math.max(w, 16), math.max(h, box.least or 10))
 end
 
 local editPreview   -- below; the movers need it
@@ -358,6 +363,11 @@ local function apply(def)
     -- The text sits on the same corner of the box as the box on the map, so
     -- it lands exactly where it sat when it was anchored to the map itself.
     local point = d[def.pos] or "BOTTOM"
+    if def.key == "biome" then
+        local symbol = MM.Biome.SymbolSize(d.biomeLook, d.biomeSize or 11)
+        box.least = symbol > 0 and symbol or nil
+        if box.least then point = "CENTER" end      -- room above and below for the symbols
+    end
     fs:ClearAllPoints()
     fs:SetPoint(point, box, point, 0, 0)
     local text = fs:GetText()
@@ -554,6 +564,17 @@ function Elements.Options(set, positions)
         }),
         textRows("diff", L["Instance Difficulty"], showHide),
         textRows("biome", L["Biome"], showHide, {
+            { type = "dropdown", label = L["Biomes as"], width = 220,
+              tooltip = L["Short names are one word each: Forest, Snow, City. Symbols are small round pictures, one per biome; hover over the line for their names."],
+              disabled = function() return d.biomeMode == "none" end,
+              values = {
+                  { value = "names", text = L["Full names"] },
+                  { value = "short", text = L["Short names"] },
+                  { value = "symbolsNames", text = L["Symbols and full names"] },
+                  { value = "symbolsShort", text = L["Symbols and short names"] },
+                  { value = "symbols", text = L["Only symbols"] },
+              },
+              get = function() return d.biomeLook end, set = set("biomeLook") },
             { type = "toggle", label = L["Colour each biome"],
               tooltip = L["Each biome in its own colour: green forest, blue snow, sandy desert, gold cities."],
               get = function() return d.biomeColor end, set = set("biomeColor") },
