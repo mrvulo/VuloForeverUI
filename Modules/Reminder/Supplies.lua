@@ -155,23 +155,34 @@ R.SUPPLIES = {
     { cat = "flask", roles = set(C), items = { { 13512, 50 } } },          -- Supreme Power
     { cat = "flask", roles = set(H), items = { { 13511, 50 } } },          -- Distilled Wisdom
 
-    -- elixirs for attributes and crit
+    -- Elixirs. They all work side by side, so every elixir with an effect of
+    -- its own is a chain of its own: Mongoose on you says nothing about
+    -- Greater Agility. Only the ranks of one and the same elixir share one.
+    -- attributes and crit
+    { cat = "elixir", elixir = "stats", roles = set(M, RA, T), items = { { 13452, 46 } } },      -- Mongoose
     { cat = "elixir", elixir = "stats", roles = set(M, RA, T), items = {
-        { 13452, 46 }, { 9187, 38 }, { 250328, 55 }, { 8949, 27 }, { 3390, 18 }, { 2457, 2 } } },   -- agility
+        { 9187, 38 }, { 8949, 27 }, { 3390, 18 }, { 2457, 2 } } },                               -- agility
+    { cat = "elixir", elixir = "stats", roles = set(M, RA, T, C, H), items = { { 250328, 55 } } },  -- Cunning (agility, intellect)
+    { cat = "elixir", elixir = "stats", roles = set(M, T), items = { { 250351, 55 } } },         -- Grizzly (strength, crit)
+    { cat = "elixir", elixir = "stats", roles = set(M, T), items = { { 250350, 55 } } },         -- Ferocity (strength, agility)
+    { cat = "elixir", elixir = "stats", roles = set(M, T), items = { { 13453, 45 } } },          -- Brute Force (strength, stamina)
     { cat = "elixir", elixir = "stats", roles = set(M, T), items = {
-        { 250351, 55 }, { 250350, 55 }, { 9206, 48 }, { 13453, 45 }, { 250349, 45 },
-        { 3391, 20 }, { 2454, 1 } } },                                                           -- strength
+        { 9206, 48 }, { 250349, 45 }, { 3391, 20 }, { 2454, 1 } } },                             -- strength
+    { cat = "elixir", elixir = "stats", roles = set(C, H), mana = true, items = { { 250337, 55 } } },  -- Owl (intellect, crit)
     { cat = "elixir", elixir = "stats", roles = set(C, H), mana = true, items = {
-        { 250337, 55 }, { 9179, 37 }, { 250328, 55 }, { 13447, 38 }, { 250354, 45 },
-        { 250353, 25 }, { 3383, 10 } } },                                                        -- intellect
+        { 9179, 37 }, { 250354, 45 }, { 250353, 25 }, { 3383, 10 } } },                          -- intellect
+    { cat = "elixir", elixir = "stats", roles = set(C, H), mana = true, items = { { 13447, 38 } } },   -- the Sages (intellect, spirit)
+    { cat = "elixir", elixir = "stats", roles = set(C, H), mana = true, items = { { 250348, 55 } } },  -- Whale (spirit, crit)
+    { cat = "elixir", elixir = "stats", roles = set(C, H), mana = true, items = { { 250338, 55 } } },  -- Sages (spirit, crit)
     { cat = "elixir", elixir = "stats", roles = set(C, H), mana = true, items = {
-        { 250348, 55 }, { 250338, 55 }, { 250347, 55 }, { 250346, 45 }, { 250345, 25 }, { 250344, 5 } } },  -- spirit
+        { 250347, 55 }, { 250346, 45 }, { 250345, 25 }, { 250344, 5 } } },                       -- spirit
 
-    -- elixirs for armor and health
+    -- armor and health
     { cat = "elixir", elixir = "defense", roles = set(T), items = {
         { 13445, 43 }, { 8951, 29 }, { 3389, 16 }, { 5997, 1 } } },                              -- armor
+    { cat = "elixir", elixir = "defense", roles = set(T), items = { { 250329, 55 } } },          -- Phalanx (health, armor)
     { cat = "elixir", elixir = "defense", roles = set(T), items = {
-        { 250329, 55 }, { 250335, 55 }, { 250334, 45 }, { 3825, 25 }, { 2458, 2 } } },           -- health
+        { 250335, 55 }, { 250334, 45 }, { 3825, 25 }, { 2458, 2 } } },                           -- health
     { cat = "elixir", elixir = "defense", roles = set(T), items = { { 9088, 38 } } },            -- Gift of Arthas
 
     -- elixirs by kind (F-102): one toggle per kind (Reminder options).
@@ -181,7 +192,8 @@ R.SUPPLIES = {
     { cat = "elixir", elixir = "mana", roles = set(C, H), mana = true, items = {
         { 250341, 55 }, { 20007, 40 }, { 250340, 25 }, { 250339, 5 } } },                    -- Mageblood
     { cat = "elixir", elixir = "health", roles = set(T), items = {
-        { 20004, 53 }, { 250336, 55 }, { 3826, 26 }, { 3388, 15 }, { 3382, 1 } } },          -- troll's blood, Wicked Regeneration
+        { 20004, 53 }, { 3826, 26 }, { 3388, 15 }, { 3382, 1 } } },                          -- troll's blood
+    { cat = "elixir", elixir = "health", roles = set(T), items = { { 250336, 55 } } },       -- Wicked Regeneration
     { cat = "elixir", elixir = "healing", roles = set(H), items = {
         { 250333, 55 }, { 250332, 45 }, { 250331, 25 }, { 250330, 5 } } },                   -- Cleric's
     { cat = "elixir", elixir = "attack", roles = set(M, T), items = {
@@ -702,6 +714,9 @@ function R.ConsumableReminders(all, aurasOk, warn)
     -- food can have a warn time of its own ("show below"); 0 = the general one
     local foodWarn = (R.mod.db.foodMinutes or 0) * 60
     local ownFood
+    -- the preview stands in one elixir per kind for those not in the bags;
+    -- all of them would shrink it to nothing
+    local kindShown = {}
     for _, c in ipairs(R.SUPPLIES) do
         if CONSUMABLE[c.cat] and not c.quiet and R.SupplyFits(c, role, ctx) and R.KindOn(c.elixir or c.cat)
             and (not c.vs or R.KindHere(c.vs, true)) and (not c.onWeapon or R.IsWeapon(16)) then
@@ -717,8 +732,10 @@ function R.ConsumableReminders(all, aurasOk, warn)
             -- the row that keeps active ones, so the empty stock is seen
             -- only what the row was about before; juju and scrolls are not missed
             local stocked = c.cat ~= "other" and c.cat ~= "scroll" and c.cat ~= "vs"
+            if c.elixir and kindShown[c.elixir] then stocked = false end
             local shown = pick or ((left or (all and stocked)) and R.BestRank(c.items, ctx.level))
             if shown then
+                if c.elixir then kindShown[c.elixir] = true end
                 out[#out + 1] = {
                     key    = "cons:" .. c.items[1][1],
                     icon   = C_Item.GetItemIconByID(shown),

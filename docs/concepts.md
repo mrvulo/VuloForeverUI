@@ -951,6 +951,11 @@ scaled together as one mover (`classes_priest`).
   spell only one talent tree gives decides (`ROLE_SIGNS`, Shadowform = spell
   damage), else the class.
 - **One flask at a time:** any flask on you settles the flask reminder.
+- **All elixirs at once** (the player's word, 2026-12-28; the tables do not say
+  it): every elixir works beside every other. So each elixir with an effect of
+  its own is a chain of its own, and Mongoose on you does not settle Greater
+  Agility. Only the ranks of the same elixir share a chain. The preview stands
+  in one uncarried elixir per kind, or it would shrink to nothing.
 - **Never due while cooling down:** the Blasted Lands items share an hour.
 - **Fallback food** stays with the role's side: casters and healers, or those
   who hit things; stamina is for both.

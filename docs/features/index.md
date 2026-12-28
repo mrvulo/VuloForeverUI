@@ -953,10 +953,12 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Angenommen du hast den Potion of Elemental Purging in den Taschen und bist im Geschmolzenen Kern, **dann** erinnert die Leiste mit dem Text „Elementare“ daran; in Stratholme nicht, dort stattdessen „Untote“ für das Gesegnete Zauberöl, und ein Klick streicht es auf die Waffenhand. Erinnert wird nur an die zwei häufigsten Arten einer Instanz.
 - Angenommen du hast R.O.I.D.S. und Ground Scorpok Assay dabei und benutzt eins, **dann** erinnert die Leiste nicht an das andere, solange die gemeinsame Abklingzeit läuft.
 - Angenommen irgendein Fläschchen wirkt schon, **dann** erinnert die Leiste an kein anderes (nur eins wirkt zugleich).
+- Angenommen du bist in einem Dungeon oder Schlachtzug, deine Rolle ist Nahkampf und du hast das Elixier des Mungos, das Elixier der großen Beweglichkeit und das Elixier der Gerissenheit in den Taschen, **dann** zeigt die Leiste alle drei. **Wenn** du eins trinkst, **dann** verschwindet nur dieses, die anderen bleiben, bis auch sie wirken. Nur Ränge desselben Elixiers (z. B. Beweglichkeit und Große Beweglichkeit) zählen als eins.
+- **Dann** steht in „Mögliche Buffs“ unter „Elixiere“ jedes verschiedene Elixier deiner Rolle in einer eigenen Zeile mit eigenem Stand; was du nicht dabeihast, steht dort grau „nicht in den Taschen“.
 - **Dann** stehen unter „Weitere Verbrauchsgüter“ drei Schalter: „Gegen die Kreaturen hier“ und „Juju, Zanza und Ähnliches“ (an), „Rollen“ (aus); unter „Elixiere“ kommen „Attribute und kritische Treffer“ und „Rüstung und Gesundheit“ dazu (an).
 - **Dann** zeigt das Fenster „Am Lagerfeuer“ den Lagerfeuer-Buff und, was Berufe daneben aufstellen können (Campingstuhl 2% kritisch, Räucherkerze Intelligenz …).
 - Angenommen du kannst Schattengestalt und bist nicht darin, **dann** erinnert die Leiste daran (abschaltbar unter Buffs); Schattenwache gibt es dort auch, Standard aus.
-- Bekannte Grenzen: Verbrauchsgüter, die nur in einem Biom wirken, gibt es in den Spieldaten nicht, nur Ausrüstung (Biomleiste). In der offenen Welt erinnert nichts an Tränke gegen eine Kreaturenart. Ob sich zwei Elixiere gegenseitig verdrängen, steht nicht in den Tabellen.
+- Bekannte Grenzen: Verbrauchsgüter, die nur in einem Biom wirken, gibt es in den Spieldaten nicht, nur Ausrüstung (Biomleiste). In der offenen Welt erinnert nichts an Tränke gegen eine Kreaturenart. Dass alle Elixiere nebeneinander wirken, ist Angabe des Spielers (28.12.2026); in den Tabellen steht dazu nichts. Ob auch zwei Ränge desselben Elixiers zugleich wirken, ist offen: sie zählen als eins.
 
 ### F-153 Art des Ziels neben den Biomen
 - **Wenn** du unter `/vfui → Minimap → Biom` „Art des Ziels anzeigen“
