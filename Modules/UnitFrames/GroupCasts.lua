@@ -144,6 +144,11 @@ local function build(unit)
     bar.time = fill:CreateFontString(nil, "OVERLAY")
     bar.name:SetJustifyH("LEFT")
     bar.time:SetJustifyH("RIGHT")
+    -- a text without a font throws on its first SetText, and a bar can be
+    -- stopped before it was ever styled
+    for _, fs in ipairs({ bar.name, bar.time }) do
+        fs:SetFont(ns.ModuleFontPath("unitframes"), 10, "OUTLINE")
+    end
 
     bar:SetScript("OnEvent", Casts.OnEvent)
     bars[unit] = bar
