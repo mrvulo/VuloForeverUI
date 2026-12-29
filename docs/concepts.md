@@ -386,9 +386,15 @@ These apply to every visible change, in every module.
   the biomes (`Biome.Here`, `Biome.Of`), so the row needs no second logic.
   Items: creature auras and effect texts from the tables, and the item's own
   stats at runtime (`ITEM_MOD_..._VS_UNDEAD_SHORT`). Only whole kinds: "Earth
-  Elementals" are not the elementals. Outside of a known instance kinds count
-  for nothing, not even for which ring makes room. Weapon enchants are not
+  Elementals" are not the elementals. Without a known instance or enemy
+  kinds count for nothing, not even for which ring makes room. Weapon enchants are not
   seen. A new dungeon needs a line in the json.
+- **The last enemy's kind** (F-157, the player's wish 2026-12-29: the robe
+  against Demons to click): the kind of the attackable enemy targeted last is a
+  key like the ones above (`Biome.NoteEnemy`, id from `UnitCreatureType`). It
+  outlives the target, because gear changes only between fights; another kind
+  replaces it, a new zone forgets it, a critter changes nothing. Where the
+  client keeps the kind secret only the table of the instance counts.
 - **VuloBiom** (F-132, `~/addons/VuloBiom`, the player's wish 2026-12-22): a
   small addon of its own with the biome line and the gear row. It carries
   copies of `BiomeData.lua`, `Biome.lua` and `BiomeBar.lua`; the

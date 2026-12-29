@@ -59,10 +59,15 @@ function GetSubZoneText() return sub end
 function GetInstanceInfo() return "", "none", 0, "", 0, 0, false, map end
 function GetInventoryItemID(_, slot) asked = asked + 1 return worn[slot] end
 function GetInventoryItemLink(_, slot) return worn[slot] and "item:" .. worn[slot] end
+attackable, foe = true, nil
+function UnitExists() return foe ~= nil end
+function UnitCanAttack() return attackable end
+function UnitCreatureType() return "?", foe end
 wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
 C_Item = { GetItemSetInfo = function() end, IsItemDataCachedByID = function() return true end,
            IsEquippableItem = function() return true end, GetItemStats = function() return {} end }
-ns = { NAME = "VuloForeverUI", L = setmetatable({}, { __index = function(_, k) return k end }), MM = { mod = { db = {} } } }
+ns = { NAME = "VuloForeverUI", L = setmetatable({}, { __index = function(_, k) return k end }), MM = { mod = { db = {} } },
+       CanRead = function(v) return v ~= 99 end }
 """)
 for f in ("BiomeData", "CreatureData", "Biome"):
     text = open(os.path.join(ROOT, "Modules", "Minimap", f + ".lua"), encoding="utf8").read()
@@ -95,6 +100,40 @@ check("the line", (here("Winterspring", "Everlook", 1), lua.eval("ns.MM.Biome.Te
       "Forest and Grassland \u00b7 Snowy \u00b7 Mountainous \u00b7 Strongholds and Cities")
 check("no line", (here("", "", 0), lua.eval("ns.MM.Biome.Text(false)"))[1], None)
 
+
+# the enemy targeted last: 3 demon, 7 humanoid, 8 critter, 99 stands for a secret
+def foe(kind, attackable=True):
+    lua.globals().foe, lua.globals().attackable = kind, attackable
+    return lua.eval("ns.MM.Biome.NoteEnemy()")
+
+
+def kinds():
+    return lua.eval("table.concat(ns.MM.Biome.Kinds() or {}, ' ')")
+
+
+here("Winterspring", "", 1)
+check("no enemy yet", kinds(), "")
+check("a friendly demon", (foe(3, False), kinds()), (False, ""))
+check("a demon", (foe(3), kinds()), (True, "demon"))
+check("another demon is nothing new", foe(3), False)
+check("the target gone", (foe(None), kinds()), (False, "demon"))
+check("a critter", (foe(8), kinds()), (False, "demon"))
+check("a secret kind", (foe(99), kinds()), (False, "demon"))
+check("gear against it counts", lua.eval("ns.MM.Biome.IsHere(ns.MM.Biome.Of(278969), ns.MM.Biome.Here())"), True)
+here("Winterspring", "Everlook", 1)
+check("a subzone keeps it", kinds(), "demon")
+check("another kind", (foe(7), kinds()), (True, "humanoid"))
+here("Tanaris", "", 1)
+check("another zone forgets it", kinds(), "")
+here("Stratholme", "", 329)
+check("an instance keeps its own", (foe(6), kinds()), (True, "undead humanoid"))
+check("and takes one more", (foe(3), kinds()), (True, "undead humanoid demon"))
+check("the table is left alone", lua.eval("#ns.CreatureData.INSTANCES[329]"), 2)
+lua.execute("ns.MM.mod.db.biomeKinds = false")
+check("switched off", kinds(), "")
+lua.execute("ns.MM.mod.db.biomeKinds = nil")
+here("", "", 0)
+kinds()
 
 # the looks: one word per biome, symbols off the sheets in the order of the data
 def looks(look, size=11, px=1.0):
@@ -200,5 +239,5 @@ check("a set with two such bonuses", lua.eval("""(function() local out = {}
     for _, s in ipairs(ns.MM.Biome.Sets()) do out[#out + 1] = s.id .. ":" .. s.worn .. "/" .. s.need .. " " .. s.biomes[1] end
     return table.concat(out, ", ") end)()"""), "261:3/2 humanoid, 261:3/3 night")
 
-print(f"test_biome: {len(CASES) + 36} checks, {failed} failed")
+print(f"test_biome: {len(CASES) + 51} checks, {failed} failed")
 sys.exit(1 if failed else 0)

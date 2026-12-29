@@ -596,7 +596,7 @@ function Elements.Options(set, positions)
               disabled = function() return d.biomeMode == "none" end,
               get = function() return d.biomeGear end, set = set("biomeGear") },
             { type = "toggle", label = L["Gear against the creatures here"],
-              tooltip = L["In dungeons and raids also counts gear with a bonus against the kinds of creatures there, such as Undead in Stratholme."],
+              tooltip = L["Also counts gear with a bonus against a kind of creature: in dungeons and raids the kinds found there, such as Undead in Stratholme, and out in the world the kind of the enemy you targeted last, such as a Demon."],
               disabled = function() return d.biomeMode == "none" end,
               get = function() return d.biomeKinds end, set = set("biomeKinds") },
             { type = "slider", label = L["Icon size"], min = 14, max = 36, step = 1,

@@ -1,8 +1,8 @@
 -- VuloForeverUI / Modules / Minimap / BiomeBar
 --
 -- A row of item icons at the biome readout: what works in the biome you stand
--- in and at this time of day, and in an instance what is stronger against the creatures there, seen
--- without hovering anything.
+-- in and at this time of day, and what is stronger against the creatures of an
+-- instance or against the enemy you targeted last, seen without hovering anything.
 --
 -- VuloBiom, the small addon with nothing but the biomes, carries a copy of this
 -- file, Biome.lua and the two data files (its tools/sync.py): change them here, and
@@ -512,9 +512,12 @@ function Bar.Enable(mod)
     for _, event in ipairs({ "PLAYER_TARGET_CHANGED", "PLAYER_ENTERING_WORLD" }) do
         mod:RegisterEvent(event, function() Biome.ShowTarget(MM.Elements.Box("biome")) end)
     end
+    mod:RegisterEvent("PLAYER_TARGET_CHANGED", function()
+        if Biome.NoteEnemy() then Bar.Queue() end
+    end)
     fighting = InCombatLockdown()
     for _, event in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP",
-                             "PLAYER_ENTERING_WORLD", "DIEL_CYCLE_CHANGED" }) do
+                             "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "DIEL_CYCLE_CHANGED" }) do
         mod:RegisterEvent(event, Bar.Queue)
     end
     -- the state comes from the event: the lockdown itself starts a moment later

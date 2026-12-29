@@ -1018,7 +1018,7 @@ ns:RegisterLocale("ruRU", {
     ["Bonus against creatures here: %s"] = "Бонус против существ здесь: %s",
     ["Set bonus against creatures here: %s"] = "Бонус комплекта против существ здесь: %s",
     ["Gear against the creatures here"] = "Снаряжение против здешних существ",
-    ["In dungeons and raids also counts gear with a bonus against the kinds of creatures there, such as Undead in Stratholme."] = "В подземельях и рейдах учитывает и снаряжение с бонусом против обитающих там видов существ, например нежити в Стратхольме.",
+    ["Also counts gear with a bonus against a kind of creature: in dungeons and raids the kinds found there, such as Undead in Stratholme, and out in the world the kind of the enemy you targeted last, such as a Demon."] = "Учитывает и снаряжение с бонусом против вида существ: в подземельях и рейдах — против обитающих там видов, например нежити в Стратхольме, а в открытом мире — против вида последнего врага, взятого в цель, например демона.",
     ["Forest"] = "Лес",
     ["Swamp"] = "Болото",
     ["Wastes"] = "Пустошь",

@@ -1018,7 +1018,7 @@ ns:RegisterLocale("deDE", {
     ["Bonus against creatures here: %s"] = "Bonus gegen Gegner hier: %s",
     ["Set bonus against creatures here: %s"] = "Set-Bonus gegen Gegner hier: %s",
     ["Gear against the creatures here"] = "Ausrüstung gegen die Gegner hier",
-    ["In dungeons and raids also counts gear with a bonus against the kinds of creatures there, such as Undead in Stratholme."] = "Zählt in Dungeons und Schlachtzügen auch Ausrüstung mit, die einen Bonus gegen die Gegnerarten dort hat, etwa Untote in Stratholme.",
+    ["Also counts gear with a bonus against a kind of creature: in dungeons and raids the kinds found there, such as Undead in Stratholme, and out in the world the kind of the enemy you targeted last, such as a Demon."] = "Zählt auch Ausrüstung mit Bonus gegen eine Kreaturenart mit: in Dungeons und Schlachtzügen gegen die Arten dort, etwa Untote in Stratholme, und draußen in der Welt gegen die Art des Gegners, den du zuletzt anvisiert hast, etwa einen Dämon.",
     ["Forest"] = "Wald",
     ["Swamp"] = "Sumpf",
     ["Wastes"] = "Ödland",

@@ -129,6 +129,7 @@ jemand ohne den Code prüfen kann.
 | F-151 | Cooldown Manager: alle Tränke im Menü „Tränke & Gesundheitsstein“, nach Art sortiert, auch ohne sie dabeizuhaben | Cooldown Manager | gebaut | – |
 | F-155 | Kräuter- und Erzsuche immer an: geprüft bei jedem Einloggen und Neuladen, nach dem Tod und wann immer sie ausgeht | Komfort | gebaut | – |
 | F-154 | Erinnerungen: alle stärkenden Verbrauchsgüter aus den Spieldaten je Rolle, Tränke/Öle gegen Elementare, Wildtiere, Dämonen und Untote, Lagerfeuer, Rolle nach Talenten | Erinnerungen | gebaut | – |
+| F-157 | Minimap: Ausrüstung gegen die Art des zuletzt anvisierten Gegners (Dämonen, Untote …) auch in der offenen Welt in der Symbolreihe | Minimap | gebaut | – |
 | F-153 | Minimap: Kreaturenart des Ziels neben den Biomen, auf Wunsch „Biom“ davor | Minimap | bestätigt | – |
 | F-150 | Minimap: Biome wahlweise mit kurzen Namen, mit runden Symbolen und Namen oder nur als Symbole | Minimap | bestätigt | – |
 | F-149 | Auren: dunkler Rand mit weichem Schatten um die Symbole | Auren | gebaut | – |
@@ -961,6 +962,20 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
 - Angenommen du kannst Schattengestalt und bist nicht darin, **dann** erinnert die Leiste daran (abschaltbar unter Buffs); Schattenwache gibt es dort auch, Standard aus.
 - Bekannte Grenzen: Verbrauchsgüter, die nur in einem Biom wirken, gibt es in den Spieldaten nicht, nur Ausrüstung (Biomleiste). In der offenen Welt erinnert nichts an Tränke gegen eine Kreaturenart. Dass alle Elixiere nebeneinander wirken, ist Angabe des Spielers (28.12.2026); in den Tabellen steht dazu nichts. Ob auch zwei Ränge desselben Elixiers zugleich wirken, ist offen: sie zählen als eins.
 
+### F-157 Ausrüstung gegen die Art des letzten Gegners
+- Angenommen eine Brust mit Zauberschaden gegen Dämonen liegt in der Tasche,
+  **wenn** du in der offenen Welt einen angreifbaren Dämon anvisierst, **dann**
+  steht sie mit goldenem Rand in der Symbolreihe; ein Klick außerhalb des
+  Kampfes legt sie an, danach ist der Rand grün.
+- **Wenn** das Ziel stirbt oder du es abwählst, **dann** bleibt das Symbol.
+- **Wenn** du einen Gegner anderer Art anvisierst oder die Zone verlässt,
+  **dann** steht die vorige Brust mit blauem Rand zum Zurücktauschen da.
+- Freundliche Ziele und Kleintiere ändern nichts.
+- **Wenn** „Ausrüstung gegen die Gegner hier“ aus ist, **dann** zählt auch der
+  letzte Gegner nicht.
+- Bekannte Grenze: hält das Spiel in einer Instanz die Art geheim, zählen dort
+  nur die hinterlegten Gegnerarten (F-133).
+
 ### F-153 Art des Ziels neben den Biomen
 - **Wenn** du unter `/vfui → Minimap → Biom` „Art des Ziels anzeigen“
   einschaltest, **dann** steht rechts neben den Biomen in Grau „Ziel“ und
@@ -1115,7 +1130,8 @@ Verworfen am 05.11.2026: das Schreiben ins Blizzard-Layout (`C_EditMode.SaveLayo
   du dort etwas angelegt, steht dein voriges Teil mit blauem Rand da.
 - Das gilt auch für Angriffskraft oder Zauberschaden gegen eine Art als Wert
   auf dem Teil und für Sets ab der nötigen Teilezahl.
-- In der offenen Welt gibt es nur Biome. Ein Zweihänder wird nur angeboten,
+- In der offenen Welt zählt statt einer festen Liste der zuletzt anvisierte
+  Gegner (F-157). Ein Zweihänder wird nur angeboten,
   wenn die Schildhand leer ist, auch als blaues Symbol; Schilde und
   Nebenhand-Teile nur ohne Zweihänder.
 - Ohne Gegnerdaten sind noch Archimonde's Fall und Manor Mistmantle: dort

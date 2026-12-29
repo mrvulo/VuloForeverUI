@@ -23,6 +23,7 @@
 -- Inside an instance the client hides what kind a creature is, so the kinds a
 -- place is full of come from a table by its map id (CreatureData.lua). They
 -- are keys beside the biomes: what is "here" is biomes and kinds together.
+-- The enemy you targeted last adds its kind, wherever the client lets us read it.
 local _, ns = ...
 local L = ns.L
 
@@ -300,11 +301,48 @@ function Biome.Time()
     return C_DateAndTime.IsDayTime() and "day" or "night"
 end
 
--- The kinds of creatures this instance is full of, the most common first; nil
--- outside of one, in one we know nothing about, and when switched off.
+-- The kind of the last enemy targeted, kept without a target too: gear can only
+-- be changed between two fights, and that is when the target is gone. Another
+-- kind of enemy replaces it, another zone forgets it.
+local ENEMY = { "beast", "dragonkin", "demon", "elemental", "giant", "undead", "humanoid", [9] = "mechanical" }
+local enemy = {}       -- kind, real, map: what and where; base, list: the answer of Biome.Kinds
+
+-- After a change of target. True when what counts here may have changed.
+function Biome.NoteEnemy()
+    if not (UnitExists("target") and UnitCanAttack("player", "target")) then return false end
+    local _, id = UnitCreatureType("target")
+    -- inside an instance the kind may be a secret: then only the table counts
+    if type(id) ~= "number" or not ns.CanRead(id) then return false end
+    local kind = ENEMY[id]
+    if not kind then return false end          -- a critter says nothing
+    Biome.Current()
+    if enemy.kind == kind and enemy.real == place.real and enemy.map == place.map then return false end
+    enemy = { kind = kind, real = place.real, map = place.map }
+    return true
+end
+
+-- The kinds of creatures that count here: those this instance is full of, the
+-- most common first, then the last enemy's. nil when there are none and when
+-- switched off.
 function Biome.Kinds()
     if MM.mod.db.biomeKinds == false then return nil end
-    return CREATURES.INSTANCES[select(8, GetInstanceInfo())]
+    local base = CREATURES.INSTANCES[select(8, GetInstanceInfo())]
+    if not enemy.kind then return base end
+    Biome.Current()
+    if enemy.real ~= place.real or enemy.map ~= place.map then
+        enemy = {}
+        return base
+    end
+    if not enemy.list or enemy.base ~= base then
+        local list, known = {}, false
+        for i, kind in ipairs(base or {}) do
+            list[i] = kind
+            known = known or kind == enemy.kind
+        end
+        if not known then list[#list + 1] = enemy.kind end
+        enemy.base, enemy.list = base, list
+    end
+    return enemy.list
 end
 
 -- Everything an effect can ask for right here and now: biomes, kinds, day or night.
